@@ -1,0 +1,35 @@
+# Song editor
+
+**Status: Decided**
+
+## One editor everywhere
+
+- The **presentation editor** and the **library song editor** are the **same editor**. Only the save options differ:
+  - **save to library:** shown only if the user can edit the song's library;
+  - **save as new song:** into a library the user can edit, choosing its songbook(s);
+  - **save a copy to my device library:** available to everyone.
+- **Saving is always explicit.** Without saving, edits apply only to the current presentation ([settings.md](settings.md#saving-is-always-explicit)).
+
+## What the editor contains
+
+- **Song:** titles, details, songbooks and numbers, permission status ([songs.md](songs.md)).
+- **Versions:** add, remove, rename, reorder. Each has a name, a type (script or translation) and its **lyrics text**. The text holds section labels, break markers and chords.
+- **Song settings:**
+  - break rules and chorus repeat;
+  - layout, with the line-by-line group size;
+  - per version: font, size, line spacing, bold and italic.
+
+  See [slides.md](slides.md) and [settings.md](settings.md).
+- **Preview** alongside ([preview.md](preview.md)).
+
+## Later
+
+- **Duplicate warning** when saving a new song whose title or first line matches a song already in that library.
+- **Tidy button** (never automatic): removes extra spaces and repeated blank lines left over from pasting. Never guesses sections.
+- **Import from existing PPTs: the first import to build.** Rough idea, to detail later:
+  - the user uploads a PPT, and the app shows its slides;
+  - the app **suggests where each song starts** (e.g. a slide with one short line looks like a title slide), and the user confirms or corrects;
+  - each slide becomes a **slide break**; each text box can become a **version** (the user maps "box 1 → Kannada, box 2 → English");
+  - the user reviews each song before saving.
+- Other imports: .txt, .docx, other worship-software formats (ChordPro, OpenLyrics).
+- **Bulk import** for the app team, to load a whole songbook at once.

@@ -45,7 +45,7 @@ The app comes as a **web app** first. A **Windows desktop app** and an **Android
 | **Slide break** | Where one slide ends and the next begins (a label, a break marker, or blank lines). Breaks never create sections. |
 | **Stanza selection** | Choosing which sections to show, and in what order, for one use of a song. |
 | **Preset** | A named set of presentation settings (how slides look). There are audience presets and stage presets. |
-| **Presentation** | The songs being shown or exported in one session. Not saved. |
+| **Presentation** | The songs being shown or exported. Can be saved in a library to prepare in advance. |
 
 ## Status labels
 

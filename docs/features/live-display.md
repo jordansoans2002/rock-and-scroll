@@ -54,9 +54,24 @@ Presenting slides from the app itself. Controlling PowerPoint is a desktop-app f
 - **Add a song while presenting:** search for and add a song without leaving the display. The audience sees nothing until the operator moves to it.
 - **Fade between slides:** an option for the app's display. Whether exported PPTs can include fades is checked during implementation.
 
+## Remote control from a phone
+
+**Status: Decided** (built after saved presentations; see the roadmap)
+
+- The operator starts a **live session** from the display. A phone joins by scanning a **QR code** and can:
+  - see the song list and slides;
+  - go to the next or previous slide;
+  - jump to a song or section;
+  - use black screen and clear text.
+- Works **through the internet** (via the app's server). Browsers can't talk directly to devices on the local Wi-Fi. Churches without internet still have the desktop app's Wi-Fi remote for PowerPoint ([desktop-and-phone.md](desktop-and-phone.md)).
+- Doesn't need the presentation to be saved: the live session shares it while presenting.
+- **Safety:**
+  - the QR code is shown **only on the operator's screen**, never on the audience or stage display, so people in the room can't scan it;
+  - sessions end when the presentation is closed.
+- The same live-session mechanism can later power **live follow-along** on congregation phones.
+
 ## Later
 
-- **Remote control** of the app's display (e.g. from the phone).
 - **Livestream output** (lyrics on a transparent or green background).
 - **Live follow-along** on congregation phones.
 - **Showing slides from the phone** ([desktop-and-phone.md](desktop-and-phone.md)).

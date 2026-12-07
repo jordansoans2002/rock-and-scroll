@@ -11,7 +11,7 @@ Later levels override earlier ones:
 | **1. App defaults** | Built into the app | Nobody |
 | **2. Preset** | A library's presets, or the user's own | Library editors / the user |
 | **3. Song settings** | On the song, in its library | Whoever can edit that library |
-| **4. This presentation** | Not saved | Whoever is presenting |
+| **4. This presentation** | With the presentation, if it's saved ([presentations.md](presentations.md#saved-presentations)) | Whoever is presenting |
 
 ## Where each setting lives
 

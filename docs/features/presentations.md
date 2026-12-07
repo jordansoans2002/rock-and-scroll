@@ -5,10 +5,30 @@
 ## What a presentation is
 
 - A presentation is built in the app from songs in the selected library, or typed or pasted in directly.
-- It is **not saved**. In church, the user either shows an exported PPT or builds the presentation there, e.g. from a device library.
+- It can be **saved** to prepare in advance (see *Saved presentations*). Without saving, the user shows an exported PPT, or builds the presentation in church.
 - The **latest presentation is kept on the device temporarily**, so an accidental refresh, crash or closed tab doesn't lose it.
 - Anyone can **edit lyrics and titles** in a presentation. Edits apply only to that presentation unless the user saves them to a song ([song-editor.md](song-editor.md)).
 - Output: **display** from the app ([live-display.md](live-display.md)) or **export** to PPT ([export.md](export.md)).
+
+## Saved presentations
+
+**Purpose:** prepare a presentation in advance (e.g. at home) and present it later (e.g. in church). Remote control and collaboration are added benefits.
+
+- Presentations are saved **in a library**, not attached to a preset. Each saved presentation **records the preset it uses**.
+  - **Church libraries:** shared with the library's team (editors and presenters, [libraries.md](libraries.md#roles-per-library)).
+  - **Device library:** saved as a file in the folder.
+  - **Without sign-in or a device library:** no saved presentations; the temporary recovery copy still applies.
+- A saved presentation has a **name** and optionally a **date**.
+- **How many** per library: more than one (e.g. morning and evening services, or two weeks ahead). The exact limit, or automatic removal of old presentations, is decided during building.
+- **Saving is explicit**, like everything else ([settings.md](settings.md#saving-is-always-explicit)).
+
+- **Own copy of the lyrics:** a saved presentation keeps its own copy of every song it uses: lyrics, titles and settings, including edits made for the presentation.
+  - Later edits to a song in its library **don't change** a prepared presentation. What was prepared is what shows.
+  - Once opened on the presenting device, it works **without internet**.
+  - The copy remembers which song it came from, as songs copied between libraries do ([libraries.md](libraries.md#copying-songs)). There are no "song was updated" notifications.
+
+**Open**
+- **Collaboration:** several team members preparing the same presentation. Suggested starting point: shared and explicitly saved, with an **"Updated by Priya at 6:40. Reload?"** notice instead of silently overwriting. **Maybe later:** live co-editing (everyone sees changes as they happen).
 
 ## Items
 
@@ -56,6 +76,6 @@ Each song has a title bar at the top of its editor:
 
 ## Dropped
 
-- Saving presentations.
+- Saving one presentation per preset (presentations are saved in libraries instead).
 - Stanza selection saved on songs (it's always chosen per presentation).
 - A preferred-versions setting in presets or presentations, or an on/off switch for matching.

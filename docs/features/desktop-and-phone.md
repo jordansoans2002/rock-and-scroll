@@ -24,7 +24,7 @@ A native app, preferred over a browser page, with:
 
 - Phone and computer on the **same Wi-Fi** only. No relaying through the internet or the app's server.
 - **Pairing:** the desktop app shows a QR code, and only phones that scan it can control that computer.
-- The remote controls **PowerPoint only**, not the app's own display ([live-display.md](live-display.md)).
+- This Wi-Fi remote controls **PowerPoint**. The app's own display has a separate, internet-based remote ([live-display.md](live-display.md#remote-control-from-a-phone)).
 
 ## Notes
 
@@ -37,4 +37,4 @@ A native app, preferred over a browser page, with:
 ## Later
 
 - **Showing slides from the phone** on a projector or TV, by cable (USB-C/HDMI) or casting (Chromecast, Miracast, AirPlay). The operator view stays on the phone. This is for churches with **no computer**.
-- **Remote control of the app's own display** from the phone.
+- The web app's own display gets an internet-based phone remote ([live-display.md](live-display.md#remote-control-from-a-phone)). The phone app could later control it as well.

@@ -64,6 +64,14 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Private or public, with shareable link
 - Platform admin tools for takedowns
 
+### Phase 6b: Saved presentations and remote control
+- Saved presentations in church libraries and device libraries, each with its preset ([presentations.md](features/presentations.md#saved-presentations))
+- Presenter role ([libraries.md](features/libraries.md#roles-per-library))
+- "Updated by… Reload?" notice for shared presentations
+- Live sessions: phone remote control of the app's display via QR code ([live-display.md](features/live-display.md#remote-control-from-a-phone))
+
+Device-library saved presentations could come earlier, with Phase 5.
+
 ### Phase 7: Chords
 - Inline storage, paste conversion, raw editing ([chords.md](features/chords.md))
 - Chords in the reader and on the stage (window and PPT)
@@ -92,7 +100,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Background images, custom aspect ratios
 - Whole-presentation preview, warnings list, full-screen preview
 - "Split here" / "merge" buttons
-- Livestream output, live follow-along, remote control of the app's display
+- Livestream output, live follow-along (reusing live sessions)
 
 **Presentations and export**
 - Announcements, Bible passages ([bible.md](features/bible.md))
@@ -100,6 +108,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - PDF, set list, slide images, other formats
 
 **Libraries and other**
+- Live co-editing of presentations
 - Suggest a song to the app library
 - Phone display without a computer
 - iOS app

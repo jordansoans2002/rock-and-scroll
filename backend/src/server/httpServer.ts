@@ -8,7 +8,9 @@ import config from "../config";
 export async function createServer() {
   const app = Fastify({ 
     logger: true,
-    bodyLimit: config.bodyLimit
+    bodyLimit: config.bodyLimit,
+    // needed behind nginx/CloudFront so rate limiting sees the client IP instead of 127.0.0.1
+    trustProxy: config.trustProxy,
   });
 
   // Security headers
@@ -16,7 +18,9 @@ export async function createServer() {
 
   await app.register(cors, {
     origin: config.corsOrigins,
-    methods: ["GET", "POST"]
+    methods: ["GET", "POST"],
+    // let the browser read the download filename on cross-origin requests
+    exposedHeaders: ["Content-Disposition"],
   })
 
   await app.register(rateLimit, {

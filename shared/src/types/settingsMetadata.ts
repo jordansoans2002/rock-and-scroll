@@ -13,6 +13,8 @@ export interface SETTINGS_METADATA<T = any> {
   step?: number;
   options?: Array<{ label: string; value: T }>;
   suggestions?: string[];
+  /** Not shown in the settings UI (e.g. features that are not implemented yet) */
+  hidden?: boolean;
 
   metadata?: Record<string, SETTINGS_METADATA>,
 }
@@ -131,8 +133,8 @@ export const SEPARATION_METADATA: Record<keyof Separation, SETTINGS_METADATA> = 
       { label: "By blank lines in lyrics", value: SEPARATION_MODES.blankLines },
       { label: "By lines to be shown in a slide", value: SEPARATION_MODES.linesPerSlide },
       { label: "By a symbol", value: SEPARATION_MODES.symbol },
-      { label: "By blank lines + lines per slide", value: SEPARATION_MODES.symbol },
-      { label: "By symbol + lines per slide", value: SEPARATION_MODES.symbol },
+      { label: "By blank lines + lines per slide", value: SEPARATION_MODES.blankLines_linesPerSlide },
+      { label: "By symbol + lines per slide", value: SEPARATION_MODES.symbol_linesPerSlide },
     ],
     description: "Method by which lyrics will be separated into slides"
   },
@@ -178,7 +180,8 @@ export const SONG_SETTINGS_METADATA: Record<keyof SongSettings, SETTINGS_METADAT
     key: "stanzas",
     label: "Stanzas",
     type: "text",
-    description: "Stanzas of the song (comma separated)"
+    description: "Stanzas of the song (comma separated)",
+    hidden: true, // not implemented yet; editing it used to break generation
   },
   separation: {
     key: "separation",

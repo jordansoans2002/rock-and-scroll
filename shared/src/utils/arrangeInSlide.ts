@@ -1,23 +1,23 @@
 import { SLIDE_HEIGHT_INCHES, SLIDE_WIDTH_INCHES, TextLayout } from "../types/layout";
 import { Orientation, ORIENTATIONS, Padding, SlideRatio, TextStyle, Unit } from "../types/settings";
-import PptxGenJS from "pptxgenjs";
 
 
 export function arrangeTitleSlide(
     titleStyle: TextStyle
 ): TextLayout {
     const textbox: TextLayout = {
-      x: 0.5,
-      y: "40%",
+      // centered horizontally; a box spanning the middle 40% lets long titles wrap
+      x: "5%",
+      y: "30%",
       w: "90%",
-      h: 1,
+      h: "40%",
       fontFace: titleStyle.fontFamily,
       fontSize: titleStyle.fontSize,
       color: titleStyle.fontColor,
       bold: true,
       align: titleStyle.align,
       valign: titleStyle.vAlign,
-      wrap: false,
+      wrap: true,
     }
 
     return textbox;
@@ -51,7 +51,6 @@ export function arrangeLyricsSlide(
       const colWidthIn = (contentWidthIn - gap) / 2;
 
       if(text1) {
-        text1Style.fontSize = text1Style.fontSize;
         textbox1 = {
           x: marginLeftIn,
           y: marginTopIn,
@@ -68,7 +67,6 @@ export function arrangeLyricsSlide(
       }
 
       if (text2) {
-        text2Style.fontSize = text2Style.fontSize
         textbox2 = {
           x: marginLeftIn + colWidthIn + gap,
           y: marginTopIn,
@@ -87,7 +85,6 @@ export function arrangeLyricsSlide(
       const rowHeightIn = (contentHeightIn - gap) / 2;
 
       if(text1) {
-        text1Style.fontSize = text1Style.fontSize
         textbox1 = {
           x: marginLeftIn,
           y: marginTopIn,
@@ -104,7 +101,6 @@ export function arrangeLyricsSlide(
       }
 
       if (text2) {
-        text2Style.fontSize = text2Style.fontSize
         textbox2 = {
           x: marginLeftIn,
           y: marginTopIn + rowHeightIn + gap,

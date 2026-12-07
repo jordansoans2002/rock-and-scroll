@@ -2,13 +2,14 @@ import { CreatePresentationRequest } from "@rock-and-scroll/shared/types/api";
 import { IPresentationGenerator } from "../services/presentationGenerator/IPresentationGenerator";
 import { splitLyrics } from "@rock-and-scroll/shared/utils/separateIntoSlides"
 import { limits } from "@rock-and-scroll/shared/config";
+import { UserInputError } from "@rock-and-scroll/shared/errors";
 
 export class GeneratePresentationUseCase {
   constructor(private generator: IPresentationGenerator) { }
 
   async execute(payload: CreatePresentationRequest): Promise<Buffer> {
     if (payload.songs.length > limits.maxSongs) {
-      throw new Error(`Too many songs. Max songs allowed at a time are ${limits.maxSongs}`)
+      throw new UserInputError(`Too many songs: ${payload.songs.length}. The maximum is ${limits.maxSongs} per presentation.`)
     }
 
     const presentation = this.generator.renderSlideLayout(payload.presentationSettings.slideRatio)

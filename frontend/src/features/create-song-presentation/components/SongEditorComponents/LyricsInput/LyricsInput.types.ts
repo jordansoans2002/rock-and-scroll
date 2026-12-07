@@ -6,7 +6,8 @@ export interface LyricsInputProps {
     lyrics?: string;
     onLyricsChange: (value: string) => void;
 
-    onSave: () => void;
-    onReset: () => void;
-    onUploadFile: () => void;
+    // Optional: buttons are only shown for the actions that are provided
+    onSave?: () => void;
+    onReset?: () => void;
+    onUploadFile?: () => void;
 }

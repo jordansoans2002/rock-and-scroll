@@ -63,21 +63,22 @@ export default function NumberInput({
         setInputValue(clamped.toString());
     }, [value, setting.step, setting.min, onChange]);
 
+    // Arrow keys step the same way as the spinner buttons (respecting step, min and max)
     const handleKeyDown = useCallback(
         (e: React.KeyboardEvent<HTMLInputElement>) => {
             switch(e.key) {
                 case 'ArrowDown':
                     e.preventDefault();
-                    onChange(value - 1);
+                    handleDecrement();
                     break;
-                
-                    case 'ArrowUp':
-                        e.preventDefault();
-                        onChange(value + 1);
-                        break;
+
+                case 'ArrowUp':
+                    e.preventDefault();
+                    handleIncrement();
+                    break;
             }
         },
-        [onChange, value]
+        [handleIncrement, handleDecrement]
     )
 
     React.useEffect(() => {

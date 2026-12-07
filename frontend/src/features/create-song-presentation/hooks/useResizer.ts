@@ -25,7 +25,7 @@ export const useResizer = (containerRef: React.RefObject<HTMLElement | null>) =>
             currentValueRef.current = startValue;
 
             const target = ev.currentTarget as Element;
-            (target as Element).setPointerCapture?.((ev as any).pointerId);
+            target.setPointerCapture?.(ev.pointerId);
 
             let latest = startValue;
             let raf = 0;
@@ -53,12 +53,12 @@ export const useResizer = (containerRef: React.RefObject<HTMLElement | null>) =>
                 }
             };
 
-            const onPointerUp = (_: PointerEvent) => {
+            const onPointerUp = () => {
                 if(raf) cancelAnimationFrame(raf);
                 const final = Math.min(Math.max(latest, cfg.minSize), cfg.maxSize);
                 cfg.commit(final);
 
-                (target as Element).releasePointerCapture?.((ev as any).pointerId);
+                target.releasePointerCapture?.(ev.pointerId);
                 window.removeEventListener("pointermove", onPointerMove);
                 window.removeEventListener("pointerup", onPointerUp);
             };

@@ -26,22 +26,14 @@ export default function LyricsInput({
         [onLyricsChange]
     )
 
-    const startButtons: ButtonConfig[] = [
-        {
-            label: "Upload",
-            onClick: onUploadFile
-        }
-    ]
-    const endButtons: ButtonConfig[] = [
-        {
-            label: "Save",
-            onClick: onSave
-        },
-        {
-            label: "Reset",
-            onClick: onReset
-        },
-    ]
+    const startButtons: ButtonConfig[] = [];
+    if (onUploadFile) startButtons.push({ label: "Upload", onClick: onUploadFile });
+
+    const endButtons: ButtonConfig[] = [];
+    if (onSave) endButtons.push({ label: "Save", onClick: onSave });
+    if (onReset) endButtons.push({ label: "Reset", onClick: onReset });
+
+    const hasButtons = startButtons.length > 0 || endButtons.length > 0;
 
     return(
         <div className={styles.lyricsInputWrapper}>
@@ -57,9 +49,11 @@ export default function LyricsInput({
                 onChange={handleTextAreaChange}
                 className={styles.lyricsInput} />
 
-            <div className={styles.buttonSection}>
-                <ButtonBar orientation="horizontal" startGroup={startButtons} endGroup={endButtons} />
-            </div>
+            {hasButtons && (
+                <div className={styles.buttonSection}>
+                    <ButtonBar orientation="horizontal" startGroup={startButtons} endGroup={endButtons} />
+                </div>
+            )}
         </div>
     )
 }

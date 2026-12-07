@@ -1,39 +1,43 @@
 import { limits } from "../config";
+import { UserInputError } from "../errors";
 import { SEPARATION_MODES, Song } from "../types/settings";
 
-export function splitLyrics(song: Song): { text1: string|null; text2: string|null }[]  {
+type SlideText = { text1: string | null; text2: string | null };
+
+export function splitLyrics(song: Song): SlideText[] {
+    const { separation } = song.settings;
+    const mode = separation.separationMode;
     const stanzas = splitByStanzas(song.text1, song.text2, song.settings.stanzas)
-    const slides: { text1: string | null; text2: string | null }[] = []
+    const slides: SlideText[] = []
+
     for (const stanza of stanzas) {
-        let parts: { text1: string | null; text2: string | null }[] = [];
-        if (song.settings.separation.separationMode.includes(SEPARATION_MODES.blankLines)) {
-            // split by blank lines
-            parts = splitByBlankLines(stanza.text1, stanza.text2, song.settings.separation.blankLines ?? 2);
-            if (parts.length > limits.maxSlidesPerSong) {
-                throw new Error(`Song: ${song.title} is separated by ${song.settings.separation.lines} blank lines into too many slides. Max allowed is ${limits.maxSlidesPerSong}`);
-            }
-        }
-        if (song.settings.separation.separationMode.includes(SEPARATION_MODES.symbol)) {
-            // split by symbol
-            parts = splitBySymbol(stanza.text1, stanza.text2, song.settings.separation.symbol ?? ";");
-            if (parts.length > limits.maxSlidesPerSong) {
-                throw new Error(`Song: ${song.title} is separated by symbol ${song.settings.separation.symbol} into too many slides. Max allowed is ${limits.maxSlidesPerSong}`);
-            }
+        // Step 1: split into sections by blank lines or by symbol (if the mode asks for it)
+        let parts: SlideText[] = [stanza];
+        if (mode.includes(SEPARATION_MODES.blankLines)) {
+            parts = splitByBlankLines(stanza.text1, stanza.text2, separation.blankLines ?? 2);
+        } else if (mode.includes(SEPARATION_MODES.symbol)) {
+            parts = splitBySymbol(stanza.text1, stanza.text2, separation.symbol ?? ";");
         }
 
-        if (song.settings.separation.separationMode.includes(SEPARATION_MODES.linesPerSlide)) {
-            // split by symbol
-            parts = splitByLinesPerSlide(stanza.text1, stanza.text2, song.settings.separation.lines ?? 1);
-            if (parts.length > limits.maxSlidesPerSong) {
-                throw new Error(`Song: ${song.title} is separated by ${song.settings.separation.lines} lines per slide into too many slides. Max allowed is ${limits.maxSlidesPerSong}`);
-            }
+        // Step 2: further split each section into chunks of N lines (combined modes chain here)
+        if (mode.includes(SEPARATION_MODES.linesPerSlide)) {
+            parts = parts.flatMap((part) =>
+                splitByLinesPerSlide(part.text1, part.text2, separation.lines ?? 1)
+            );
         }
 
-        if (parts)
-            slides.push(...parts);
+        slides.push(...parts.filter((part) => !isEmptySlide(part)));
+    }
+
+    if (slides.length > limits.maxSlidesPerSong) {
+        throw new UserInputError(`Song "${song.title || "Untitled"}" splits into ${slides.length} slides. The maximum is ${limits.maxSlidesPerSong} per song; adjust its separation settings.`);
     }
 
     return slides;
+}
+
+function isEmptySlide(slide: SlideText): boolean {
+    return !slide.text1?.trim() && !slide.text2?.trim();
 }
 
 export function splitByStanzas(text1: string | null, text2: string | null, stanzas: Array<Number>) {
@@ -90,8 +94,8 @@ export function splitByLinesPerSlide(
 }
 
 function split(text: {text1: string|null; text2: string|null}, regex: RegExp) {
-    const parts1 = text.text1?.split(regex) ?? null;
-    const parts2 = text.text2?.split(regex) ?? null;
+    const parts1 = text.text1 != null ? trimEmptyEnds(text.text1.split(regex)) : null;
+    const parts2 = text.text2 != null ? trimEmptyEnds(text.text2.split(regex)) : null;
     const maxParts = Math.max(parts1?.length ?? 0, parts2?.length ?? 0);
 
     const out: { text1: string|null; text2: string|null }[] = [];
@@ -105,4 +109,12 @@ function split(text: {text1: string|null; text2: string|null}, regex: RegExp) {
     return out;
 }
 
-
+// Drop empty pieces at the start and end only (caused by a leading/trailing separator).
+// Empty pieces in the middle are kept so the two languages stay aligned by index.
+function trimEmptyEnds(parts: string[]): string[] {
+    let start = 0;
+    let end = parts.length;
+    while (start < end && parts[start].trim() === "") start++;
+    while (end > start && parts[end - 1].trim() === "") end--;
+    return parts.slice(start, end);
+}

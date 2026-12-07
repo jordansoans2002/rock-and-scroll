@@ -1,8 +1,8 @@
+// Must be the first import: config reads process.env when it is imported
+import "dotenv/config";
+
 import { createServer } from "./server/httpServer";
 import config from "./config";
-
-import dotenv from "dotenv"
-dotenv.config();
 
 async function start() {
   const app = await createServer();

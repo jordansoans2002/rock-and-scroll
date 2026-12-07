@@ -4,6 +4,8 @@ import LyricsInput from "../LyricsInput/LyricsInput";
 import styles from "./SongInput.module.css"
 import type { SongInputProps } from "./SongInput.types";
 
+const LANGUAGE_SUGGESTIONS = ["English", "Hindi"];
+
 export default function SongInput({
     song,
     onTitleChange,
@@ -19,7 +21,8 @@ export default function SongInput({
         <div className={styles.songInputWrapper}>
             <div className={styles.titleInputWrapper}>
                 <DropdownTextInput
-                    suggestions={["a",'b','c']}
+                    placeholder="Song title"
+                    suggestions={[]}
                     value={song.title}
                     onChange={onTitleChange}
                     className={styles.dropdownInput} />
@@ -34,22 +37,16 @@ export default function SongInput({
                 <LyricsInput 
                     language={song.lang1 || ""}
                     onLanguageChange={onLanguage1Change}
-                    languageSuggestions={["ABC", "BCD"]}
+                    languageSuggestions={LANGUAGE_SUGGESTIONS}
                     lyrics={song.text1 || ""}
-                    onLyricsChange={onLyrics1Change}
-                    onSave={() => {}}
-                    onReset={() => {}}
-                    onUploadFile={() => {}}/>
+                    onLyricsChange={onLyrics1Change} />
 
                 <LyricsInput 
                     language={song.lang2 || ""}
                     onLanguageChange={onLanguage2Change}
-                    languageSuggestions={["ABC", "BCD"]}
+                    languageSuggestions={LANGUAGE_SUGGESTIONS}
                     lyrics={song.text2 || ""}
-                    onLyricsChange={onLyrics2Change}
-                    onSave={() => {}}
-                    onReset={() => {}}
-                    onUploadFile={() => {}}/>
+                    onLyricsChange={onLyrics2Change} />
             </div>
         </div>
     )

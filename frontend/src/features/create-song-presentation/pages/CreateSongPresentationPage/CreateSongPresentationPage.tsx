@@ -38,9 +38,9 @@ export default function CreateSongPresentationPage() {
         updateSelectedSongSettings,
 
         handleCreatePresentation,
-        // isCreating,
-        // creationError,
-        // clearCreationError,
+        isCreating,
+        creationError,
+        clearCreationError,
 
         activeView,
         toggleActiveView,
@@ -61,12 +61,13 @@ export default function CreateSongPresentationPage() {
 
     const buttons: ButtonConfig[] = [
         {
-            label: "Show Preview",
+            label: isPreviewOpen ? "Hide Preview" : "Show Preview",
             onClick: togglePreview
         },
         {
-            label: "Create Presentation",
-            onClick: handleCreatePresentation
+            label: isCreating ? "Creating…" : "Create Presentation",
+            onClick: handleCreatePresentation,
+            disabled: isCreating,
         },
     ]
 
@@ -138,6 +139,19 @@ export default function CreateSongPresentationPage() {
                     </aside>
                 </>}
                 
+
+                {creationError && (
+                    <div className={styles.errorBanner} role="alert">
+                        <span className={styles.errorMessage}>{creationError}</span>
+                        <button
+                            type="button"
+                            className={styles.errorDismiss}
+                            onClick={clearCreationError}
+                            aria-label="Dismiss error">
+                            ×
+                        </button>
+                    </div>
+                )}
 
                 <footer className={styles.footer}>
                     <ButtonBar orientation="horizontal" endGroup={buttons} />

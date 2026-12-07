@@ -41,8 +41,10 @@ export class PresentationApiService {
 
             const contentType = response.headers.get("Content-Type") || "";
             if(contentType.includes("application/json")) {
-                const json = await response.json();
-                const message = json.message || "Server error occurred";
+                // Error body: { success: false, message } (also accepts Fastify's { error, message })
+                const json = await response.json().catch(() => ({}));
+                const message = json.message || json.error ||
+                    `Server returned ${response.status}: ${response.statusText}`;
                 throw new PresentationApiError(message);
             }
 
@@ -55,7 +57,7 @@ export class PresentationApiService {
             const blob = await response.blob();
             if (blob.size === 0) {
                 throw new PresentationApiError(
-                    "Recieved empty file from server"
+                    "Received an empty file from the server"
                 );
             }
 
@@ -68,7 +70,7 @@ export class PresentationApiService {
 
             if (error instanceof TypeError && error.message.includes('fetch')) {
                 throw new PresentationApiError(
-                    "Network error: Could not connect to server. Check your connect and contact admin if problem persists."
+                    "Network error: Could not connect to server. Check your connection and contact the admin if problem persists."
                 )
             }
 

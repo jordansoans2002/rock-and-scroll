@@ -12,7 +12,7 @@ export const useSongEditor = ({
 }: UseSongEditorParams) => {
 
     const updateSongField = useCallback(
-        (field: keyof Song, value: any, updateOverview: boolean = false) => {
+        <K extends keyof Song>(field: K, value: Song[K], updateOverview: boolean = false) => {
             setSongs((prevSongs) => {
                 const updateIndex = prevSongs.findIndex(s => s.id === selectedSong.id);
                 

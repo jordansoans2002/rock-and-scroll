@@ -46,8 +46,6 @@ export const useCreatePresentation = () => {
                 })
 
                 console.error("Presentation creation failed: ", error);
-
-                throw error;
             }
         },
         []
@@ -78,5 +76,6 @@ function downloadBlob(blob: Blob, filename: string): void {
     link.click();
     document.body.removeChild(link);
 
-    setTimeout(() => URL.revokeObjectURL(url), 90)
+    // give the browser time to start the download before releasing the blob
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

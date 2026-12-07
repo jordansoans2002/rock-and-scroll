@@ -7,7 +7,6 @@ export const useSettingPanelUI = () => {
 
     const toggleActiveView = useCallback(
         (view: ActiveSettingView) => {
-            if(!view) activeView;
             setActiveView((currentView) => {
                 if(currentView === view)
                     return null;

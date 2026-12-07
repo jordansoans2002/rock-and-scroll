@@ -4,9 +4,9 @@
   "private": true,
   "packageManager": "pnpm@10.21.0",
   "scripts": {
-    "dev:frontend": "pnpm --filter=rock-and-scroll-frontend dev && pnpm --filter=@rock-and-scroll/shared dev",
-    "dev:backend": "pnpm --filter=rock-and-scroll-backend dev && pnpm --filter=@rock-and-scroll/shared dev",
-    "dev:all": "pnpm --parallel --filter=rock-and-scroll-frontend --filter=rock-and-scroll-backend dev && pnpm --filter=@rock-and-scroll/shared dev",
+    "dev:frontend": "pnpm build:shared && pnpm --parallel --filter=@rock-and-scroll/shared --filter=rock-and-scroll-frontend dev",
+    "dev:backend": "pnpm build:shared && pnpm --parallel --filter=@rock-and-scroll/shared --filter=rock-and-scroll-backend dev",
+    "dev:all": "pnpm build:shared && pnpm --parallel --filter=@rock-and-scroll/shared --filter=rock-and-scroll-frontend --filter=rock-and-scroll-backend dev",
     "build:shared": "pnpm --filter=@rock-and-scroll/shared build",
     "build:frontend": "pnpm -r --filter=@rock-and-scroll/shared build && pnpm -r --filter=rock-and-scroll-frontend build",
     "build:backend": "pnpm -r --filter=@rock-and-scroll/shared build && pnpm -r --filter=rock-and-scroll-backend build",

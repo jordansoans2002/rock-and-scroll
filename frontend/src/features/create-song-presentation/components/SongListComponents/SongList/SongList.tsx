@@ -59,7 +59,7 @@ export default function SongList({
             setDraggedIndex(null);
             setDraggedOverIndex(null);
         },
-        [draggedIndex, draggedOverIndex, onReorderSongs]
+        [draggedIndex, songList, onReorderSongs]
     );
 
     const handleDragEnd = useCallback(() => {

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { SETTINGS_METADATA } from "@rock-and-scroll/shared/types/settingsMetadata";
 import SettingRow from "../SettingRow/SettingRow";
 import { useResizableColumns } from "./useResizableColumns";
@@ -19,7 +20,11 @@ export default function SettingsRenderer<T extends Record<string, any>>({
     onChange,
 }: SettingsRendererProps<T>) {
     const { containerRef, settingStyle, resize } = useResizableColumns(); 
-    const keys = Object.keys(settings) as Array<keyof T>;
+    // Walk the metadata (not the stored object) so unknown stored keys can't crash rendering,
+    // and skip settings marked hidden
+    const keys = (Object.keys(metadata) as Array<keyof T>).filter(
+        (key) => !metadata[key].hidden && settings[key] !== undefined
+    );
 
     return (
         <div className={styles.list} ref={containerRef} style={settingStyle}>
@@ -28,14 +33,20 @@ export default function SettingsRenderer<T extends Record<string, any>>({
                 const value = settings[key];
 
                 if(meta.type === "nest" && meta.metadata) {
-                    return (<>
+                    const nestedMetadata = meta.metadata;
+                    const nestedKeys = Object.keys(nestedMetadata).filter(
+                        (nestedKey) => !nestedMetadata[nestedKey].hidden && value?.[nestedKey] !== undefined
+                    );
+
+                    return (
+                        <Fragment key={String(key)}>
                             <h3 className={styles.topLevelLabel}>
                                 {meta.label}
                             </h3>
 
                             <div className={styles.nestedSettings}>
-                                {Object.keys(value).map((nestedKey) => {
-                                    const nestedMeta = meta.metadata!![nestedKey];
+                                {nestedKeys.map((nestedKey) => {
+                                    const nestedMeta = nestedMetadata[nestedKey];
                                     const nestedValue = value[nestedKey];
                                     
                                     return (
@@ -60,27 +71,27 @@ export default function SettingsRenderer<T extends Record<string, any>>({
                                     );
                                 })}
                             </div>
-                        </>);
-                    }
+                        </Fragment>
+                    );
+                }
                     
-                    return(
-                        <div className={styles.topLevelSettings}>
-                            <SettingRow
-                                key={String(key)}
-                                label={meta.label}
-                                topLevel={true}
-                                description={meta.description}
-                                resize={resize}>
-                                
-                                {renderSettingRow(
-                                    meta,
-                                    value,
-                                    (newValue) => {
-                                        onChange({...settings, [key]: newValue });
-                                    }
-                                )}
-                            </SettingRow>
-                        </div>
+                return(
+                    <div className={styles.topLevelSettings} key={String(key)}>
+                        <SettingRow
+                            label={meta.label}
+                            topLevel={true}
+                            description={meta.description}
+                            resize={resize}>
+                            
+                            {renderSettingRow(
+                                meta,
+                                value,
+                                (newValue) => {
+                                    onChange({...settings, [key]: newValue });
+                                }
+                            )}
+                        </SettingRow>
+                    </div>
                 );
             })}
         </div>
@@ -109,7 +120,7 @@ function renderSettingRow(
                     onChange={onChange} />
             );
 
-        case "dropdownSelect":
+        case "dropdownSelect": {
             const onUpdate = (label: string) => {
                 const selected = meta.options?.find(opt => opt.label === label);
                 if(selected) {
@@ -127,8 +138,9 @@ function renderSettingRow(
                     allowCustom={false}
                     placeholder={meta.label} />
             )
+        }
 
-        case "dropdownText":
+        case "dropdownText": {
             // Use DropdownTextInput with custom input allowed
             // Special handling for arrays (stanzas field)
             const isArray = Array.isArray(value);
@@ -167,6 +179,7 @@ function renderSettingRow(
                 placeholder={meta.label}
                 />
             );
+        }
 
         case "text":
             return (
@@ -181,6 +194,6 @@ function renderSettingRow(
             );
 
         default:
-
+            return null;
     }
 }

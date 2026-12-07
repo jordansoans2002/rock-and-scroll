@@ -1,6 +1,8 @@
 # Rock and Scroll: legacy documentation
 
 > **Legacy:** this describes the app as it was before the rebuild (commit `5e8526e`). It's kept for reference only. It is **not** a source of requirements or design decisions for the rebuild; see [../features/](../features/README.md) and [../roadmap.md](../roadmap.md).
+>
+> After this snapshot, the simpler bugs listed in [review.md](review.md) were fixed as stopgaps to keep the legacy app usable until the rebuild ships (see git history after `5e8526e`).
 
 Rock and Scroll is a web app for building **song-lyric PowerPoint decks** for church services. You paste lyrics for one or more songs, in up to two languages (for example English and Hindi). You pick how the lyrics split into slides and how they look, preview the slides, and download a single `.pptx` file with a title slide plus lyric slides for every song.
 

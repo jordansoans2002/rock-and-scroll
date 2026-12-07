@@ -5,7 +5,7 @@ export const usePreviewTrayUI = () => {
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     const togglePreview = useCallback(
-        () => { setIsPreviewOpen(!isPreviewOpen) },
+        () => { setIsPreviewOpen((open) => !open) },
         []
     );
 

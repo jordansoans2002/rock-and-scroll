@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from "react"
-import { getBlankSong, getSongOverview } from "../types/song"
+import { getSongOverview, normalizeSongs } from "../types/song"
 import { PresentationSettings, Song, SongSettings } from "@rock-and-scroll/shared/types/settings";
 import { useResizablePanels } from "./useResizablePanels";
 import { DEFAULT_PRESENTATION_SETTINGS, DEFAULT_SONG_SETTINGS } from "@rock-and-scroll/shared/defaults/defaultSettings";
 import { usePresentationSettings } from "./usePresentationSettings";
-import { loadFromStorage, STORAGE_KEYS } from "../../../utils/local-storage";
+import { mergeWithDefaults, STORAGE_KEYS } from "../../../utils/local-storage";
 import { usePersistentState } from "./usePersistantState";
 import { useCreatePresentation } from "./useCreatePresentation";
 import { usePreviewTrayUI } from "./usePreviewTrayUI";
@@ -13,45 +13,40 @@ import { useSongEditor } from "./useSongEditor";
 import { useSongList } from "./useSongList";
 import { useSongSettings } from "./useSongSettings";
 
+const normalizePresentationSettings = (stored: PresentationSettings) =>
+    mergeWithDefaults(DEFAULT_PRESENTATION_SETTINGS, stored);
+const normalizeSongSettings = (stored: SongSettings) =>
+    mergeWithDefaults(DEFAULT_SONG_SETTINGS, stored);
+
 export const useSongPresentationState = () => {
-    const [songs, setSongs] = useState<Song[]>(() => {
-        const storedDefaults = loadFromStorage(
-            STORAGE_KEYS.DEFAULT_SONG_SETTINGS,
-            DEFAULT_SONG_SETTINGS
-        );
-        return [getBlankSong(storedDefaults)];
-    });
-
-    const [selectedSongId, setSelectedSongId] = useState<string>(songs[0].id);
-
     const [presentationSettings, setPresentationSettings] = usePersistentState<PresentationSettings>(
         STORAGE_KEYS.PRESENTATION_SETTINGS,
         DEFAULT_PRESENTATION_SETTINGS,
-        500 //ms
+        500, //ms
+        normalizePresentationSettings,
     );
 
     const [defaultSongSettings, setDefaultSongSettings] = usePersistentState<SongSettings>(
         STORAGE_KEYS.DEFAULT_SONG_SETTINGS,
         DEFAULT_SONG_SETTINGS,
-        500 //ms
+        500, //ms
+        normalizeSongSettings,
     );
 
+    // Songs are saved too, so a refresh doesn't lose typed or pasted lyrics
+    const [songs, setSongs] = usePersistentState<Song[]>(
+        STORAGE_KEYS.SONGS,
+        [],
+        500, //ms
+        (stored) => normalizeSongs(stored, defaultSongSettings),
+    );
+
+    const [selectedSongId, setSelectedSongId] = useState<string>(() => songs[0].id);
+
+    // The song list is never empty (normalizeSongs and handleDeleteSong guarantee it),
+    // so fall back to the last song if the selected id is gone
     const selectedSong = useMemo<Song>(
-        () => {
-            const song = songs.find(s => s.id === selectedSongId);
-
-            if(song) 
-                return song;
-
-            if(songs.length > 0) {
-                return songs[songs.length - 1];
-            }
-
-            const blankSong = getBlankSong(defaultSongSettings);
-            setSongs([blankSong]);
-            setSelectedSongId(blankSong.id);
-            return blankSong;
-        },
+        () => songs.find(s => s.id === selectedSongId) ?? songs[songs.length - 1],
         [songs, selectedSongId]
     );
 
@@ -91,14 +86,7 @@ export const useSongPresentationState = () => {
     } = useCreatePresentation();
 
     const handleCreatePresentation = useCallback(
-        async () => {
-            try {
-                console.log("creating presentation");
-                await createPresentation(songs, presentationSettings);
-            } catch (error) {
-                // Component to show error
-            }
-        },
+        () => createPresentation(songs, presentationSettings),
         [songs, presentationSettings, createPresentation]
     );
 

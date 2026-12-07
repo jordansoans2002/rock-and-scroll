@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 
 import styles from "./DropdownTextInput.module.css"
 
@@ -34,11 +34,11 @@ export default function DropdownTextInput<T = string>({
     const [highlightedIndex, setHighlightedIndex] = useState(-1);
     const wrapperRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const listboxId = useId();
 
     const defaultFilterFunction = useCallback(
         (inputValue: string, items: T[]): T[] => {
-            console.log(inputValue);
-            if(!inputValue && !inputValue.trim()) return items;
+            if(!inputValue || !inputValue.trim()) return items;
             const lowerInput = inputValue.toLowerCase();
             return items.filter(
                 (item) => getDisplayValue(item).toLowerCase().includes(lowerInput)
@@ -86,7 +86,7 @@ export default function DropdownTextInput<T = string>({
             setIsOpen(false);
             setHighlightedIndex(-1);
         },
-        [onchange, onSelect, getDisplayValue]
+        [onChange, onSelect, getDisplayValue]
     );
 
     const handleKeyDown = useCallback(
@@ -184,7 +184,7 @@ export default function DropdownTextInput<T = string>({
                     disabled={disabled}
                     aria-expanded={isOpen}
                     aria-autocomplete="list"
-                    aria-controls="autocomplete-listbox"
+                    aria-controls={listboxId}
                     className={inputClasses}
                     readOnly={ !editable }
                 />
@@ -212,7 +212,7 @@ export default function DropdownTextInput<T = string>({
 
             {suggestions.length>0 && showSuggestions && (
                 <ul
-                    id="dropdownTextInput-listbox"
+                    id={listboxId}
                     role="listbox"
                     className={`${styles.dropdown}`}>
                         {filteredSuggestions.map((suggestion, index) => {

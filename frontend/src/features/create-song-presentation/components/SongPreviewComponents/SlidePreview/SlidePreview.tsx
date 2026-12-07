@@ -6,6 +6,7 @@ import styles from "./SlidePreview.module.css"
 
 interface SlidePreviewProps {
     presentationSettings: PresentationSettings;
+    background: string;
     text1: string|null;
     textbox1: TextLayout|null;
     text2: string|null;
@@ -14,6 +15,7 @@ interface SlidePreviewProps {
 
 export default function SlidePreview({
     presentationSettings,
+    background,
     text1,
     textbox1,
     text2,
@@ -25,8 +27,10 @@ export default function SlidePreview({
     const textbox2Ref = useRef<HTMLDivElement | null>(null);
     const [textbox2Overflow, setTextbox2Overflow] = useState(false);
 
-    const slideWidth = SLIDE_WIDTH_INCHES[presentationSettings.slideRatio];
-    const slideHeight = SLIDE_HEIGHT_INCHES[presentationSettings.slideRatio];
+    // The SVG is drawn in points (72 per inch) so fonts render at their real point size.
+    // Drawing in inches needed sub-pixel font sizes, which browsers collapse to 0-height lines.
+    const slideWidth = SLIDE_WIDTH_INCHES[presentationSettings.slideRatio] * POINTS_PER_INCH;
+    const slideHeight = SLIDE_HEIGHT_INCHES[presentationSettings.slideRatio] * POINTS_PER_INCH;
 
     useLayoutEffect(
         () => {
@@ -73,13 +77,12 @@ export default function SlidePreview({
         ref: React.RefObject<HTMLDivElement | null>,
         hasOverflow: boolean
     ) => {
-        console.log("preview textbox", textbox);
         return <foreignObject
             key={key}
-            x={textbox.x}
-            y={textbox.y}
-            width={textbox.w}
-            height={textbox.h}>
+            x={toPoints(textbox.x)}
+            y={toPoints(textbox.y)}
+            width={toPoints(textbox.w)}
+            height={toPoints(textbox.h)}>
 
             <div
                 ref={ref}
@@ -87,7 +90,8 @@ export default function SlidePreview({
                 style={{
                     ...getAlignmentStyles(textbox.align, textbox.valign),
                     fontFamily: textbox.fontFace,
-                    fontSize: `${textbox.fontSize/(72*100)}in`,
+                    // 1 SVG user unit = 1 pt, and CSS px map to user units
+                    fontSize: `${textbox.fontSize}px`,
                     color: textbox.color,
                     textAlign: textbox.align,
 
@@ -128,7 +132,7 @@ export default function SlidePreview({
                     y="0"
                     width={slideWidth}
                     height={slideHeight}
-                    fill="#ffffff" />
+                    fill={background} />
 
 
                 {
@@ -149,14 +153,26 @@ export default function SlidePreview({
     )
 }
 
+const POINTS_PER_INCH = 72;
+
+// Layout values are inches (numbers) or percentages of the slide (strings like "5%")
+function toPoints(value: number | string): number | string {
+    return typeof value === "number" ? value * POINTS_PER_INCH : value;
+}
+
 function getAlignmentStyles(
     align: HorizontalAlignment,
     valign: VerticalAlignment
 ): React.CSSProperties {
+    // Lines are stacked in a column, so the main axis (justifyContent) is vertical
+    // and the cross axis (alignItems) is horizontal.
+    // "safe" makes text that doesn't fit overflow downwards, where it is visible and
+    // detected by the overflow check (overflow above the box is not counted in scrollHeight)
     return {
         display: "flex",
-        alignItems: mapVerticalAlignment(valign),
-        justifyContent: mapHorizontalAlignment(align),
+        flexDirection: "column",
+        justifyContent: `safe ${mapVerticalAlignment(valign)}`,
+        alignItems: `safe ${mapHorizontalAlignment(align)}`,
         width: "100%",
         height: "100%",
     }
@@ -167,6 +183,7 @@ function mapHorizontalAlignment(align: HorizontalAlignment): string {
         case HORIZONTAL_ALIGNMENTS.left: return "flex-start";
         case HORIZONTAL_ALIGNMENTS.center: return "center";
         case HORIZONTAL_ALIGNMENTS.right: return "flex-end";
+        case HORIZONTAL_ALIGNMENTS.justify: return "stretch";
         default: return "center";
     }
 }

@@ -28,7 +28,7 @@ Where each setting is saved (song, preset, or this presentation) is in [settings
 - Paired as described in [songs.md § Matching versions](songs.md#matching-versions).
 - **No warning** for different numbers of lines on a paired slide, since translations differ. **Exception:** the line-by-line layout warns, because it depends on matching lines.
 
-**Overflow:** text that doesn't fit gives a **warning**. There's no automatic resizing.
+**Overflow:** text that doesn't fit gives a **warning**. By default there's no automatic resizing; **shrink to fit** is a later option (below).
 
 **Reader mode** ignores slide breaks and shows full sections.
 
@@ -78,7 +78,7 @@ Where each setting is saved (song, preset, or this presentation) is in [settings
 ## Later
 
 - **Automatic splitting** by max lines, with **balanced** splits (5 lines with max 4 becomes 3 + 2, not 4 + 1).
-- **Automatic text shrinking** to fit.
+- **Shrink to fit**, as an option: text that doesn't fit is made smaller, never below the preset's minimum size. The app calculates the smaller size itself and writes it into the PPT, so the preview and the PPT agree.
 - **Stacked split by amount of text**, instead of equal halves.
 - **Custom aspect ratios** (e.g. LED walls).
 - **Background image**, with a text outline or shadow for readability.

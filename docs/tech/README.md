@@ -9,19 +9,19 @@ Statuses match the feature files: **Decided**, **Later**, **To discuss**, **Drop
 | [platform.md](platform.md) | Platform shape: website, desktop apps, phone apps; code layers | Decided |
 | [framework.md](framework.md) | Language, UI framework (Vue + Nuxt), state, repo layout | Decided |
 | [lyrics-format.md](lyrics-format.md) | Song data model, lyrics text syntax, server storage, device library layout | Decided |
+| [lyrics-editor.md](lyrics-editor.md) | Lyrics text box (CodeMirror 6) and the typing test | Decided |
+| [slide-rendering.md](slide-rendering.md) | Slide layout in core, HTML renderer, text measuring, PowerPoint matching | Decided |
+| [fonts.md](fonts.md) | Bundled fonts, embedding in PPT, fallbacks, custom fonts | Decided |
 
 ## Topics still to decide
 
 **For Phase 1**
-1. **Lyrics text box:** CodeMirror or a plain text box
-2. **Slide rendering and text measuring:** how the preview draws slides so line wrapping matches the exported PPT
-3. **Fonts:** which fonts are bundled for Kannada, Devanagari and English, licensing, and how they reach the PPT
-4. **PPT generation:** library, and how slides, notes and styles map into the file
-5. **Settings and presets model:** four levels, overrides, preset storage
-6. **Device storage:** recovery copy, own presets, last-used settings
-7. **UI components and visual design**
-8. **Code quality:** tests, linting, formatting, CI
-9. **Website hosting and deployment** for Phase 1
+1. **PPT generation:** library, and how slides, notes and styles map into the file
+2. **Settings and presets model:** four levels, overrides, preset storage
+3. **Device storage:** recovery copy, own presets, last-used settings
+4. **UI components and visual design**
+5. **Code quality:** tests, linting, formatting, CI
+6. **Website hosting and deployment** for Phase 1
 
 **Later phases**
 - Phase 2: display windows on chosen screens; reload safety (offline app files)

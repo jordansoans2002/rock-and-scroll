@@ -95,6 +95,24 @@ interface LogEntry {
 const started = performance.now()
 const log = ref<LogEntry[]>([])
 
+// Entries are shown after the event has finished. Changing the page while the
+// browser is still delivering a typed letter would re-render the plain text box
+// with its old value before v-model reads the new one, losing the letter.
+let pending: LogEntry[] = []
+let flushTimer: ReturnType<typeof setTimeout> | undefined
+
+function flushLog() {
+  flushTimer = undefined
+  const all = [...log.value, ...pending]
+  pending = []
+  log.value = all.length > 500 ? all.slice(-500) : all
+}
+
+function clearLog() {
+  pending = []
+  log.value = []
+}
+
 function record(box: LogEntry['box'], event: Event) {
   const entry: LogEntry = { ms: Math.round(performance.now() - started), box, type: event.type }
   if (event instanceof InputEvent) {
@@ -106,8 +124,8 @@ function record(box: LogEntry['box'], event: Event) {
   } else if (event instanceof ClipboardEvent) {
     entry.types = [...(event.clipboardData?.types ?? [])].join(', ')
   }
-  log.value.push(entry)
-  if (log.value.length > 500) log.value.splice(0, log.value.length - 500)
+  pending.push(entry)
+  flushTimer ??= setTimeout(flushLog, 0)
 }
 
 const recentLog = computed(() => log.value.slice(-40).reverse())
@@ -147,7 +165,7 @@ function buildReport() {
     plainText: plainText.value,
     editorCodePoints: codePoints(editorText.value),
     plainCodePoints: codePoints(plainText.value),
-    log: log.value,
+    log: [...log.value, ...pending],
   }
 }
 
@@ -310,7 +328,7 @@ function downloadReport() {
     <section class="space-y-2">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-medium">Input events (latest first)</h2>
-        <UButton label="Clear" size="xs" variant="ghost" color="neutral" @click="log = []" />
+        <UButton label="Clear" size="xs" variant="ghost" color="neutral" @click="clearLog" />
       </div>
       <div class="max-h-80 overflow-auto rounded-md border border-default">
         <table class="w-full font-mono text-xs">

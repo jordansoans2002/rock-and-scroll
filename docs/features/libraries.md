@@ -72,8 +72,8 @@ Browsing "Kannada Hymns":
 - **Apps only:** the desktop and phone apps have device libraries; the website doesn't ([desktop-and-phone.md](desktop-and-phone.md)). Website users who want to keep their own songs can sign in and create a private library.
 - The user picks a **folder** on their device (e.g. in Documents) as their library.
 - **How many:** several on computers (e.g. one per church the user serves), one on phones.
-- Each song is a **human-readable file**, so it can be read or fixed in a text editor without the app.
-- The folder also holds the library's **presets** ([settings.md](settings.md)).
+- Each version's lyrics is a **plain text file**, so it can be read or fixed in a text editor without the app. Titles, details, settings and the library's **presets** ([settings.md](settings.md)) are kept in a data file managed by the app, in the same folder ([layout](../tech/lyrics-format.md#device-library-layout)).
+- The folder is the whole library: copying or backing it up keeps everything.
 - The user can **download** songs, or whole songbooks, from the app library or a church library into the folder.
 - With the device library selected, the user sees and edits **only their own copies**.
 - **No syncing.** Nothing is uploaded or merged.
@@ -91,7 +91,7 @@ Browsing "Kannada Hymns":
 
 **Status: Decided** (2026-12-11)
 
-- **Apps only.** The website never downloads whole libraries or songbooks. It suggests installing the app for offline use. Single songs can still be downloaded as files ([reader.md](reader.md)).
+- **Apps only.** The website never downloads whole libraries or songbooks. It suggests installing the app for offline use. Single songs can still be downloaded as a PDF ([reader.md](reader.md)).
 - The phone app and the desktop app keep an **offline copy** of the **app library** and of the **church libraries the user can read**.
 - The copy is **kept up to date automatically** when online: the server sends changes, and nothing is sent back.
 - **Removals reach devices too:** a song taken down, or a library the user loses access to, disappears at the next sync.
@@ -130,7 +130,7 @@ They can:
 - read the app library, and any public library they have a link to;
 - build, display and export presentations, including editing lyrics for that presentation;
 - create and edit a device library, in the apps;
-- download single songs as files.
+- download single songs as a PDF.
 
 They can't:
 - save to the app library or a church library;

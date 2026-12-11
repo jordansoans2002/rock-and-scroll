@@ -43,7 +43,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Editors save songs (save to library / save as new); simple song history
 - Search (titles, numbers, singer, lyrics); title-bar search in presentations
 - Library presets, with a default preset
-- Reader mode: browse, search, song page, recently viewed, add to presentation, share link, download song file ([reader.md](features/reader.md))
+- Reader mode: browse, search, song page, recently viewed, add to presentation, share link, download PDF ([reader.md](features/reader.md))
 - Report a song, needs-review list, takedown email
 
 **Result:** the public lyrics app. The team can start building the song collection.

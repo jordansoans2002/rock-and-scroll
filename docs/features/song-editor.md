@@ -8,7 +8,6 @@
   - **save to library:** shown only if the user can edit the song's library;
   - **save as new song:** into a library the user can edit, choosing its songbook(s);
   - **save a copy to my device library:** available to everyone in the apps;
-  - **download as a song file:** available everywhere, including the website.
 - **Saving is always explicit.** Without saving, edits apply only to the current presentation ([settings.md](settings.md#saving-is-always-explicit)).
 
 ## What the editor contains
@@ -33,7 +32,6 @@
   - each slide becomes a **slide break**; each text box can become a **version** (the user maps "box 1 → Kannada, box 2 → English");
   - the user reviews each song before saving.
 - **Open any file** to get lyrics from it, on the website and in the apps. The text goes into the editor for the user to check; nothing is saved automatically.
-  - **Song files** (the app's own format): opened as they are.
   - **Text and documents:** .txt, .docx, other worship-software formats (ChordPro, OpenLyrics).
   - **PDFs:** text is read from the PDF, or recognised from the page image when the PDF has no usable text.
   - **Images** (a photo or screenshot of lyrics): the text is **recognised** from the picture, so the user doesn't have to type it. Must handle Kannada, Devanagari and other Indian scripts, not just English.

@@ -28,7 +28,7 @@ Finding and reading lyrics. Doesn't need a presentation or a sign-in.
 
 **Actions**
 - **Add to presentation:** switches to presentation mode with this song added.
-- **Download song file:** one song as a human-readable file, with its titles, details, all lyric versions and chords. Single songs only, never whole songbooks or libraries. Same file format as the device library.
+- **Download PDF:** one song, for reading, printing or sharing: the title, the lyrics in the versions being shown, the chosen stanzas, and chords if switched on. Single songs only, never whole songbooks or libraries.
 - **Save to device library** (apps only).
 - **Share link** (public libraries only).
 - **Report this song.**

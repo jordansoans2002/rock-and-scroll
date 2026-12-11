@@ -18,6 +18,15 @@ This file covers what gets built, and in what order. What each feature does is d
 
 ### Phase 1: Presentation builder (no accounts, no server storage)
 Rebuilds what the current app does, on the new design. Songs are typed or pasted in.
+
+**Start with** (tech decisions in [tech/](tech/README.md)):
+1. **Repo setup:** pnpm workspace with `packages/core` and `apps/web` (Nuxt), linting, tests and CI ([framework.md](tech/framework.md), [code-quality.md](tech/code-quality.md)).
+2. **Typing test:** a CodeMirror page tested with Gboard and the Windows and Mac Kannada and Hindi keyboards ([lyrics-editor.md](tech/lyrics-editor.md#typing-test-first-task-of-phase-1)).
+3. **PPT milestone:** one slide of Kannada text with an embedded Noto font, opening cleanly in PowerPoint on Windows ([ppt-generation.md](tech/ppt-generation.md#managing-the-risk), [fonts.md](tech/fonts.md)).
+4. **Mockups** of the main screens for review before building them ([ui.md](tech/ui.md#visual-design)).
+
+Items 2 and 3 are the riskiest assumptions, so they come first.
+
 - Song editor: titles, versions, section labels, break rules, chorus repeat ([song-editor.md](features/song-editor.md), [songs.md](features/songs.md))
 - Presentation: song list, add, reorder, remove, duplicate, title bar (typing only, no search yet), version selection with neighbour matching, stanza selection ([presentations.md](features/presentations.md))
 - Slides: splitting rules, stacked / side-by-side / line-by-line layouts, styling ([slides.md](features/slides.md))

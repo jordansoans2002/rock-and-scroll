@@ -137,7 +137,16 @@ The typing test for the lyrics box is at `/dev/typing-test` ([lyrics-editor.md](
 
 ## Branches, commits and deploys
 
-- **`main`** holds the rebuild. Small changes can go straight to `main`; larger ones in a branch with a pull request.
+- **`main`** holds the rebuild.
+- **Branches:**
+
+  | Change | Where |
+  |---|---|
+  | A feature (any code change beyond a small fix) | Its own branch, `feature/<name>`, e.g. `feature/ppt-writer` |
+  | Small docs-only change (a correction, a status update, a decision noted) | Straight to `main` |
+  | Extensive plans or docs updates (new feature or tech files, reworking several docs) | Its own branch, `docs/<name>`, e.g. `docs/phase-2-plan` |
+
+  A branch is merged into `main` when it's finished. A pull request runs the full CI (Playwright tests, screenshots and PPT validation once they exist) before merging.
 - **Commit messages:** `feat: …`, `fix: …`, `docs: …`, `chore: …` (tooling and dependencies).
 - **CI** ([ci.yml](../.github/workflows/ci.yml)) runs lint, type-check, tests and build on every push to `main` and every pull request.
 - **Deploys** ([hosting.md](tech/hosting.md)): each push to `main` will deploy to staging, and publishing a GitHub release (tag `vX.Y.Z`) to production. *Not set up yet.*

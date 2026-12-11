@@ -23,10 +23,9 @@
 
 ## CI (GitHub Actions)
 
-- On every push and pull request to `main` and `rebuild`: install, lint, type-check, unit tests, build.
+- On every push to `main` and every pull request: install, lint, type-check, unit tests, build.
 - On pull requests: Playwright tests, screenshots and PPT validation too.
 - **Dependabot** for dependency updates.
-- The old app is deployed by hand, so the rebuild's workflows can live on `main` once the rebuild is merged there.
 
 ## Not included
 

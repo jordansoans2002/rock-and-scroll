@@ -5,11 +5,12 @@
 ## Decisions
 
 1. **S3 + CloudFront** in the existing AWS account (`ap-south-1`). Phase 1 is static files built by Nuxt.
-2. **Environments:**
-   - **Staging:** every push to `rebuild` deploys automatically to a staging address (reusing `rock-and-scroll-staging` or a fresh bucket).
-   - **Production:** stays on the old app until Phase 1 is at least as good, then switches to the new files.
+2. **Branches and environments:**
+   - The rebuild lives on **`main`**. The old app is frozen: tagged `legacy-v1`, no further updates.
+   - **Staging:** every push to `main` deploys automatically to a staging address (reusing `rock-and-scroll-staging` or a fresh bucket).
+   - **Production:** deploys when a **GitHub release** is published (tag `vX.Y.Z`). Publishing the release is the approval. The old app stays in production until the first release, `v2.0.0`, when Phase 1 is at least as good.
 3. **EC2 is stopped at the switch.** The old app needed it only to generate PPTs; the new app does that in the browser. Server hosting returns in Phase 3.
-4. **Deploys run in GitHub Actions on GitHub's own machines**, with AWS access through **OIDC** (no AWS keys stored in GitHub). Staging deploys automatically; production needs a **manual approval**.
+4. **Deploys run in GitHub Actions on GitHub's own machines**, with AWS access through **OIDC** (no AWS keys stored in GitHub). Staging deploys on push to `main`; production on a published release.
 5. **Caching:** files with a version code in their name (built files, fonts) cached for a year; HTML never cached.
 6. **Old files aren't deleted on deploy**, so a page open during a service can still load parts of the version it started with. They're cleaned up after a few weeks.
 

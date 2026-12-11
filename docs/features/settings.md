@@ -13,6 +13,9 @@ Later levels override earlier ones:
 | **3. Song settings** | On the song, in its library | Whoever can edit that library |
 | **4. This presentation** | With the presentation, if it's saved ([presentations.md](presentations.md#saved-presentations)) | Whoever is presenting |
 
+- "This presentation" has two layers: changes for **all songs** (the "use for all songs" buttons), then changes for **one song**, which win.
+- Each setting shows **where its value comes from** (app default, preset, song, this presentation), with a **reset** button that drops back to the level below.
+
 ## Where each setting lives
 
 **The song decides how its lyrics fit on slides; the preset decides how they look.** This applies in every library, including the app library.

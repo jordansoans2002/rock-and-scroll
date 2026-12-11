@@ -6,7 +6,7 @@
 
 - A presentation is built in the app from songs in the selected library, or typed or pasted in directly.
 - It can be **saved** to prepare in advance (see *Saved presentations*). Without saving, the user shows an exported PPT, or builds the presentation in church.
-- The **latest presentation is kept on the device temporarily**, so an accidental refresh, crash or closed tab doesn't lose it.
+- The **last 5 presentations are kept on the device temporarily**, so an accidental refresh, crash, closed tab or "New presentation" doesn't lose work. The most recent is restored on opening; a **Recent** menu shows the others. Each browser tab keeps its own.
 - Anyone can **edit lyrics and titles** in a presentation. Edits apply only to that presentation unless the user saves them to a song ([song-editor.md](song-editor.md)).
 - The presentation builder works on **phones too**, on the website and in the phone app, even though a small screen makes it harder to use.
 - Output: **display** from the app ([live-display.md](live-display.md)) or **export** to PPT ([export.md](export.md)).

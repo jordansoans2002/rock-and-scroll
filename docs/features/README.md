@@ -2,7 +2,7 @@
 
 These files describe **what** the rebuilt Rock and Scroll does, one feature area per file. **How** it's built (tech and implementation) is in [../tech/](../tech/README.md). The order in which features get built is in [../roadmap.md](../roadmap.md).
 
-The pre-rebuild app is documented in [../legacy/](../legacy/README.md), for reference only. It isn't a source of requirements.
+The pre-rebuild app is preserved under the git tag `legacy-v1`, for reference only. It isn't a source of requirements.
 
 ## What the app is
 

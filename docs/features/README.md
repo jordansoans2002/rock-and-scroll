@@ -11,6 +11,8 @@ Rock and Scroll is a lyrics app for churches with two modes:
 - **Reader mode:** find a song and read its lyrics, choosing which versions to show (e.g. Kannada script and English letters).
 - **Presentation mode:** build a set of songs, preview the slides, then display them from the app or export PowerPoint (.pptx) files for the audience and the stage.
 
+The app's own screens are in **English** at first; **Kannada and Hindi** screens can be added later.
+
 Anyone can use both modes without signing in. Signing in is only needed to edit a shared library, or to read a private one.
 
 The app comes as a **website** first. A **Windows desktop app**, a **Mac app** and an **Android phone app** come later ([desktop-and-phone.md](desktop-and-phone.md)).

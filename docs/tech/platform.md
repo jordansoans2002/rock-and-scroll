@@ -10,7 +10,7 @@
 |---|---|---|
 | Website | Phase 1 onward | Static site in Phase 1; server-rendered reader pages from Phase 3. Offline use is for the apps |
 | Windows desktop app | Phase 8 | Same UI and core in a desktop shell (Electron or Tauri, chosen later) plus a small Windows helper for PowerPoint control |
-| Android app | Phase 5 | Same UI and core packaged with **Capacitor** as a Play Store app, with native plugins |
+| Android app | Phase 6 | Same UI and core packaged with **Capacitor** as a Play Store app, with native plugins |
 | Mac app | Phase 8, after Windows | Same desktop shell, built for macOS, without the PowerPoint helper |
 | iOS app | Later | Same Capacitor project. Needs a Mac with Xcode and Apple's yearly developer fee |
 
@@ -19,7 +19,7 @@
 1. **Core.** Plain TypeScript with no browser or UI code: the lyrics format, sections and stanza selection, slide splitting, version neighbour matching, settings and presets, and building the PPT file. Every platform runs the same core. This is where most tests live.
 2. **Platform services.** Small interfaces for anything that differs by platform, each with a web version first:
    - storage (latest presentation for recovery, the user's own presets, last-used settings);
-   - files and folders (device library, Phase 5);
+   - files and folders (device library, Phases 6 and 8);
    - display windows and screen choice (Phase 2);
    - later: PowerPoint control and the Wi-Fi remote (desktop), QR scanning and local networking (phone).
 3. **UI.** One web UI. Reader screens must work on a phone-sized screen, because the Android app reuses them.
@@ -44,4 +44,4 @@
 ## Later
 
 - Choose the desktop shell (Electron or Tauri) and the PowerPoint helper approach (Phase 8).
-- Choose Capacitor plugins for files, QR scanning and local networking (Phase 5).
+- Choose Capacitor plugins for files, QR scanning and local networking (Phase 6).

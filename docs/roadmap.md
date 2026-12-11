@@ -21,10 +21,10 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Song editor: titles, versions, section labels, break rules, chorus repeat ([song-editor.md](features/song-editor.md), [songs.md](features/songs.md))
 - Presentation: song list, add, reorder, remove, duplicate, title bar (typing only, no search yet), version selection with neighbour matching, stanza selection ([presentations.md](features/presentations.md))
 - Slides: splitting rules, stacked / side-by-side / line-by-line layouts, styling ([slides.md](features/slides.md))
-- Settings: four levels, built-in presets, the user's own presets, "use for all songs" buttons, last-used settings ([settings.md](features/settings.md))
+- Settings: four levels (with where each value comes from, and reset), built-in presets, the user's own presets, "use for all songs" buttons, last-used settings ([settings.md](features/settings.md))
 - Preview: strip, cursor following, click to scroll, warnings ([preview.md](features/preview.md))
 - Audience PPT export with export summary and speaker notes ([export.md](features/export.md))
-- Latest presentation kept on the device for recovery
+- Last 5 presentations kept on the device for recovery, with a Recent menu
 
 **Result:** a better version of today's app.
 
@@ -45,6 +45,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Library presets, with a default preset
 - Reader mode: browse, search, song page, recently viewed, add to presentation, share link, download PDF ([reader.md](features/reader.md))
 - Report a song, needs-review list, takedown email
+- PPT import, to fill the app library quickly ([song-editor.md](features/song-editor.md))
 
 **Result:** the public lyrics app. The team can start building the song collection.
 
@@ -54,16 +55,16 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Stage PPT with next-slide options ([export.md](features/export.md#stage-ppt))
 - Stage window in live display
 
-### Phase 5: Android app
-- Same app as the website, packaged for the Play Store: reader, presentation builder, export
-- Device library ("My library"): open, read, edit and save songs in human-readable files ([libraries.md](features/libraries.md#device-library)); download songs or songbooks into it; save a copy to it; presets kept in the folder
-- Offline copy of the app library, kept up to date ([libraries.md](features/libraries.md#offline-copies-of-shared-libraries))
-- Church libraries join the offline copy in Phase 6; remote control in the app comes with Phases 7 and 8
-
-### Phase 6: Church libraries
+### Phase 5: Church libraries
 - Create a library; owner, editor and viewer roles; invite by email
 - Private or public, with shareable link
 - Platform admin tools for takedowns
+
+### Phase 6: Android app
+- Same app as the website, packaged for the Play Store: reader, presentation builder, export
+- Device library ("My library"): open, read, edit and save songs in human-readable files ([libraries.md](features/libraries.md#device-library)); download songs or songbooks into it; save a copy to it; presets kept in the folder
+- Offline copy of the app library and the user's church libraries, kept up to date ([libraries.md](features/libraries.md#offline-copies-of-shared-libraries))
+- Remote control in the app comes with Phases 7 and 8
 
 ### Phase 7: Saved presentations and remote control
 - Saved presentations in church libraries and device libraries, each with its preset ([presentations.md](features/presentations.md#saved-presentations))
@@ -71,7 +72,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - "Updated by… Reload?" notice for shared presentations
 - Live sessions: phone remote control of the app's display via QR code, in the browser or the phone app ([live-display.md](features/live-display.md#remote-control-from-a-phone))
 
-Device-library saved presentations could come earlier, with Phase 5 (Android) or Phase 8 (desktop).
+Device-library saved presentations could come earlier, with Phase 6 (Android).
 
 ### Phase 8: Desktop apps (Windows, then Mac)
 - Same features as the website, plus device libraries (several per computer) and offline copies
@@ -89,7 +90,7 @@ Device-library saved presentations could come earlier, with Phase 5 (Android) or
 ## Later (not yet scheduled)
 
 **Songs and editing**
-- PPT import (first), then other imports (song files, text, Word) and bulk import
+- Other imports (text, Word, worship-software formats) and bulk import
 - Image and PDF import with text recognition, after the desktop apps (Phase 8) ([song-editor.md](features/song-editor.md))
 - Duplicate warning, tidy button
 - Visual chord editor, transpose
@@ -97,7 +98,7 @@ Device-library saved presentations could come earlier, with Phase 5 (Android) or
 - Linking titles to versions
 
 **Slides and display**
-- Automatic splitting and text shrinking
+- Automatic splitting; shrink to fit as an option
 - Background images, custom aspect ratios
 - Whole-presentation preview, warnings list, full-screen preview
 - "Split here" / "merge" buttons
@@ -114,9 +115,9 @@ Device-library saved presentations could come earlier, with Phase 5 (Android) or
 - Phone display without a computer
 - iOS app
 
-## Open questions
+## Decided order questions
 
-1. Phase order: **live display (2) before the app library (3)**, or the other way round so the team can start entering songs sooner?
-2. Should the **stage (4)** come before the app library, since the stage PPT is mostly an export feature?
-3. Is **device library (5)** more urgent than **church libraries (6)** for your own church?
-4. Where should **PPT import** go? It would help fill the app library quickly, so maybe alongside Phase 3.
+- **Live display (2) before the app library (3).**
+- **Stage (4) stays after the app library.**
+- **Church libraries (5) before the Android app (6)**, so the app's offline copies include church libraries from the start.
+- **PPT import goes with Phase 3**, to help fill the app library.

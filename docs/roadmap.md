@@ -118,6 +118,11 @@ Device-library saved presentations could come earlier, with Phase 6 (Android).
 - Add songs from a pasted list
 - PDF, set list, slide images, other formats
 
+**Audio** (ideas, to discuss: [audio.md](features/audio.md))
+- Song tunes saved as notes: play the tune, show written music, help search by humming; links to recordings
+- Auto-follow: the display follows the singer, within a song and across the presentation
+- Search for a song by singing or humming
+
 **Libraries and other**
 - Live co-editing of presentations
 - Suggest a song to the app library

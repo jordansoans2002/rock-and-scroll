@@ -34,6 +34,7 @@ The app comes as a **website** first. A **Windows desktop app**, a **Mac app** a
 | [reader.md](reader.md) | Reader mode: finding and reading songs |
 | [desktop-and-phone.md](desktop-and-phone.md) | Windows desktop app (PowerPoint control) and Android phone app |
 | [bible.md](bible.md) | Bible translations, verse search and presenting (later) |
+| [audio.md](audio.md) | Song tunes saved as notes, auto-follow the singer, search by singing or humming (ideas, to discuss) |
 
 ## Terms
 

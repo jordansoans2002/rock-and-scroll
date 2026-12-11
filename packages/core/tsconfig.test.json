@@ -1,0 +1,8 @@
+{
+  // Tests may use Node APIs (e.g. reading golden files); the source may not.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "test"]
+}

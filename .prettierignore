@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+node_modules
+dist
+coverage
+.nuxt
+.output
+.data
+
+# Docs keep hand-written tables; padding them makes every edit a large diff.
+docs

@@ -7,5 +7,6 @@ Rock and Scroll is being rebuilt from scratch, designed from the requirements an
 | [features/](features/README.md) | What the app does, one file per feature area |
 | [tech/](tech/README.md) | How it's built: tech decisions, one file per topic |
 | [roadmap.md](roadmap.md) | Build order, updated as plans change |
+| [development.md](development.md) | Setting up the codebase, commands, and how to work on it |
 
 The previous app, and its documentation, are preserved under the git tag `legacy-v1`.

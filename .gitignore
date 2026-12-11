@@ -1,7 +1,51 @@
-node_modules
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output and generated files (Nuxt, Nitro, Vite)
 dist
-.env
-.env.local
-.DS_Store
-npm-debug.log*
+.output/
+.nuxt/
+.nitro/
+.data/
+.cache/
 *.tsbuildinfo
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Lint caches
+.eslintcache
+.prettiercache
+
+# Environment and secrets (.env.example is the shared template)
+.env
+.env.*
+!.env.example
+*.pem
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editors: shared VS Code settings and extension recommendations are kept;
+# anything else in .vscode is personal.
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.fleet/
+*.swp
+*.swo
+*~
+
+# Operating systems
+.DS_Store
+._*
+Thumbs.db
+desktop.ini

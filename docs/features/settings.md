@@ -30,7 +30,7 @@ Presets are needed early, so presentations stay consistent across a church's ope
 - A preset is a named set of settings, e.g. "Sunday – dark".
 - **Library presets:**
   - every library can hold presets, edited by its editors;
-  - a device library keeps them in its folder;
+  - a device library (apps only) keeps them in its folder;
   - a library can mark one preset as its **default**, chosen automatically when presenting from that library.
 - **My presets:** the user's own, saved on their device. They can be exported and imported as a file.
 - A presentation uses **one preset**. Presets don't stack.

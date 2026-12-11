@@ -1,6 +1,6 @@
 # Features
 
-These files describe **what** the rebuilt Rock and Scroll does, one feature area per file. **How** it's built (tech and implementation) is decided separately. The order in which features get built is in [../roadmap.md](../roadmap.md).
+These files describe **what** the rebuilt Rock and Scroll does, one feature area per file. **How** it's built (tech and implementation) is in [../tech/](../tech/README.md). The order in which features get built is in [../roadmap.md](../roadmap.md).
 
 The pre-rebuild app is documented in [../legacy/](../legacy/README.md), for reference only. It isn't a source of requirements.
 
@@ -13,7 +13,7 @@ Rock and Scroll is a lyrics app for churches with two modes:
 
 Anyone can use both modes without signing in. Signing in is only needed to edit a shared library, or to read a private one.
 
-The app comes as a **web app** first. A **Windows desktop app** and an **Android phone app** come later ([desktop-and-phone.md](desktop-and-phone.md)).
+The app comes as a **website** first. A **Windows desktop app**, a **Mac app** and an **Android phone app** come later ([desktop-and-phone.md](desktop-and-phone.md)).
 
 ## Feature files
 

@@ -8,7 +8,7 @@
 |---|---|---|---|
 | **App library** | Everyone | The app's team (editors) | Only to edit |
 | **Church library** | Members, or everyone if public | Its editors | Only to edit, or to read a private one |
-| **Device library** | Whoever has the folder | The user, in supported browsers | Never |
+| **Device library** | Whoever has the folder | The user, in the desktop and phone apps | Never |
 
 - Every library works the same way. The app library is just a public library run by the app's team.
 - Any signed-in user can create a church library.
@@ -69,21 +69,34 @@ Browsing "Kannada Hymns":
 
 ## Device library
 
-- The user picks a **folder** on their device (e.g. in Downloads) as their library.
+- **Apps only:** the desktop and phone apps have device libraries; the website doesn't ([desktop-and-phone.md](desktop-and-phone.md)). Website users who want to keep their own songs can sign in and create a private library.
+- The user picks a **folder** on their device (e.g. in Documents) as their library.
+- **How many:** several on computers (e.g. one per church the user serves), one on phones.
 - Each song is a **human-readable file**, so it can be read or fixed in a text editor without the app.
 - The folder also holds the library's **presets** ([settings.md](settings.md)).
 - The user can **download** songs, or whole songbooks, from the app library or a church library into the folder.
 - With the device library selected, the user sees and edits **only their own copies**.
 - **No syncing.** Nothing is uploaded or merged.
-- **Editing** works on computers in Chrome and Edge. Other browsers and phones can **view** a device library but not save changes to it. The desktop app has no such limit ([desktop-and-phone.md](desktop-and-phone.md)).
 - Anyone can create one, with no sign-in.
+- The user can **name it** anything. The default name is **"My library"**.
 
 ## Offline use
 
-- The web app can be **installed** (added to the computer or home screen), so it opens without internet after the first visit.
-- Offline songs come from the **device library**.
+- **Offline use is for the apps.** Churches with unreliable internet are pointed to the desktop app.
+- Offline songs come from the **device library** and from **offline copies** (below).
 - The latest presentation is kept on the device temporarily ([presentations.md](presentations.md)).
-- No offline editing of shared libraries, and no syncing.
+- No offline editing of shared libraries. The user's own edits are never synced.
+
+### Offline copies of shared libraries
+
+**Status: Decided** (2026-12-11)
+
+- **Apps only.** The website never downloads whole libraries or songbooks. It suggests installing the app for offline use. Single songs can still be downloaded as files ([reader.md](reader.md)).
+- The phone app and the desktop app keep an **offline copy** of the **app library** and of the **church libraries the user can read**.
+- The copy is **kept up to date automatically** when online: the server sends changes, and nothing is sent back.
+- **Removals reach devices too:** a song taken down, or a library the user loses access to, disappears at the next sync.
+- The offline copy is **read-only**. To change a song offline, the user saves a copy to their **device library**, which they own and which never syncs.
+- Signed-in users with edit access edit shared library songs **online**, in the app or the website, as usual.
 
 ## Copying songs
 
@@ -116,7 +129,8 @@ Browsing "Kannada Hymns":
 They can:
 - read the app library, and any public library they have a link to;
 - build, display and export presentations, including editing lyrics for that presentation;
-- create and edit a device library.
+- create and edit a device library, in the apps;
+- download single songs as files.
 
 They can't:
 - save to the app library or a church library;

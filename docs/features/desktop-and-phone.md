@@ -4,8 +4,7 @@
 
 ## Desktop app (Windows first)
 
-- The **same features** as the web app: reader, presentation, display, export, device library.
-- Reads and writes the device library directly, so the browser's editing limits don't apply.
+- The **same features** as the website, plus **device libraries** with direct folder access and **offline copies** of shared libraries.
 - **Starts and controls PowerPoint** presentations on Windows. **PowerPoint only**: no Keynote, LibreOffice or Google Slides.
 - **Audience and stage PPTs change together:**
   - two PPTs run at once, one for the audience screen and one for the stage;
@@ -13,18 +12,29 @@
   - sync goes **by slide number** ("go to slide 12" on both), not by sending "next" twice;
   - for PPTs **not made by the app**, sync still goes by slide number, with a warning if slide counts differ.
 
+## Mac app
+
+- The **same desktop app** built for macOS: reader, presentation, display, export, device library with direct folder access, offline copies.
+- **No PowerPoint control.** It still serves the Wi-Fi remote for the app's own display.
+- Needs Apple's developer fee to sign the app, otherwise macOS warns users when opening it.
+
 ## Phone app (Android first, iOS later)
 
-A native app, preferred over a browser page, with:
-- **remote control** of PowerPoint on the Windows desktop app: choose which presentation or pair to control, and change slides;
+A native app, which phone users are encouraged to install, with:
 - **lyrics reader**;
-- **device library**: add, remove, edit and save songs on the phone.
+- **presentation builder** and PPT export, the same as on the website (harder on a small screen, but available);
+- **device library**: add, remove, edit and save songs on the phone;
+- **remote control** of PowerPoint and of the app's own display on the desktop apps (also possible from a phone browser, see below).
+
+The phone app isn't required for the remote. Its main reasons are Play Store presence, a real song folder on the phone, and later showing slides from the phone.
 
 ## Connection
 
 - Phone and computer on the **same Wi-Fi** only. No relaying through the internet or the app's server.
 - **Pairing:** the desktop app shows a QR code, and only phones that scan it can control that computer.
-- This Wi-Fi remote controls **PowerPoint**. The app's own display has a separate, internet-based remote ([live-display.md](live-display.md#remote-control-from-a-phone)).
+- **Browser or app:** scanning the QR code **opens the phone app if it's installed**; otherwise the remote opens as a **page in the phone's browser**, served by the desktop app over the Wi-Fi. No install is needed, and it works on iPhones too.
+- The remote lets the user choose which presentation or pair to control, and change slides.
+- This Wi-Fi remote controls **PowerPoint** (Windows app) and the **app's own display** (Windows and Mac apps), with **no internet needed**. The website's display uses the internet-based remote instead ([live-display.md](live-display.md#remote-control-from-a-phone)).
 
 ## Notes
 
@@ -37,4 +47,3 @@ A native app, preferred over a browser page, with:
 ## Later
 
 - **Showing slides from the phone** on a projector or TV, by cable (USB-C/HDMI) or casting (Chromecast, Miracast, AirPlay). The operator view stays on the phone. This is for churches with **no computer**.
-- The web app's own display gets an internet-based phone remote ([live-display.md](live-display.md#remote-control-from-a-phone)). The phone app could later control it as well.

@@ -43,6 +43,11 @@ Presenting slides from the app itself. Controlling PowerPoint is a desktop-app f
 | **Clear text** | Hides the lyrics, keeps the background |
 | **Jump to a section** | Type its label: **1**, **2**… for stanzas, **C** for chorus, when labels exist |
 
+## Not depending on the internet
+
+- Once a presentation is open, presenting **never needs the internet**: slides, fonts and backgrounds are all on the device.
+- **Reload safety:** the website can be installed, and then reopens **without internet** after a closed tab or reload, restoring the current presentation from the recovery copy. No songs or libraries are kept offline on the website; that's what the apps are for ([libraries.md](libraries.md#offline-use)).
+
 ## Avoiding accidental changes on screen
 
 - **Single click selects or scrolls; double-click presents**, everywhere.
@@ -58,12 +63,13 @@ Presenting slides from the app itself. Controlling PowerPoint is a desktop-app f
 
 **Status: Decided** (built after saved presentations; see the roadmap)
 
-- The operator starts a **live session** from the display. A phone joins by scanning a **QR code** and can:
+- The operator starts a **live session** from the display. A phone joins by scanning a **QR code**, which **opens the phone app if it's installed** and the browser otherwise. The phone can:
   - see the song list and slides;
   - go to the next or previous slide;
   - jump to a song or section;
   - use black screen and clear text.
-- Works **through the internet** (via the app's server). Browsers can't talk directly to devices on the local Wi-Fi. Churches without internet still have the desktop app's Wi-Fi remote for PowerPoint ([desktop-and-phone.md](desktop-and-phone.md)).
+- In the desktop apps, the remote also works **over the local Wi-Fi with no internet** ([desktop-and-phone.md](desktop-and-phone.md#connection)).
+- On the website, works **through the internet** (via the app's server). Browsers can't talk directly to devices on the local Wi-Fi. Churches without internet can use a desktop app.
 - Doesn't need the presentation to be saved: the live session shares it while presenting.
 - **Safety:**
   - the QR code is shown **only on the operator's screen**, never on the audience or stage display, so people in the room can't scan it;

@@ -8,6 +8,7 @@
 - It can be **saved** to prepare in advance (see *Saved presentations*). Without saving, the user shows an exported PPT, or builds the presentation in church.
 - The **latest presentation is kept on the device temporarily**, so an accidental refresh, crash or closed tab doesn't lose it.
 - Anyone can **edit lyrics and titles** in a presentation. Edits apply only to that presentation unless the user saves them to a song ([song-editor.md](song-editor.md)).
+- The presentation builder works on **phones too**, on the website and in the phone app, even though a small screen makes it harder to use.
 - Output: **display** from the app ([live-display.md](live-display.md)) or **export** to PPT ([export.md](export.md)).
 
 ## Saved presentations
@@ -16,7 +17,7 @@
 
 - Presentations are saved **in a library**, not attached to a preset. Each saved presentation **records the preset it uses**.
   - **Church libraries:** shared with the library's team (editors and presenters, [libraries.md](libraries.md#roles-per-library)).
-  - **Device library:** saved as a file in the folder.
+  - **Device library** (apps only): saved as a file in the folder.
   - **Without sign-in or a device library:** no saved presentations; the temporary recovery copy still applies.
 - A saved presentation has a **name** and optionally a **date**.
 - **How many** per library: more than one (e.g. morning and evening services, or two weeks ahead). The exact limit, or automatic removal of old presentations, is decided during building.

@@ -2,7 +2,7 @@
 
 **Status: Suggested order.** Updated as plans change.
 
-This file covers what gets built, and in what order. What each feature does is described in [features/](features/README.md). Tech and implementation are decided separately.
+This file covers what gets built, and in what order. What each feature does is described in [features/](features/README.md). Tech and implementation are decided in [tech/](tech/README.md).
 
 ## Principles
 
@@ -33,6 +33,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Operator view; presenting from the editor
 - Controls, black screen, clear text, jump to section
 - Add a song while presenting; fade option
+- Reload safety: the installed website reopens without internet and restores the current presentation
 
 **Result:** usable for a full Sunday service, from the app or from a PPT.
 
@@ -42,7 +43,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Editors save songs (save to library / save as new); simple song history
 - Search (titles, numbers, singer, lyrics); title-bar search in presentations
 - Library presets, with a default preset
-- Reader mode: browse, search, song page, recently viewed, add to presentation, share link ([reader.md](features/reader.md))
+- Reader mode: browse, search, song page, recently viewed, add to presentation, share link, download song file ([reader.md](features/reader.md))
 - Report a song, needs-review list, takedown email
 
 **Result:** the public lyrics app. The team can start building the song collection.
@@ -53,43 +54,43 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 - Stage PPT with next-slide options ([export.md](features/export.md#stage-ppt))
 - Stage window in live display
 
-### Phase 5: Device library and offline
-- Folder library: open, read, edit and save songs in human-readable files ([libraries.md](features/libraries.md#device-library))
-- Download songs or songbooks into it; save a copy to device library
-- Presets kept in the folder
-- Installable app that opens offline
+### Phase 5: Android app
+- Same app as the website, packaged for the Play Store: reader, presentation builder, export
+- Device library ("My library"): open, read, edit and save songs in human-readable files ([libraries.md](features/libraries.md#device-library)); download songs or songbooks into it; save a copy to it; presets kept in the folder
+- Offline copy of the app library, kept up to date ([libraries.md](features/libraries.md#offline-copies-of-shared-libraries))
+- Church libraries join the offline copy in Phase 6; remote control in the app comes with Phases 7 and 8
 
 ### Phase 6: Church libraries
 - Create a library; owner, editor and viewer roles; invite by email
 - Private or public, with shareable link
 - Platform admin tools for takedowns
 
-### Phase 6b: Saved presentations and remote control
+### Phase 7: Saved presentations and remote control
 - Saved presentations in church libraries and device libraries, each with its preset ([presentations.md](features/presentations.md#saved-presentations))
 - Presenter role ([libraries.md](features/libraries.md#roles-per-library))
 - "Updated by… Reload?" notice for shared presentations
-- Live sessions: phone remote control of the app's display via QR code ([live-display.md](features/live-display.md#remote-control-from-a-phone))
+- Live sessions: phone remote control of the app's display via QR code, in the browser or the phone app ([live-display.md](features/live-display.md#remote-control-from-a-phone))
 
-Device-library saved presentations could come earlier, with Phase 5.
+Device-library saved presentations could come earlier, with Phase 5 (Android) or Phase 8 (desktop).
 
-### Phase 7: Chords
+### Phase 8: Desktop apps (Windows, then Mac)
+- Same features as the website, plus device libraries (several per computer) and offline copies
+- PowerPoint control; audience and stage PPT sync ([desktop-and-phone.md](features/desktop-and-phone.md))
+- Wi-Fi remote as a browser page served by the desktop app, with QR pairing; also in the phone app. Controls PowerPoint and the app's own display, with no internet needed
+- Offline copy of the app library and church libraries
+- Prototype two simultaneous PowerPoint slide shows first
+- Mac app: the same app without PowerPoint control
+
+### Phase 9: Chords
 - Inline storage, paste conversion, raw editing ([chords.md](features/chords.md))
 - Chords in the reader and on the stage (window and PPT)
 - Song key
 
-### Phase 8: Desktop app (Windows)
-- Same features as the web app, with direct folder access
-- PowerPoint control; audience and stage PPT sync ([desktop-and-phone.md](features/desktop-and-phone.md))
-- Prototype two simultaneous PowerPoint slide shows first
-
-### Phase 9: Phone app (Android)
-- Remote control of PowerPoint on the desktop app, with QR pairing
-- Reader and device library on the phone
-
 ## Later (not yet scheduled)
 
 **Songs and editing**
-- PPT import (first), then other imports and bulk import
+- PPT import (first), then other imports (song files, text, Word) and bulk import
+- Image and PDF import with text recognition, after the desktop apps (Phase 8) ([song-editor.md](features/song-editor.md))
 - Duplicate warning, tidy button
 - Visual chord editor, transpose
 - Tempo and time signature

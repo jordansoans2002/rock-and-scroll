@@ -7,7 +7,8 @@
 - The **presentation editor** and the **library song editor** are the **same editor**. Only the save options differ:
   - **save to library:** shown only if the user can edit the song's library;
   - **save as new song:** into a library the user can edit, choosing its songbook(s);
-  - **save a copy to my device library:** available to everyone.
+  - **save a copy to my device library:** available to everyone in the apps;
+  - **download as a song file:** available everywhere, including the website.
 - **Saving is always explicit.** Without saving, edits apply only to the current presentation ([settings.md](settings.md#saving-is-always-explicit)).
 
 ## What the editor contains
@@ -31,5 +32,11 @@
   - the app **suggests where each song starts** (e.g. a slide with one short line looks like a title slide), and the user confirms or corrects;
   - each slide becomes a **slide break**; each text box can become a **version** (the user maps "box 1 → Kannada, box 2 → English");
   - the user reviews each song before saving.
-- Other imports: .txt, .docx, other worship-software formats (ChordPro, OpenLyrics).
+- **Open any file** to get lyrics from it, on the website and in the apps. The text goes into the editor for the user to check; nothing is saved automatically.
+  - **Song files** (the app's own format): opened as they are.
+  - **Text and documents:** .txt, .docx, other worship-software formats (ChordPro, OpenLyrics).
+  - **PDFs:** text is read from the PDF, or recognised from the page image when the PDF has no usable text.
+  - **Images** (a photo or screenshot of lyrics): the text is **recognised** from the picture, so the user doesn't have to type it. Must handle Kannada, Devanagari and other Indian scripts, not just English.
+  - **Image and PDF import: Later**, after the desktop apps. PDFs are read as page images too, because many Kannada and Hindi PDFs use older non-Unicode fonts whose text comes out garbled.
+  - **How text is recognised** (to confirm with a prototype when built): the **website** uses Tesseract, running in the browser, free. The **apps** use an **AI vision model running on the device**, which can also detect sections and separate scripts into versions. If no on-device model reads Kannada well enough at that time, the apps fall back to a server-side AI model for signed-in users, with a daily limit.
 - **Bulk import** for the app team, to load a whole songbook at once.

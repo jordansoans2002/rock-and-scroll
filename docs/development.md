@@ -39,8 +39,8 @@ Run `make` on its own to list them all.
 |---|---|---|
 | `make setup` | First-time setup | `pnpm install` |
 | `make dev` | Website in development mode (`PORT=3001 make dev` for another port) | `pnpm dev` |
-| `make dev-host` | Same, reachable from phones on the same Wi-Fi | `pnpm dev --host` |
-| `make preview` | Build the static site and serve it, as it will be hosted | `pnpm build`, then `pnpm --filter @rock-and-scroll/web preview` |
+| `make dev-host` | Same, reachable from phones on the same Wi-Fi (slow to load; see [Testing on a phone](#testing-on-a-phone)) | `pnpm dev --host` |
+| `make preview` | Build the static site and serve it as it will be hosted, also reachable on the Wi-Fi | `pnpm build`, then `pnpm --filter @rock-and-scroll/web preview` |
 | `make lint` | ESLint, then a Prettier check | `pnpm lint` |
 | `make lint-fix` | Fix what ESLint can and format everything | `pnpm format` |
 | `make format` | Format every file with Prettier | `pnpm format` |
@@ -114,8 +114,22 @@ pnpm --filter @rock-and-scroll/web add -D <package>     # only for development
 
 ## Testing on a phone
 
-1. Run `make dev-host`.
-2. Open the **Network** address it prints (e.g. `http://192.168.1.20:3000`) on a phone on the same Wi-Fi.
+The phone must be on the same Wi-Fi as the computer. There are two ways:
+
+| | `make preview` | `make dev-host` |
+|---|---|---|
+| **What runs** | The built site, as it will be hosted | The development server |
+| **Loading** | Fast: about 20 files, ~330 KB | Slow: about 1,000 files, ~25 MB, sent one by one |
+| **After changing code** | Run it again (it rebuilds) | The page updates by itself |
+| **Use for** | Testing on the phone, checking speed | Changing code while watching the phone |
+
+**The development server is always slow to load**, most of all on phones. It sends every source file separately and unoptimised so changes show instantly. The built site combines and compresses them. Judge speed only with `make preview`.
+
+1. Run `make preview` (or `make dev-host`).
+2. Open the **Network** address it prints (e.g. `http://192.168.1.20:3000`) on the phone.
+3. If macOS asks whether to allow incoming connections for `node`, click **Allow**.
+
+If the phone can't reach it: check the Mac's firewall (System Settings → Network → Firewall), and note that guest and church Wi-Fi networks often block devices from reaching each other. A phone hotspot is a quick workaround.
 
 Clipboard copy doesn't work over plain `http` on another device; use downloads instead.
 

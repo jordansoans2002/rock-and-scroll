@@ -27,4 +27,6 @@ Before building on it, a small test page checks typing and pasting in Kannada, D
 | Pasting from WhatsApp, web pages and Word | Yes |
 | Third-party tools (Nudi, Baraha and similar) | Not required; may be supported later |
 
-**If the test fails:** a plain text box instead. The preview still follows the cursor; warnings show only in the preview; the visual chord editor needs another approach.
+**Result (2026-12-11):** the test page was built (`/dev/typing-test`) and, after trying it, the decision was to **go ahead with CodeMirror**.
+
+**If the test had failed:** a plain text box instead. The preview still follows the cursor; warnings show only in the preview; the visual chord editor needs another approach.

@@ -46,10 +46,10 @@ prepare: ## Regenerate Nuxt's generated files (.nuxt), e.g. after changing nuxt.
 dev: ## Start the website in development mode (PORT=3000)
 	$(WEB) dev --port $(PORT)
 
-dev-host: ## Same as dev, reachable from phones on the same Wi-Fi
+dev-host: ## Same as dev, reachable from phones on the same Wi-Fi (slow to load on phones)
 	$(WEB) dev --port $(PORT) --host
 
-preview: build ## Build the static site and serve it locally
+preview: build ## Build the static site and serve it (also on the Wi-Fi; fast on phones)
 	$(WEB) preview --listen $(PORT)
 
 # --- Checks ------------------------------------------------------------------

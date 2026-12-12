@@ -13,7 +13,10 @@
     "library": "Library:",
     "appLibrary": "App library",
     "present": "Present",
-    "exportPpt": "Export PPT"
+    "exportPpt": "Export PPT",
+    "export": "Export",
+    "menu": "Menu",
+    "darkMode": "Dark mode"
   },
   "panels": {
     "left": "Left panels",
@@ -22,7 +25,15 @@
     "songs": "Songs",
     "presentationSettings": "Presentation settings",
     "songSettings": "Song settings",
-    "songDetails": "Song details"
+    "songDetails": "Song details",
+    "leftDrawer": "Presentations and songs",
+    "rightDrawer": "Settings and details",
+    "short": {
+      "presentationSettings": "Presentation",
+      "songSettings": "Song",
+      "songDetails": "Details"
+    },
+    "resize": "Resize the panel"
   },
   "presentations": {
     "new": "New presentation",

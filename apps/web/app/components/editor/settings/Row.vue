@@ -7,7 +7,9 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="flex min-h-10 items-center gap-2 border-b border-default/60 py-1 last:border-b-0">
+  <div
+    class="flex min-h-10 items-center pointer-coarse:min-h-11 gap-2 border-b border-default/60 py-1 last:border-b-0"
+  >
     <span
       class="size-2 shrink-0 rounded-full"
       :class="changed ? 'bg-primary' : 'bg-transparent'"

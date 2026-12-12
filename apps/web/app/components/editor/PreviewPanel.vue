@@ -5,7 +5,8 @@ import type { PlaceholderSlide } from '~/lib/preview/placeholder-slides'
 // The preview strip below the lyrics: every slide of the song, all the same size,
 // with its section label underneath (docs/features/preview.md). The minimise
 // button collapses it to a thin bar (docs/tech/ui.md#screen-layout).
-const props = defineProps<{ slides: PlaceholderSlide[] }>()
+// `compact`: phones, with smaller slides and touch-sized buttons.
+const props = defineProps<{ slides: PlaceholderSlide[]; compact?: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const { t } = useI18n()
@@ -29,7 +30,7 @@ const { height: stripHeight } = useElementSize(strip)
 // Room for the label below and the selection ring above (pt-1).
 const LABEL_SPACE = 32
 const slideWidth = computed(() =>
-  Math.max(120, Math.round(((stripHeight.value - LABEL_SPACE) * 16) / 9)),
+  Math.max(props.compact ? 64 : 120, Math.round(((stripHeight.value - LABEL_SPACE) * 16) / 9)),
 )
 
 function labelOf(slide: PlaceholderSlide) {
@@ -49,8 +50,8 @@ function show(which: 'audience' | 'stage') {
     class="flex w-full flex-col border-t border-default bg-muted/40"
     :class="open ? 'h-full min-h-0' : 'shrink-0'"
   >
-    <div class="flex shrink-0 items-center gap-2 px-4 py-2">
-      <UFieldGroup size="sm">
+    <div class="flex shrink-0 items-center gap-2 py-2" :class="compact ? 'px-2' : 'px-4'">
+      <UFieldGroup :size="compact ? 'lg' : 'sm'">
         <UButton
           :color="open && view === 'audience' ? 'primary' : 'neutral'"
           :variant="open && view === 'audience' ? 'soft' : 'outline'"
@@ -71,7 +72,7 @@ function show(which: 'audience' | 'stage') {
           icon="i-lucide-minimize-2"
           color="neutral"
           variant="ghost"
-          size="sm"
+          :size="compact ? 'lg' : 'sm'"
           :aria-label="t('preview.minimise')"
           @click="open = false"
         />
@@ -81,7 +82,8 @@ function show(which: 'audience' | 'stage') {
     <div
       v-if="open"
       ref="strip"
-      class="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-4 pt-1 pb-2"
+      class="flex min-h-0 flex-1 items-start overflow-x-auto pt-1 pb-2"
+      :class="compact ? 'gap-2 px-2' : 'gap-3 px-4'"
     >
       <figure
         v-for="(slide, i) in slides"

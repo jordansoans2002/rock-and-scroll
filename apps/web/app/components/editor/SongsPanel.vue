@@ -6,6 +6,18 @@ import { useEditorStore } from '~/stores/editor'
 const { t } = useI18n()
 const toast = useToast()
 const editor = useEditorStore()
+// Picking or adding a song: the phone drawer closes to show it.
+const emit = defineEmits<{ picked: [] }>()
+
+function pick(id: string) {
+  editor.select(id)
+  emit('picked')
+}
+
+function add() {
+  editor.addSong()
+  emit('picked')
+}
 
 function titleOf(item: SongItem) {
   return item.title || t('songs.untitled')
@@ -73,7 +85,7 @@ function menu(item: SongItem): DropdownMenuItem[][] {
           type="button"
           class="flex min-w-0 flex-1 cursor-pointer flex-col items-start py-2 pl-1 text-left focus-visible:outline-none"
           :aria-current="item.id === editor.selectedId ? 'true' : undefined"
-          @click="editor.select(item.id)"
+          @click="pick(item.id)"
         >
           <span class="w-full truncate font-medium text-highlighted">
             <span class="text-muted tabular-nums">{{ index + 1 }}.</span> {{ titleOf(item) }}
@@ -102,7 +114,7 @@ function menu(item: SongItem): DropdownMenuItem[][] {
         variant="outline"
         block
         class="border-dashed"
-        @click="editor.addSong()"
+        @click="add()"
       >
         {{ t('songs.add') }}
       </UButton>

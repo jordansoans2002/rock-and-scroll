@@ -6,7 +6,7 @@
 
 - **Nuxt UI**: Nuxt's own component library, built on **Reka UI** (accessible components: keyboard, focus, screen readers) and styled with **Tailwind CSS**. Covers dialogs, menus, tabs, the title-bar search dropdown, colour picker, command palette, toasts and dark mode.
 - **vue-draggable-plus** (SortableJS) for drag-to-reorder, including touch on phones.
-- **Nuxt UI's Splitter** (Reka UI) for resizable panels: it sizes panels in pixels, remembers sizes between visits and can be resized from the keyboard. *(Changed 2026-12-12: was splitpanes, before Nuxt UI had a splitter.)*
+- **Nuxt UI's Splitter** (Reka UI) for the split between lyrics and preview; it remembers the size between visits and can be resized from the keyboard. The **side panel width** uses a small handle of our own, because the Splitter keeps sizes as proportions and the panel would shrink whenever another panel opened. *(Changed 2026-12-12: was splitpanes.)*
 - Rejected: Vuetify and Quasar (Material Design look), PrimeVue (heavier, less tied to Nuxt), shadcn-vue (component code copied into the project and maintained by us).
 
 ## Visual design
@@ -32,13 +32,14 @@ Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQy
   - No source labels: a **mark on changed settings**, with a reset button ([settings.md](../features/settings.md#settings-levels)).
 - **Saving:** each part saves on its own: a save button at the **bottom of each lyrics box** (that version's lyrics; later also *import from image or PDF*), on **Song settings**, on **Song details**, and the preset in **Presentation settings**. **Song details** also has **Save song** (whole song) to the active library, with a dropdown for other libraries, the device library and save as new.
 - **Versions:** a dropdown above each lyrics box picks which version it shows, so the order is set there. The dropdown also adds and manages versions.
-- **Lyrics boxes** for two versions sit **side by side** on wide screens and one above the other on narrow screens.
+- **Lyrics boxes** for two versions sit **side by side** when the lyrics area has room for two boxes of about 360 px. When it doesn't (side panels open on a smaller screen, phones), **1st / 2nd tabs** show one box at a time. The boxes are **never stacked**. The tabs remember which version was showing. *(Decided 2026-12-12; replaces stacking on narrow screens.)*
+- **Desktop layout from 1024 px wide**; below that, and on phones turned sideways, the phone layout with drawers (below). The lyrics area always keeps room for one box, so the Songs panel can't be dragged wide enough to squeeze it.
 - **Preview** goes **below** the lyrics. A **minimise icon** on its right collapses it to a thin bar with the **Audience** and **Stage** buttons and the warning count; pressing either button opens the preview again. Open by default; the choice is remembered.
 - **Menus:** each presentation and each song in the side lists has a **⋯ menu**:
   - presentation: open, export PPT, duplicate, delete;
   - song: duplicate, export this song, remove.
 - **Delete and remove** live only in the ⋯ menus, never as a separate button. They act at once and show an **Undo** notice for a few seconds, with no "Are you sure?" box.
-- **Phone: the same screen, made responsive**, not a separate design:
+- **Phone and small tablet: the same screen, made responsive**, not a separate design:
   - the edge tabs become two buttons that open **drawers** over the editor: **☰** (left: Presentations, Songs) and **⚙** (right: Presentation settings, Song settings, Song details);
   - the drawers hold **the same panels** as the desktop, with rows at least 44 px tall for touch;
   - **one lyrics box at a time**, with a **1st / 2nd** switch that also picks the versions; side by side again when the phone is turned sideways;

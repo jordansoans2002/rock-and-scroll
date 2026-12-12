@@ -7,6 +7,14 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  app: {
+    head: {
+      // Android: the on-screen keyboard shrinks the page instead of covering its
+      // bottom, so the editor and the line being typed stay visible.
+      viewport: 'width=device-width, initial-scale=1, interactive-widget=resizes-content',
+    },
+  },
+
   // Phase 1 is a static site (`nuxt generate`). Server rendering is chosen per
   // page: off for the editor and presentation builder, on for reader pages later.
   routeRules: {

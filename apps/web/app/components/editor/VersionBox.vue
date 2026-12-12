@@ -39,7 +39,9 @@ const options = computed<SelectItem[]>(() => [
     <header
       class="flex shrink-0 items-center gap-2 border-b border-default bg-elevated/50 px-2 py-1.5"
     >
-      <span class="w-8 text-center text-xs font-medium text-muted">{{ positionLabel }}</span>
+      <span class="w-8 text-center text-xs font-medium text-muted @max-[764px]:hidden">
+        {{ positionLabel }}
+      </span>
       <USelect
         v-model="versionId"
         :items="options"

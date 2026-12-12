@@ -23,14 +23,14 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 1. **Repo setup:** pnpm workspace with `packages/core` and `apps/web` (Nuxt), linting, tests and CI ([framework.md](tech/framework.md), [code-quality.md](tech/code-quality.md)). *Done; Playwright and staging deploy still to add.*
 2. **Typing test:** a CodeMirror page tested with Gboard and the Windows and Mac Kannada and Hindi keyboards ([lyrics-editor.md](tech/lyrics-editor.md#typing-test-first-task-of-phase-1)). *Done: going ahead with CodeMirror.*
 3. **PPT milestone:** one slide of Kannada text with an embedded Noto font, opening cleanly in PowerPoint on Windows ([ppt-generation.md](tech/ppt-generation.md#managing-the-risk), [fonts.md](tech/fonts.md)). *Done: fonts embedded as EOT work ([result](tech/fonts.md#embedding-prototype-result-2026-12-12)).*
-4. **Mockups** of the main screens for review before building them ([ui.md](tech/ui.md#visual-design)).
+4. **Mockups** of the main screens for review before building them ([ui.md](tech/ui.md#visual-design)). *In progress: desktop editor wireframes agreed ([ui.md § Screen layout](tech/ui.md#screen-layout)); phone layout next.*
 
 Items 2 and 3 are the riskiest assumptions, so they come first.
 
 - Song editor: titles, versions, section labels, break rules, chorus repeat ([song-editor.md](features/song-editor.md), [songs.md](features/songs.md))
 - Presentation: song list, add, reorder, remove, duplicate, title bar (typing only, no search yet), version selection with neighbour matching, stanza selection ([presentations.md](features/presentations.md))
 - Slides: splitting rules, stacked / side-by-side / line-by-line layouts, styling ([slides.md](features/slides.md))
-- Settings: four levels (with where each value comes from, and reset), built-in presets, the user's own presets, "use for all songs" buttons, last-used settings ([settings.md](features/settings.md))
+- Settings: four levels (with where each value comes from, and reset), app defaults, the user's own presets, text settings by position, last-used settings ([settings.md](features/settings.md))
 - Preview: strip, cursor following, click to scroll, warnings ([preview.md](features/preview.md))
 - Audience PPT export with export summary and speaker notes ([export.md](features/export.md))
 - Last 5 presentations kept on the device for recovery, with a Recent menu
@@ -49,7 +49,7 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 ### Phase 3: App library, team accounts and reader
 - Server storage; sign-in (Google and email code) for the team ([libraries.md](features/libraries.md))
 - App library: songs, songbooks with short codes and numbers, tags, permission status
-- Editors save songs (save to library / save as new); simple song history
+- Editors save songs (save each version's lyrics, song settings and song details separately / save as new); simple song history
 - Search (titles, numbers, singer, lyrics); title-bar search in presentations
 - Library presets, with a default preset
 - Reader mode: browse, search, song page, recently viewed, add to presentation, share link, download PDF ([reader.md](features/reader.md))

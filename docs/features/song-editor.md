@@ -5,7 +5,10 @@
 ## One editor everywhere
 
 - The **presentation editor** and the **library song editor** are the **same editor**. Only the save options differ:
-  - **save to library:** shown only if the user can edit the song's library;
+  - **save to library**, in parts, each with its own save button, shown only if the user can edit the song's library: *(changed 2026-12-12)*
+    - **each version's lyrics**, saved from that version's lyrics box;
+    - **song settings** (breaks, chorus repeat, layout, fonts);
+    - **song details** (songbooks, titles, credits, notes);
   - **save as new song:** into a library the user can edit, choosing its songbook(s);
   - **save a copy to my device library:** available to everyone in the apps;
 - **Saving is always explicit.** Without saving, edits apply only to the current presentation ([settings.md](settings.md#saving-is-always-explicit)).
@@ -13,7 +16,7 @@
 ## What the editor contains
 
 - **Song:** titles, details, songbooks and numbers, permission status ([songs.md](songs.md)).
-- **Versions:** add, remove, rename, reorder. Each has a name, a type (script or translation) and its **lyrics text**. The text holds section labels, break markers and chords.
+- **Versions:** add, remove, rename (no order). Each has a name, a type (script or translation) and its **lyrics text**. The text holds section labels, break markers and chords.
 - **Song settings:**
   - break rules and chorus repeat;
   - layout, with the line-by-line group size;

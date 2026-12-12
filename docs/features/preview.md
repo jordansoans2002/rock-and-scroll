@@ -4,7 +4,7 @@
 
 ## Layout
 
-- A **strip of all the song's slides**, including its title slide, with the **current slide shown larger**.
+- A **strip of all the song's slides**, including its title slide, **all the same size**. The current slide is highlighted and the strip **scrolls to keep it in the middle**, so the previous and next slides show on either side. *(Changed 2026-12-12: was "current slide shown larger".)*
 - Updates **live while typing**, after a short pause.
 - Each thumbnail shows its **section label** underneath (e.g. "Chorus") as an operator aid. This is separate from the preset option that puts labels on the slide itself.
 - A **switch between the audience and stage previews** ([export.md](export.md#stage-ppt)).

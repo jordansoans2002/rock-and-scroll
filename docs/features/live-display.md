@@ -27,6 +27,8 @@ Presenting slides from the app itself. Controlling PowerPoint is a desktop-app f
 
 ## Presenting from the editor
 
+- **An app setting** turns presenting from the editor on or off (on by default, *to confirm*).
+- While presenting, the operator can **switch from the operator view to the editor**, change songs and settings, and the display follows. Changes reach the display when the operator presses **Update display** (or moves to another slide), so half-typed edits never show.
 - The user can present **directly from the editor**, without switching to the operator view:
   - **double-click** a slide in the preview to show it;
   - **double-click** a song in the song list to present it;

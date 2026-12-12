@@ -6,9 +6,10 @@ What a song holds and how its lyrics are structured. For how songs are edited, s
 
 ## Titles
 
-- A song has a **list of titles**, in any script. **At least one** is required.
-- All titles are **equal for search**.
-- The **first title** is the default, used in song lists and when sorting by title. The user can drag another title to the top.
+- A song is identified by its **songbook and number** (e.g. KH 112; a song can be in several songbooks, [libraries.md](libraries.md#songbooks)) and/or its **titles**. *(Changed 2026-12-12: titles were required.)*
+- **Titles are optional** and a song can have **several**, in any script. A song needs **at least a songbook number or a title**.
+- All titles are **equal for search**, with **no order or preference**.
+- *To discuss:* what a song list shows when nothing was searched (e.g. songbook and number, then a title or the first line).
 - **Search results show the title that matched.** Searching "Na Daroonga" shows "Na Daroonga" even if the first title is in Devanagari.
 - **On the title slide**, the song's title comes from the presentation's **title bar** ([presentations.md](presentations.md)). That's the title that matched the search, and it can be edited for that presentation.
 - **Later:** a title can be **linked to a version** (e.g. the Kannada-script title ↔ the "Kannada" version), so a title slide showing Kannada + English can show both titles.
@@ -46,6 +47,7 @@ Fields will be added or removed as needed during building.
 ## Lyric versions
 
 - A song can have **any number** of versions.
+- Versions have **no order**; which ones show, and where, is picked when the song is used.
 - Each version is either a **script** of the same words (transliteration) or a **translation**.
 - Each version has a **name**, which is required. Versions are picked by name.
   - The name **defaults to the language the lyrics are written in**, suggested automatically from the text. The user can change it.

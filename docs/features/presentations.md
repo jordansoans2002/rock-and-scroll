@@ -46,6 +46,7 @@
 - **Reorder** songs by dragging; **remove** a song.
 - **Duplicate** a song (e.g. sung at the start and the end). The copy keeps its own versions, stanza selection and edits.
 - Per song: stanza selection, turning chorus repeat off, and temporary changes to any setting ([settings.md](settings.md)).
+- **Stanza selection** is a text box in the song's settings: a list or ranges of stanza numbers, e.g. `1-4, 7`. Empty means all. **The typed order is the order shown**, and a stanza can repeat (`1, 2, 5, 3, 9` or `1, 2, 1`); the preview and export follow it. The chorus follows the chorus repeat rule. Unselected stanzas are greyed out in the lyrics boxes.
 
 ## Song title bar
 
@@ -66,9 +67,9 @@ Each song has a title bar at the top of its editor:
   - at most two; if more than two names match, the previous song's take priority;
   - order follows the previous song, then the next song.
 - A song with **only one version** always shows it.
-- A song with several versions and **no matching names** gets nothing preselected. It shows a **"choose versions"** notice.
+- A song with several versions and **no matching names** gets nothing preselected: the version dropdowns are **left empty** for the user to pick, with **no notice**. *(Changed 2026-12-12: was a "choose versions" notice.)*
 - The **first song** is set manually.
-- **Order is the order selected:** the first version goes on the left or top, the second on the right or bottom. The presenter can swap them.
+- **Order is the order selected:** the first version goes on the left or top, the second on the right or bottom. Each lyrics box has a **version dropdown** above it (1st, 2nd); picking a version there changes what that box shows, and picking the other box's version swaps them.
 - **Songs with no versions chosen** at display or export get a warning, and are left out if the user continues.
 
 ## Later

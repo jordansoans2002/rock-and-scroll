@@ -11,7 +11,7 @@ PORT ?= 3000
 
 .PHONY: help setup check-node install prepare \
 	dev dev-host preview \
-	lint lint-fix format typecheck test test-watch build check \
+	lint lint-fix format typecheck test test-watch test-ppts build check \
 	clean clean-all
 
 help: ## List the commands
@@ -75,6 +75,9 @@ test-watch: ## Run core's unit tests, re-running on every change
 
 build: ## Build the static site into apps/web/.output/public
 	$(PNPM) build
+
+test-ppts: ## Write the PPT milestone's test files to test-output/ppt/
+	$(CORE) test-ppts
 
 check: lint typecheck test build ## Everything CI runs: lint, type-check, test, build
 

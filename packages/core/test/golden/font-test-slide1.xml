@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+<p:cSld>
+<p:bg>
+<p:bgPr>
+<a:solidFill>
+<a:srgbClr val="000000"/>
+</a:solidFill>
+<a:effectLst/>
+</p:bgPr>
+</p:bg>
+<p:spTree>
+<p:nvGrpSpPr>
+<p:cNvPr id="1" name=""/>
+<p:cNvGrpSpPr/>
+<p:nvPr/>
+</p:nvGrpSpPr>
+<p:grpSpPr>
+<a:xfrm>
+<a:off x="0" y="0"/>
+<a:ext cx="0" cy="0"/>
+<a:chOff x="0" y="0"/>
+<a:chExt cx="0" cy="0"/>
+</a:xfrm>
+</p:grpSpPr>
+<p:sp>
+<p:nvSpPr>
+<p:cNvPr id="2" name="Text 1"/>
+<p:cNvSpPr txBox="1"/>
+<p:nvPr/>
+</p:nvSpPr>
+<p:spPr>
+<a:xfrm>
+<a:off x="609600" y="609600"/>
+<a:ext cx="10972800" cy="4826000"/>
+</a:xfrm>
+<a:prstGeom prst="rect">
+<a:avLst/>
+</a:prstGeom>
+<a:noFill/>
+</p:spPr>
+<p:txBody>
+<a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="0">
+<a:noAutofit/>
+</a:bodyPr>
+<a:lstStyle/>
+<a:p>
+<a:pPr algn="ctr">
+<a:lnSpc>
+<a:spcPts val="8400"/>
+</a:lnSpc>
+<a:spcBef>
+<a:spcPts val="0"/>
+</a:spcBef>
+<a:spcAft>
+<a:spcPts val="0"/>
+</a:spcAft>
+</a:pPr>
+<a:r>
+<a:rPr lang="kn-IN" altLang="en-US" sz="5400" dirty="0">
+<a:solidFill>
+<a:srgbClr val="FFFFFF"/>
+</a:solidFill>
+<a:latin typeface="Noto Sans Kannada"/>
+<a:ea typeface="Noto Sans Kannada"/>
+<a:cs typeface="Noto Sans Kannada"/>
+</a:rPr>
+<a:t>ಯೇಸು ನನ್ನ ರಕ್ಷಕ</a:t>
+</a:r>
+<a:endParaRPr lang="kn-IN" altLang="en-US" sz="5400" dirty="0">
+<a:solidFill>
+<a:srgbClr val="FFFFFF"/>
+</a:solidFill>
+<a:latin typeface="Noto Sans Kannada"/>
+<a:ea typeface="Noto Sans Kannada"/>
+<a:cs typeface="Noto Sans Kannada"/>
+</a:endParaRPr>
+</a:p>
+<a:p>
+<a:pPr algn="ctr">
+<a:lnSpc>
+<a:spcPts val="8400"/>
+</a:lnSpc>
+<a:spcBef>
+<a:spcPts val="0"/>
+</a:spcBef>
+<a:spcAft>
+<a:spcPts val="0"/>
+</a:spcAft>
+</a:pPr>
+<a:r>
+<a:rPr lang="kn-IN" altLang="en-US" sz="5400" dirty="0">
+<a:solidFill>
+<a:srgbClr val="FFFFFF"/>
+</a:solidFill>
+<a:latin typeface="Noto Sans Kannada"/>
+<a:ea typeface="Noto Sans Kannada"/>
+<a:cs typeface="Noto Sans Kannada"/>
+</a:rPr>
+<a:t>ಸ್ತೋತ್ರ ಹಾಡುವೆನು</a:t>
+</a:r>
+<a:endParaRPr lang="kn-IN" altLang="en-US" sz="5400" dirty="0">
+<a:solidFill>
+<a:srgbClr val="FFFFFF"/>
+</a:solidFill>
+<a:latin typeface="Noto Sans Kannada"/>
+<a:ea typeface="Noto Sans Kannada"/>
+<a:cs typeface="Noto Sans Kannada"/>
+</a:endParaRPr>
+</a:p>
+<a:p>
+<a:pPr algn="ctr">
+<a:lnSpc>
+<a:spcPts val="8400"/>
+</a:lnSpc>
+<a:spcBef>
+<a:spcPts val="0"/>
+</a:spcBef>
+<a:spcAft>
+<a:spcPts val="0"/>
+</a:spcAft>
+</a:pPr>
+<a:r>
+<a:rPr lang="kn-IN" altLang="en-US" sz="5400" dirty="0">
+<a:solidFill>
+<a:srgbClr val="FFFFFF"/>
+</a:solidFill>
+<a:latin typeface="Noto Sans Kannada"/>
+<a:ea typeface="Noto Sans Kannada"/>
+<a:cs typeface="Noto Sans Kannada"/>
+</a:rPr>
+<a:t>ಕ್ಷ ತ್ರ ಜ್ಞ ಶ್ರೀ ರ್ಯ ಕೃ</a:t>
+</a:r>
+<a:endParaRPr lang="kn-IN" altLang="en-US" sz="5400" dirty="0">
+<a:solidFill>
+<a:srgbClr val="FFFFFF"/>
+</a:solidFill>
+<a:latin typeface="Noto Sans Kannada"/>
+<a:ea typeface="Noto Sans Kannada"/>
+<a:cs typeface="Noto Sans Kannada"/>
+</a:endParaRPr>
+</a:p>
+</p:txBody>
+</p:sp>
+<p:sp>
+<p:nvSpPr>
+<p:cNvPr id="3" name="Text 2"/>
+<p:cNvSpPr txBox="1"/>
+<p:nvPr/>
+</p:nvSpPr>
+<p:spPr>
+<a:xfrm>
+<a:off x="609600" y="5791200"/>
+<a:ext cx="10972800" cy="457200"/>
+</a:xfrm>
+<a:prstGeom prst="rect">
+<a:avLst/>
+</a:prstGeom>
+<a:noFill/>
+</p:spPr>
+<p:txBody>
+<a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" rtlCol="0">
+<a:noAutofit/>
+</a:bodyPr>
+<a:lstStyle/>
+<a:p>
+<a:pPr algn="ctr">
+<a:lnSpc>
+<a:spcPts val="2400"/>
+</a:lnSpc>
+<a:spcBef>
+<a:spcPts val="0"/>
+</a:spcBef>
+<a:spcAft>
+<a:spcPts val="0"/>
+</a:spcAft>
+</a:pPr>
+<a:r>
+<a:rPr lang="en-US" sz="1600" dirty="0">
+<a:solidFill>
+<a:srgbClr val="A3A3A3"/>
+</a:solidFill>
+<a:latin typeface="Arial"/>
+<a:ea typeface="Arial"/>
+<a:cs typeface="Arial"/>
+</a:rPr>
+<a:t>Test 1: font embedded as a plain font file</a:t>
+</a:r>
+<a:endParaRPr lang="en-US" sz="1600" dirty="0">
+<a:solidFill>
+<a:srgbClr val="A3A3A3"/>
+</a:solidFill>
+<a:latin typeface="Arial"/>
+<a:ea typeface="Arial"/>
+<a:cs typeface="Arial"/>
+</a:endParaRPr>
+</a:p>
+</p:txBody>
+</p:sp>
+</p:spTree>
+</p:cSld>
+<p:clrMapOvr>
+<a:masterClrMapping/>
+</p:clrMapOvr>
+</p:sld>

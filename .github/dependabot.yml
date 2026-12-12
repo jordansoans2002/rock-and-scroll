@@ -8,6 +8,11 @@ updates:
       # One pull request for minor and patch updates; majors come separately.
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint 8.x only supports TypeScript < 6.1, so stay on 6.0.x
+      # patches. Remove this once typescript-eslint supports newer TypeScript.
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
   - package-ecosystem: github-actions
     directory: /
     schedule:

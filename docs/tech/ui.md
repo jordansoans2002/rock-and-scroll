@@ -20,7 +20,7 @@
 Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQyhUfBQ5c8UEZSo2n5WVV)):
 
 - **Top bar:** a **Library** button picks the **active library** (default: the app library; any library the user can access, with search if the list is long). Song search, songbooks and presets come from it (Phase 3). New presentation and Recent move to the Presentations panel.
-- **Side panels open from vertical tabs on the screen edges:** **Presentations** (new presentation, the recent ones on this device, later saved ones) and **Songs** on the left; **Song settings** and **Presentation settings** on the right. Each tab opens and closes its panel, and the panels push the editor narrower rather than covering it. **Songs starts open; settings start closed.**
+- **Side panels open from vertical tabs on the screen edges:** **Presentations** (new presentation; from Phase 7, the selected library's saved presentations; and the unsaved recent ones on this device, [presentations.md](../features/presentations.md#presentations-list)) and **Songs** on the left; **Song settings** and **Presentation settings** on the right. Each tab opens and closes its panel, and the panels push the editor narrower rather than covering it. **Songs starts open; settings start closed.**
 - **Settings are two lists, not one:**
   - **Song settings:** in this order:
     - **Stanzas shown** (text box);

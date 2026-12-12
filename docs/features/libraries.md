@@ -24,7 +24,7 @@
 |---|---|
 | **Owner** | Everything an editor can. Is the person who created the library, and can't be removed by others. |
 | **Editor** | Edit songs, songbooks, tags and presets; add or remove members; everything a presenter can |
-| **Presenter** | Create, edit and save the library's **presentations** ([presentations.md](presentations.md#saved-presentations)); can't edit songs. E.g. a worship leader or operator. |
+| **Presenter** | Create, edit, save and delete the library's **presentations** ([presentations.md](presentations.md#saved-presentations)); can't edit songs. E.g. a worship leader or operator. |
 | **Viewer** | Read a private library |
 
 **Platform admins** (the app's own admins) can remove any library or song, which is needed for takedowns.

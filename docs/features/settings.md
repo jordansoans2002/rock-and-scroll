@@ -35,6 +35,7 @@ Presets are needed early, so presentations stay consistent across a church's ope
   - every library can hold presets, edited by its editors;
   - a device library (apps only) keeps them in its folder;
   - a library can mark one preset as its **default**, chosen automatically when presenting from that library.
+  - **optional**: a church can instead reuse a saved presentation week to week, which keeps its settings ([presentations.md](presentations.md#saved-presentations)).
 - **My presets:** the user's own, saved on their device. They can be exported and imported as a file.
 - A presentation uses **one preset**. Presets don't stack.
 - The app ships with **no presets**, only its **app defaults** as the starting point. Users change them and save the result as their own preset or a library preset. *(Changed 2026-12-12: there were built-in presets.)*

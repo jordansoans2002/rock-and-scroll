@@ -6,7 +6,7 @@
 
 - A presentation is built in the app from songs in the selected library, or typed or pasted in directly.
 - It can be **saved** to prepare in advance (see *Saved presentations*). Without saving, the user shows an exported PPT, or builds the presentation in church.
-- The **last 5 presentations are kept on the device temporarily**, so an accidental refresh, crash, closed tab or "New presentation" doesn't lose work. The most recent is restored on opening; a **Recent** menu shows the others. Each browser tab keeps its own.
+- The **last 5 unsaved presentations are kept on the device temporarily**, so an accidental refresh, crash, closed tab or "New presentation" doesn't lose work. The most recent is restored on opening; the others are under **Recent on this device** ([list](#presentations-list)). Each browser tab keeps its own.
 - Anyone can **edit lyrics and titles** in a presentation. Edits apply only to that presentation unless the user saves them to a song ([song-editor.md](song-editor.md)).
 - The presentation builder works on **phones too**, on the website and in the phone app, even though a small screen makes it harder to use.
 - Output: **display** from the app ([live-display.md](live-display.md)) or **export** to PPT ([export.md](export.md)).
@@ -20,7 +20,9 @@
   - **Device library** (apps only): saved as a file in the folder.
   - **Without sign-in or a device library:** no saved presentations; the temporary recovery copy still applies.
 - A saved presentation has a **name** and optionally a **date**.
-- **How many** per library: more than one (e.g. morning and evening services, or two weeks ahead). The exact limit, or automatic removal of old presentations, is decided during building.
+- **Up to 5 per library**, kept until someone deletes them. Five covers what a church prepares at once (morning and evening, next week, a special event). The number is easy to change later if bigger churches need more. *(Decided 2026-12-12.)*
+  - When the library is full, saving shows its 5 presentations, **oldest first**, and asks which one to replace.
+  - **Presenters and editors can delete** saved presentations.
 - **Saving is explicit**, like everything else ([settings.md](settings.md#saving-is-always-explicit)).
 
 - **Own copy of the lyrics:** a saved presentation keeps its own copy of every song it uses: lyrics, titles and settings, including edits made for the presentation.
@@ -28,8 +30,28 @@
   - Once opened on the presenting device, it works **without internet**.
   - The copy remembers which song it came from, as songs copied between libraries do ([libraries.md](libraries.md#copying-songs)). There are no "song was updated" notifications.
 
-**Open**
-- **Collaboration:** several team members preparing the same presentation. Suggested starting point: shared and explicitly saved, with an **"Updated by Priya at 6:40. Reload?"** notice instead of silently overwriting. **Maybe later:** live co-editing (everyone sees changes as they happen).
+**Reusing a presentation**
+- Many churches will **reuse one presentation every week** instead of making a new one: it keeps the look, and stays within the limit.
+- **Clear songs:** removes every song and keeps the presentation's settings.
+- **Duplicate presentation:** to prepare next week while this week's is still needed.
+- Library presets stay ([settings.md](settings.md#presets)). They're **optional**: a church can rely on reusing its presentation instead. Presets still give the church's look to presentations built on the spot, and only editors can change them.
+
+**Several people editing** *(Decided 2026-12-12: no collaboration for now)*
+- A saved presentation shows **"Saved by Priya, Sat 6:40"** in the list and the editor. There's no history of who changed which song.
+- A presentation is saved **as one piece**. Changes aren't merged song by song.
+- **Saving checks first** whether someone else saved since it was opened. If so, it asks: **"Priya saved this at 6:40. Replace their version / Save as a new presentation / Cancel"**.
+  - **Replace:** this version wins; the other person's changes are lost (e.g. a song they removed comes back).
+  - **Save as new:** both are kept, within the 5 limit.
+  - **Cancel:** nothing is saved; the unsaved version stays under Recent on this device.
+- Edits **saved to a song in its library** are separate from the presentation, so removing the song from a presentation doesn't affect them. Only edits made for the presentation can clash.
+- **Maybe later:** an "Updated by Priya at 6:40. Reload?" notice while editing; live co-editing.
+
+## Presentations list
+
+The **Presentations** panel has two sections:
+- **Saved in [library]:** the selected library's saved presentations, with who saved them and when. Shown for church libraries the user is a member of, and the device library in the apps. Hidden when the selected library can't hold presentations (the app library, or not signed in).
+- **Recent on this device:** up to 5 **unsaved** presentations, for recovery. A saved presentation with unsaved changes shows here as e.g. "Sunday morning – unsaved changes"; saving moves it back to its library.
+- Saved presentations **don't** appear under Recent, so nothing is listed twice. Another library's presentations are seen by switching library, as for songs and presets.
 
 ## Items
 
@@ -79,5 +101,9 @@ Each song has a title bar at the top of its editor:
 ## Dropped
 
 - Saving one presentation per preset (presentations are saved in libraries instead).
+- Only one saved presentation per library (churches need to prepare more than one).
+- Saved presentations replacing presets, with a presentation's settings used as presets (presets are kept; reusing a presentation is supported alongside them).
+- Automatic removal of old presentations (they're kept until deleted, within the limit).
+- Saved presentations listed under Recent (they're listed in their library only).
 - Stanza selection saved on songs (it's always chosen per presentation).
 - A preferred-versions setting in presets or presentations, or an on/off switch for matching.

@@ -36,7 +36,7 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 - Settings: four levels (with where each value comes from, and reset), app defaults, the user's own presets, text settings by position, last-used settings ([settings.md](features/settings.md))
 - Preview: strip, cursor following, click to scroll, warnings ([preview.md](features/preview.md))
 - Audience PPT export with export summary and speaker notes ([export.md](features/export.md))
-- Last 5 presentations kept on the device for recovery, with a Recent menu
+- Last 5 unsaved presentations kept on the device for recovery, under Recent on this device; clear songs
 
 **Result:** a better version of today's app.
 
@@ -80,9 +80,9 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 - Remote control in the app comes with Phases 7 and 8
 
 ### Phase 7: Saved presentations and remote control
-- Saved presentations in church libraries and device libraries, each with its preset ([presentations.md](features/presentations.md#saved-presentations))
+- Saved presentations in church libraries and device libraries, each with its preset: up to 5 per library, "saved by", check before replacing someone else's save, duplicate ([presentations.md](features/presentations.md#saved-presentations))
+- Presentations panel: saved in the library, plus recent on this device ([presentations.md](features/presentations.md#presentations-list))
 - Presenter role ([libraries.md](features/libraries.md#roles-per-library))
-- "Updated by… Reload?" notice for shared presentations
 - Live sessions: phone remote control of the app's display via QR code, in the browser or the phone app ([live-display.md](features/live-display.md#remote-control-from-a-phone))
 
 Device-library saved presentations could come earlier, with Phase 6 (Android).
@@ -128,7 +128,7 @@ Device-library saved presentations could come earlier, with Phase 6 (Android).
 - Search for a song by singing or humming
 
 **Libraries and other**
-- Live co-editing of presentations
+- "Updated by… Reload?" notice and live co-editing of presentations (maybe later)
 - Suggest a song to the app library
 - Phone display without a computer
 - iOS app

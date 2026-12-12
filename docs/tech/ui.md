@@ -6,7 +6,7 @@
 
 - **Nuxt UI**: Nuxt's own component library, built on **Reka UI** (accessible components: keyboard, focus, screen readers) and styled with **Tailwind CSS**. Covers dialogs, menus, tabs, the title-bar search dropdown, colour picker, command palette, toasts and dark mode.
 - **vue-draggable-plus** (SortableJS) for drag-to-reorder, including touch on phones.
-- **splitpanes** for resizable panels.
+- **Nuxt UI's Splitter** (Reka UI) for resizable panels: it sizes panels in pixels, remembers sizes between visits and can be resized from the keyboard. *(Changed 2026-12-12: was splitpanes, before Nuxt UI had a splitter.)*
 - Rejected: Vuetify and Quasar (Material Design look), PrimeVue (heavier, less tied to Nuxt), shadcn-vue (component code copied into the project and maintained by us).
 
 ## Visual design
@@ -20,7 +20,7 @@
 Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQyhUfBQ5c8UEZSo2n5WVV)):
 
 - **Top bar:** a **Library** button picks the **active library** (default: the app library; any library the user can access, with search if the list is long). Song search, songbooks and presets come from it (Phase 3). New presentation and Recent move to the Presentations panel.
-- **Side panels open from vertical tabs on the screen edges:** **Presentations** (new presentation; from Phase 7, the selected library's saved presentations; and the unsaved recent ones on this device, [presentations.md](../features/presentations.md#presentations-list)) and **Songs** on the left; **Song settings** and **Presentation settings** on the right. Each tab opens and closes its panel, and the panels push the editor narrower rather than covering it. **Songs starts open; settings start closed.**
+- **Side panels open from vertical tabs on the screen edges:** **Presentations** (new presentation; from Phase 7, the selected library's saved presentations; and the unsaved recent ones on this device, [presentations.md](../features/presentations.md#presentations-list)) and **Songs** on the left; **Presentation settings**, **Song settings** and **Song details** on the right, in that order *(order changed 2026-12-12)*. Each tab opens and closes its panel, and the panels push the editor narrower rather than covering it. **Songs starts open; settings start closed.**
 - **Settings are two lists, not one:**
   - **Song settings:** in this order:
     - **Stanzas shown** (text box);
@@ -39,7 +39,7 @@ Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQy
   - song: duplicate, export this song, remove.
 - **Delete and remove** live only in the ⋯ menus, never as a separate button. They act at once and show an **Undo** notice for a few seconds, with no "Are you sure?" box.
 - **Phone: the same screen, made responsive**, not a separate design:
-  - the edge tabs become two buttons that open **drawers** over the editor: **☰** (left: Presentations, Songs) and **⚙** (right: Song settings, Presentation settings, Song details);
+  - the edge tabs become two buttons that open **drawers** over the editor: **☰** (left: Presentations, Songs) and **⚙** (right: Presentation settings, Song settings, Song details);
   - the drawers hold **the same panels** as the desktop, with rows at least 44 px tall for touch;
   - **one lyrics box at a time**, with a **1st / 2nd** switch that also picks the versions; side by side again when the phone is turned sideways;
   - the preview is the same strip with smaller slides; it **minimises itself while the on-screen keyboard is open**;

@@ -1,2 +1,10 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
+
+/* Slide fonts. Noto Sans Kannada is served with the site (OFL); Devanagari and
+   Latin fall back to the system for now, until fonts are settled with Settings. */
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  src: url('/fonts/noto-sans-kannada/NotoSansKannada-Regular.ttf') format('truetype');
+  font-display: swap;
+}

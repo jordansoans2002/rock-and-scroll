@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest'
 import {
   buildFontTestFiles,
   canEmbed,
+  FONT_TEST_FAMILY,
   readFontInfo,
+  renameFont,
   toEot,
   writePptx,
   type PptxDocument,
@@ -77,6 +79,71 @@ describe('readFontInfo', () => {
 
   it('rejects files that are not fonts', () => {
     expect(() => readFontInfo(new Uint8Array(64))).toThrow('Not a TrueType or OpenType font')
+  })
+})
+
+describe('renameFont', () => {
+  const renamed = renameFont(FONT, 'RnS Test Kannada')
+
+  /** Sum of big-endian 32-bit words over the bytes, zero-padded. */
+  function sum(bytes: Uint8Array): number {
+    const padded = new Uint8Array(Math.ceil(bytes.length / 4) * 4)
+    padded.set(bytes)
+    const view = new DataView(padded.buffer)
+    let total = 0
+    for (let i = 0; i < padded.length; i += 4) total = (total + view.getUint32(i)) >>> 0
+    return total
+  }
+
+  it('changes the family, full and PostScript names and nothing else', () => {
+    const before = readFontInfo(FONT)
+    const after = readFontInfo(renamed)
+    expect(after.family).toBe('RnS Test Kannada')
+    expect(after.fullName).toBe(before.fullName.replace('Noto Sans Kannada', 'RnS Test Kannada'))
+    expect(after.style).toBe(before.style)
+    expect(after.fsType).toBe(before.fsType)
+    expect(after.panose).toEqual(before.panose)
+    expect(new TextDecoder('utf-16be').decode(renamed)).not.toContain('NotoSansKannada')
+  })
+
+  it('keeps every other table byte for byte', () => {
+    const tables = (font: Uint8Array) => {
+      const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+      const out = new Map<string, Uint8Array>()
+      for (let i = 0; i < view.getUint16(4); i++) {
+        const at = 12 + i * 16
+        const tag = String.fromCharCode(...font.slice(at, at + 4))
+        const offset = view.getUint32(at + 8)
+        out.set(tag, font.slice(offset, offset + view.getUint32(at + 12)))
+      }
+      return out
+    }
+    const before = tables(FONT)
+    const after = tables(renamed)
+    expect([...after.keys()]).toEqual([...before.keys()])
+    for (const [tag, data] of before) {
+      if (tag === 'name') continue
+      if (tag === 'head') {
+        // Only checkSumAdjustment (bytes 8–11) differs.
+        expect(after.get(tag)!.slice(12)).toEqual(data.slice(12))
+        expect(after.get(tag)!.slice(0, 8)).toEqual(data.slice(0, 8))
+      } else {
+        expect(after.get(tag), tag).toEqual(data)
+      }
+    }
+  })
+
+  it('writes correct table and whole-file checksums', () => {
+    const view = new DataView(renamed.buffer, renamed.byteOffset, renamed.byteLength)
+    for (let i = 0; i < view.getUint16(4); i++) {
+      const at = 12 + i * 16
+      const tag = String.fromCharCode(...renamed.slice(at, at + 4))
+      const offset = view.getUint32(at + 8)
+      const data = renamed.slice(offset, offset + view.getUint32(at + 12))
+      if (tag === 'head') new DataView(data.buffer).setUint32(8, 0)
+      expect(view.getUint32(at + 4), tag).toBe(sum(data))
+    }
+    expect(sum(renamed)).toBe(0xb1b0afba)
   })
 })
 
@@ -207,7 +274,7 @@ describe('writePptx', () => {
   })
 
   it('matches the known-good slide XML', async () => {
-    const [file] = buildFontTestFiles(FONT, 'Noto Sans Kannada', CREATED)
+    const [file] = buildFontTestFiles(FONT, CREATED)
     const slide = unzip(file!.bytes)['ppt/slides/slide1.xml']!
     // One tag per line, so a change shows up as a readable diff.
     await expect(slide.replace(/></g, '>\n<')).toMatchFileSnapshot('golden/font-test-slide1.xml')
@@ -215,16 +282,20 @@ describe('writePptx', () => {
 })
 
 describe('buildFontTestFiles', () => {
-  it('builds the three milestone files', () => {
-    const files = buildFontTestFiles(FONT, 'Noto Sans Kannada', CREATED)
+  it('builds the EOT comparison files and the control', () => {
+    const files = buildFontTestFiles(FONT, CREATED)
     expect(files.map((f) => f.fileName)).toEqual([
-      '1-plain-font.pptx',
-      '2-eot.pptx',
-      '3-no-font.pptx',
+      'r3-1-eot-renamed.pptx',
+      'r3-2-eot-real-name.pptx',
+      'r3-3-no-font.pptx',
     ])
     const fonts = files.map((f) => unzipSync(f.bytes)['ppt/fonts/font1.fntdata'])
-    expect(fonts[0]).toEqual(FONT)
+    expect(fonts[0]).toEqual(toEot(renameFont(FONT, FONT_TEST_FAMILY)))
     expect(fonts[1]).toEqual(toEot(FONT))
     expect(fonts[2]).toBeUndefined()
+    const families = files.map(
+      (f) => unzip(f.bytes)['ppt/slides/slide1.xml']!.match(/<a:cs typeface="([^"]+)"/)?.[1],
+    )
+    expect(families).toEqual([FONT_TEST_FAMILY, 'Noto Sans Kannada', 'Noto Sans Kannada'])
   })
 })

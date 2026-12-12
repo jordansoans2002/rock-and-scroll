@@ -183,3 +183,113 @@ export function toEot(font: Uint8Array, info: FontInfo = readFontInfo(font)): Ui
   out.set(font, at)
   return out
 }
+
+/** Sum of a block's big-endian 32-bit words, as the font format checksums it. */
+function checksum(bytes: Uint8Array): number {
+  const padded = new Uint8Array(Math.ceil(bytes.length / 4) * 4)
+  padded.set(bytes)
+  const view = new DataView(padded.buffer)
+  let sum = 0
+  for (let i = 0; i < padded.length; i += 4) sum = (sum + view.getUint32(i)) >>> 0
+  return sum
+}
+
+function replaceAll(text: string, from: string, to: string): string {
+  return text.split(from).join(to)
+}
+
+/** Name IDs that hold the family name: unique ID, family, full name, typographic family, variations prefix. */
+const FAMILY_NAME_IDS = new Set([1, 3, 4, 16, 21])
+/** Name ID 6, the PostScript name, which spells the family without spaces. */
+const POSTSCRIPT_NAME_ID = 6
+
+/**
+ * Copies a font under another family name, so a test can tell an embedded
+ * copy from one already installed. Rewrites the `name` table, rebuilds the
+ * file and recomputes its checksums; the glyphs are untouched.
+ */
+export function renameFont(font: Uint8Array, family: string): Uint8Array {
+  const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+  const oldFamily = readFontInfo(font).family
+  const tables = [...readTables(view)].map(([tag, { offset, length }]) => ({
+    tag,
+    data: font.slice(offset, offset + length),
+  }))
+
+  // Rewrite the name table (format 0 only, which is what fonts use in practice).
+  const nameEntry = tables.find((t) => t.tag === 'name')
+  if (!nameEntry) throw new Error("Font has no 'name' table")
+  const name = new DataView(nameEntry.data.buffer)
+  if (name.getUint16(0) !== 0) throw new Error('Only name table format 0 is supported')
+  const count = name.getUint16(2)
+  const storage = name.getUint16(4)
+  const strings: Uint8Array[] = []
+  const records: number[][] = []
+  for (let i = 0; i < count; i++) {
+    const at = 6 + i * 12
+    const [platform, encoding, language, nameId, length, offset] = [0, 2, 4, 6, 8, 10].map((d) =>
+      name.getUint16(at + d),
+    ) as [number, number, number, number, number, number]
+    let bytes = nameEntry.data.slice(storage + offset, storage + offset + length)
+    const wide = platform === 0 || platform === 3
+    if (FAMILY_NAME_IDS.has(nameId) || nameId === POSTSCRIPT_NAME_ID) {
+      let text = ''
+      if (wide) {
+        const s = new DataView(bytes.buffer)
+        for (let j = 0; j + 1 < bytes.length; j += 2) text += String.fromCharCode(s.getUint16(j))
+      } else {
+        text = String.fromCharCode(...bytes)
+      }
+      // Spaced form ("Noto Sans Kannada") and PostScript form ("NotoSansKannada").
+      text = replaceAll(text, oldFamily, family)
+      text = replaceAll(text, oldFamily.replace(/ /g, ''), family.replace(/ /g, ''))
+      bytes = new Uint8Array(wide ? text.length * 2 : text.length)
+      const s = new DataView(bytes.buffer)
+      for (let j = 0; j < text.length; j++) {
+        if (wide) s.setUint16(j * 2, text.charCodeAt(j))
+        else s.setUint8(j, text.charCodeAt(j) & 0xff)
+      }
+    }
+    const offsetNow = strings.reduce((sum, b) => sum + b.length, 0)
+    strings.push(bytes)
+    records.push([platform, encoding, language, nameId, bytes.length, offsetNow])
+  }
+  const headerSize = 6 + count * 12
+  const stringsSize = strings.reduce((sum, b) => sum + b.length, 0)
+  const newName = new Uint8Array(headerSize + stringsSize)
+  const out = new DataView(newName.buffer)
+  out.setUint16(2, count)
+  out.setUint16(4, headerSize)
+  records.forEach((r, i) => r.forEach((v, j) => out.setUint16(6 + i * 12 + j * 2, v)))
+  let at = headerSize
+  for (const b of strings) {
+    newName.set(b, at)
+    at += b.length
+  }
+  nameEntry.data = newName
+
+  // Zero head.checkSumAdjustment before checksumming; it is set last.
+  const head = tables.find((t) => t.tag === 'head')
+  if (!head) throw new Error("Font has no 'head' table")
+  new DataView(head.data.buffer).setUint32(8, 0)
+
+  // Lay the file out again: header, table directory (kept in tag order), tables padded to 4 bytes.
+  const directorySize = 12 + tables.length * 16
+  const size = tables.reduce((sum, t) => sum + Math.ceil(t.data.length / 4) * 4, directorySize)
+  const result = new Uint8Array(size)
+  const rv = new DataView(result.buffer)
+  result.set(font.slice(0, 12)) // sfnt version, numTables, search fields: unchanged
+  let dataAt = directorySize
+  tables.forEach((t, i) => {
+    const entry = 12 + i * 16
+    for (let j = 0; j < 4; j++) rv.setUint8(entry + j, t.tag.charCodeAt(j))
+    rv.setUint32(entry + 4, checksum(t.data))
+    rv.setUint32(entry + 8, dataAt)
+    rv.setUint32(entry + 12, t.data.length)
+    result.set(t.data, dataAt)
+    dataAt += Math.ceil(t.data.length / 4) * 4
+  })
+  const headOffset = rv.getUint32(12 + tables.indexOf(head) * 16 + 8)
+  rv.setUint32(headOffset + 8, (0xb1b0afba - checksum(result)) >>> 0)
+  return result
+}

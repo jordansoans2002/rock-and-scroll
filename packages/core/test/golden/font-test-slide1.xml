@@ -61,9 +61,9 @@
 <a:solidFill>
 <a:srgbClr val="FFFFFF"/>
 </a:solidFill>
-<a:latin typeface="Noto Sans Kannada"/>
-<a:ea typeface="Noto Sans Kannada"/>
-<a:cs typeface="Noto Sans Kannada"/>
+<a:latin typeface="RnS Test Kannada"/>
+<a:ea typeface="RnS Test Kannada"/>
+<a:cs typeface="RnS Test Kannada"/>
 </a:rPr>
 <a:t>ಯೇಸು ನನ್ನ ರಕ್ಷಕ</a:t>
 </a:r>
@@ -71,9 +71,9 @@
 <a:solidFill>
 <a:srgbClr val="FFFFFF"/>
 </a:solidFill>
-<a:latin typeface="Noto Sans Kannada"/>
-<a:ea typeface="Noto Sans Kannada"/>
-<a:cs typeface="Noto Sans Kannada"/>
+<a:latin typeface="RnS Test Kannada"/>
+<a:ea typeface="RnS Test Kannada"/>
+<a:cs typeface="RnS Test Kannada"/>
 </a:endParaRPr>
 </a:p>
 <a:p>
@@ -93,9 +93,9 @@
 <a:solidFill>
 <a:srgbClr val="FFFFFF"/>
 </a:solidFill>
-<a:latin typeface="Noto Sans Kannada"/>
-<a:ea typeface="Noto Sans Kannada"/>
-<a:cs typeface="Noto Sans Kannada"/>
+<a:latin typeface="RnS Test Kannada"/>
+<a:ea typeface="RnS Test Kannada"/>
+<a:cs typeface="RnS Test Kannada"/>
 </a:rPr>
 <a:t>ಸ್ತೋತ್ರ ಹಾಡುವೆನು</a:t>
 </a:r>
@@ -103,9 +103,9 @@
 <a:solidFill>
 <a:srgbClr val="FFFFFF"/>
 </a:solidFill>
-<a:latin typeface="Noto Sans Kannada"/>
-<a:ea typeface="Noto Sans Kannada"/>
-<a:cs typeface="Noto Sans Kannada"/>
+<a:latin typeface="RnS Test Kannada"/>
+<a:ea typeface="RnS Test Kannada"/>
+<a:cs typeface="RnS Test Kannada"/>
 </a:endParaRPr>
 </a:p>
 <a:p>
@@ -125,9 +125,9 @@
 <a:solidFill>
 <a:srgbClr val="FFFFFF"/>
 </a:solidFill>
-<a:latin typeface="Noto Sans Kannada"/>
-<a:ea typeface="Noto Sans Kannada"/>
-<a:cs typeface="Noto Sans Kannada"/>
+<a:latin typeface="RnS Test Kannada"/>
+<a:ea typeface="RnS Test Kannada"/>
+<a:cs typeface="RnS Test Kannada"/>
 </a:rPr>
 <a:t>ಕ್ಷ ತ್ರ ಜ್ಞ ಶ್ರೀ ರ್ಯ ಕೃ</a:t>
 </a:r>
@@ -135,9 +135,9 @@
 <a:solidFill>
 <a:srgbClr val="FFFFFF"/>
 </a:solidFill>
-<a:latin typeface="Noto Sans Kannada"/>
-<a:ea typeface="Noto Sans Kannada"/>
-<a:cs typeface="Noto Sans Kannada"/>
+<a:latin typeface="RnS Test Kannada"/>
+<a:ea typeface="RnS Test Kannada"/>
+<a:cs typeface="RnS Test Kannada"/>
 </a:endParaRPr>
 </a:p>
 </p:txBody>
@@ -184,7 +184,7 @@
 <a:ea typeface="Arial"/>
 <a:cs typeface="Arial"/>
 </a:rPr>
-<a:t>Test 1: font embedded as a plain font file</a:t>
+<a:t>Round 3, test 1: EOT, renamed to RnS Test Kannada</a:t>
 </a:r>
 <a:endParaRPr lang="en-US" sz="1600" dirty="0">
 <a:solidFill>

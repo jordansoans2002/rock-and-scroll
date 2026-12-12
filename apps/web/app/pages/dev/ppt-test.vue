@@ -2,9 +2,14 @@
 // Temporary page for the Phase 1 PPT milestone (docs/roadmap.md): downloads the
 // same Kannada slide with the font embedded in different ways, to open in
 // PowerPoint on Windows. Its text is not translated, unlike real screens.
-import { buildFontTestFiles, FONT_TEST_LINES, type FontTestFile } from '@rock-and-scroll/core'
+import {
+  buildFontTestFiles,
+  FONT_TEST_FAMILY,
+  FONT_TEST_LINES,
+  type FontTestFile,
+} from '@rock-and-scroll/core'
 
-useHead({ title: 'PPT font test' })
+useHead({ title: 'PPT font test, round 3' })
 
 const FONT_URL = '/fonts/noto-sans-kannada/NotoSansKannada-Regular.ttf'
 const PPTX_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
@@ -36,11 +41,12 @@ function download(file: FontTestFile) {
   <main class="mx-auto max-w-4xl space-y-8 p-4 sm:p-8">
     <header class="flex items-start justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold">PPT font test</h1>
+        <h1 class="text-2xl font-semibold">PPT font test, round 3</h1>
         <p class="mt-1 text-muted">
-          The same Kannada slide three times, with the font Noto Sans Kannada embedded in two
-          different ways and once not at all. Open each in PowerPoint on Windows to find which way
-          works.
+          Round 2 showed that embedding the font as EOT works. This round compares two EOT files:
+          one with the font under its real name, Noto Sans Kannada, and one with it renamed to
+          <strong>{{ FONT_TEST_FAMILY }}</strong>. File 3 has no font embedded, to show what
+          PowerPoint uses otherwise.
         </p>
       </div>
       <UColorModeButton />
@@ -70,8 +76,8 @@ function download(file: FontTestFile) {
     <section class="space-y-3">
       <h2 class="text-lg font-medium">2. How the text should look</h2>
       <p class="text-sm text-muted">
-        This is Noto Sans Kannada, drawn by the browser. If embedding works, PowerPoint shows the
-        same shapes. If it doesn't, PowerPoint falls back to Nirmala UI, as in file 3.
+        This is the font drawn by the browser. If embedding works, PowerPoint shows the same shapes.
+        If it doesn't, PowerPoint falls back to another Kannada font, as in file 3.
       </p>
       <div class="noto-kannada space-y-2 rounded-md bg-black p-8 text-center text-4xl text-white">
         <p v-for="line in FONT_TEST_LINES" :key="line">{{ line }}</p>
@@ -80,23 +86,41 @@ function download(file: FontTestFile) {
 
     <section class="space-y-3">
       <h2 class="text-lg font-medium">3. Check on Windows</h2>
-      <ol class="list-decimal space-y-2 pl-6 text-sm">
+      <ol class="list-decimal space-y-3 pl-6 text-sm">
         <li>
-          Make sure the PC <strong>doesn't</strong> have Noto Sans Kannada installed: Settings →
-          Personalization → Fonts, search “Noto”. If it's there, the test proves nothing.
+          <strong>Check installed fonts.</strong> Settings → Personalization → Fonts, search “Noto”.
+          Note whether Noto Sans Kannada is there: Office may have downloaded it during round 1.
         </li>
         <li>
-          Open each file. Note whether PowerPoint says it
-          <strong>needs repair</strong> or can't open it.
+          <strong>Open each file straight from Downloads</strong>, before clicking “Enable Editing”.
+          Note how the text looks, and any box that appears (“downloading fonts”, “installing
+          embedded fonts”, errors).
+        </li>
+        <li><strong>Enable Editing</strong>, then note the text and any box again.</li>
+        <li>
+          <strong>Font name.</strong> Click in the Kannada text and note the font name shown on the
+          Home tab.
+        </li>
+        <li><strong>Slide show</strong> (F5): check the text again.</li>
+        <li>
+          <strong>Side by side.</strong> Put files 1 and 2 next to each other, or switch between
+          their slide shows. Are the marks in exactly the same places? Compare both with the picture
+          above.
         </li>
         <li>
-          Compare the Kannada text with the picture above and with file 3. File 3 shows what
-          PowerPoint uses when the font is missing.
+          <strong>Close everything and reopen</strong> files 1 and 2: does either change from the
+          first time?
         </li>
-        <li>Play the slide show (F5) and check the text again.</li>
-        <li>Save the file, close it, reopen it, and check once more.</li>
-        <li>Optional: try PowerPoint on a Mac or phone too.</li>
       </ol>
+      <p class="text-sm">For each file and step, tell me one of:</p>
+      <ul class="list-disc space-y-1 pl-6 text-sm">
+        <li><strong>right</strong>: matches the picture above;</li>
+        <li>
+          <strong>fallback</strong>: looks like file 3 (if file 3 itself matches the picture, say
+          so);
+        </li>
+        <li><strong>broken</strong>: marks out of place, boxes, or a repair message.</li>
+      </ul>
     </section>
   </main>
 </template>

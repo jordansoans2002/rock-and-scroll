@@ -33,7 +33,17 @@ Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQy
 - **Versions:** a dropdown above each lyrics box picks which version it shows, so the order is set there. The dropdown also adds and manages versions.
 - **Lyrics boxes** for two versions sit **side by side** on wide screens and one above the other on narrow screens.
 - **Preview** goes **below** the lyrics. A **minimise icon** on its right collapses it to a thin bar with the **Audience** and **Stage** buttons and the warning count; pressing either button opens the preview again. Open by default; the choice is remembered.
-- **Phone:** *to discuss*; the wireframe shows tabs for Songs / Lyrics / Preview / Settings, but a different layout is being considered.
+- **Menus:** each presentation and each song in the side lists has a **⋯ menu**:
+  - presentation: open, export PPT, duplicate, delete;
+  - song: duplicate, export this song, remove.
+- **Delete and remove** live only in the ⋯ menus, never as a separate button. They act at once and show an **Undo** notice for a few seconds, with no "Are you sure?" box.
+- **Phone: the same screen, made responsive**, not a separate design:
+  - the edge tabs become two buttons that open **drawers** over the editor: **☰** (left: Presentations, Songs) and **⚙** (right: Song settings, Presentation settings, Song details);
+  - the drawers hold **the same panels** as the desktop, with rows at least 44 px tall for touch;
+  - **one lyrics box at a time**, with a **1st / 2nd** switch that also picks the versions; side by side again when the phone is turned sideways;
+  - the preview is the same strip with smaller slides; it **minimises itself while the on-screen keyboard is open**;
+  - dark mode and Present move into a menu in the top bar.
+- **Behaviour is the same on every screen size** (menus, delete with undo, saving, minimise); only the layout changes. Double-click becomes double-tap, and hover hints show on tap.
 - **Resizable panels:** the song list width and the split between lyrics and preview.
 
 ## Screen language

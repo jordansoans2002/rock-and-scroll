@@ -15,6 +15,23 @@
 - **No separate Nuxt mockup.** *(Decided 2026-12-12.)* The real screens are built straight from the wireframes with Nuxt UI, starting with the editor's outer frame (top bar, edge tabs, panels, preview strip) filled with sample songs. The **look** (colours, type, spacing, dark mode) is reviewed on that first real screen, then features are added to the same code.
 - **Dark mode** from the start: operators work in dark rooms.
 
+## Look
+
+Decided 2026-12-13, reviewed live on the editor frame. Set in `app.config.ts` and `main.css`; easy to change later.
+
+- **Main colour: violet** (selection, the cursor, main buttons). In light mode the darker 600 shade, so white text on buttons is readable; in dark mode Nuxt UI's 400.
+- **Colours with fixed meanings**, which the main colour must stay clear of:
+  - **red:** live / on screen, and delete;
+  - **amber / yellow:** warnings (e.g. "may not fit", Update display);
+  - **green:** success.
+
+  Orange and greens were considered and rejected: orange is too close to red and amber, and green next to red can't be told apart with red–green colour blindness (the operator view shows red and selection frames side by side).
+- **Greys: zinc.**
+- **Font: Noto Sans** for the screen and the lyrics boxes, with Noto Sans Kannada and Devanagari for those scripts: the same family as the slide fonts, so scripts match and the app looks the same on every device. Served from the site (`@nuxt/fonts` downloads it at build time), never from Google. Lyrics boxes at **16 px**.
+- **Corners: medium** (0.375 rem).
+- **Disabled controls at 50%** (Nuxt UI's 75% still looked clickable).
+- **Dark mode** follows the system setting, with a switch.
+
 ## Screen layout
 
 Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQyhUfBQ5c8UEZSo2n5WVV)):

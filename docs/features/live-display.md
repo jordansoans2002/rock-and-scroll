@@ -61,7 +61,7 @@ Presenting slides from the app itself. Controlling PowerPoint is a desktop-app f
 ## Other
 
 - **Add a song while presenting:** search for and add a song without leaving the display. The audience sees nothing until the operator moves to it.
-- **Fade between slides:** an option in **Presentation settings** (saved in the preset). Whether exported PPTs can include fades is checked during implementation.
+- **Fade between slides:** an option in **Presentation settings** (saved in the preset). The same option adds fades to exported PPTs, with the same fixed short duration ([export.md](export.md)).
 
 ## Remote control from a phone
 

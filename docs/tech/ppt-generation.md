@@ -16,8 +16,12 @@
 - Text boxes: no inner padding (margins come from the layout), wrapping on, PowerPoint's automatic shrinking off, line spacing fixed in points.
 - **Fonts set in every slot**, including the complex-script slot PowerPoint uses for Kannada and Devanagari, plus the text's language (e.g. `kn-IN`, `hi-IN`). Otherwise PowerPoint ignores the chosen font for those scripts.
 - Fonts embedded ([fonts.md](fonts.md)).
+- **Kept simple for editing in PowerPoint:** no templates or placeholders. The background is set on the slide master; each version on each slide is a plain text box. Bulk changes use PowerPoint's own tools (Format Background, then Apply to All; Replace Fonts).
+  - Fonts are set directly on the text (needed for Indian scripts), so **changing the font in the slide master doesn't change the lyrics**. Expected, not a bug.
+  - Changes made in PowerPoint don't come back into the app.
+- Sections: one per song ([export.md](../features/export.md)).
 - Speaker notes: song title and section label ([export.md](../features/export.md)).
-- Fades between slides, as an option.
+- Fades between slides, as an option: a fade transition on every slide (supported since PowerPoint 2007).
 - The stage PPT (Phase 4) uses the same writer with the stage layout, so the slide count matches by construction.
 
 ## Managing the risk

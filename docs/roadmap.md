@@ -25,7 +25,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 3. **PPT milestone:** one slide of Kannada text with an embedded Noto font, opening cleanly in PowerPoint on Windows ([ppt-generation.md](tech/ppt-generation.md#managing-the-risk), [fonts.md](tech/fonts.md)). *Done: fonts embedded as EOT work ([result](tech/fonts.md#embedding-prototype-result-2026-12-12)).*
 4. **Wireframes** of the main screens ([ui.md](tech/ui.md#visual-design)). *Done 2026-12-12: editor, settings, export, phone, live display and reader agreed ([ui.md § Screen layout](tech/ui.md#screen-layout)). No separate Nuxt mockup.*
 5. **Next:**
-   - **PPT export discussion** (planned in its own chat): how the presentation's slides, settings by position, title slides and footers map to the PPT ([export.md](features/export.md), [ppt-generation.md](tech/ppt-generation.md)).
+   - **PPT export discussion.** *Done 2026-12-12:* slide order with blanks at start and end, one section per song, speaker notes, text box background, fades in Phase 1, which fonts are embedded ([export.md](features/export.md), [ppt-generation.md](tech/ppt-generation.md), [fonts.md](tech/fonts.md)).
    - **Build the editor frame** in Nuxt UI from the wireframes, with sample songs, and review the look (colours, dark mode) on it. Then add the Phase 1 features below to it.
 
 Items 2 and 3 are the riskiest assumptions, so they come first.

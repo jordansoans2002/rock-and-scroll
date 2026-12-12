@@ -36,7 +36,16 @@ Tested in PowerPoint on Windows (Microsoft 365) with Noto Sans Kannada over thre
 - **Decision: exported fonts keep their real names**, so people editing the PPT see the familiar name. Renaming (the test files' `renameFont`) stays available if churches report trouble.
 - Nirmala UI looks close to Noto Sans Kannada, so a fallback is easy to mistake for success. Only a font name that exists nowhere else gives a clear answer.
 
-Still to test: Devanagari, a slide with two embedded fonts, and PowerPoint on Mac.
+Still to test: Devanagari, a slide with two embedded fonts, and PowerPoint on Mac. Tested with the real writer, not more prototypes; a failure goes back for discussion.
+
+## Which fonts are embedded (2026-12-12)
+
+- **Only the bundled fonts used** in the presentation, and only the styles used (regular, bold, italic, bold italic are separate files).
+- **Whole fonts, no subsetting**, so a letter typed later in PowerPoint still uses the embedded font instead of quietly falling back to Nirmala UI.
+- **Always on**, no setting.
+- **Not embedded:**
+  - fonts that come with Windows (Nirmala UI, Arial, Calibri…). The export summary only notes that Nirmala UI may look different on a Mac;
+  - **custom fonts** installed by the user. The export summary warns that the font must be installed on the computer showing the presentation. *Later:* embedding them where the font's licence flags allow it.
 
 ## Notes
 

@@ -7,6 +7,7 @@ What a song holds and how its lyrics are structured. For how songs are edited, s
 ## Titles
 
 - A song is identified by its **songbook and number** (e.g. KH 112; a song can be in several songbooks, [libraries.md](libraries.md#songbooks)) and/or its **titles**. *(Changed 2026-12-12: titles were required.)*
+- **Adding to a songbook** (in Song details): choose the songbook, then enter the song's number or name in it.
 - **Titles are optional** and a song can have **several**, in any script. A song needs **at least a songbook number or a title**.
 - All titles are **equal for search**, with **no order or preference**.
 - *To discuss:* what a song list shows when nothing was searched (e.g. songbook and number, then a title or the first line).

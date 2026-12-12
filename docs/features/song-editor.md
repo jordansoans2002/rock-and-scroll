@@ -6,11 +6,10 @@
 
 - The **presentation editor** and the **library song editor** are the **same editor**. Only the save options differ:
   - **save to library**, in parts, each with its own save button, shown only if the user can edit the song's library: *(changed 2026-12-12)*
-    - **each version's lyrics**, saved from that version's lyrics box;
+    - **each version's lyrics**, saved from a button at the **bottom of that version's lyrics box** (where importing lyrics from an image or PDF will also go, later);
     - **song settings** (breaks, chorus repeat, layout, fonts);
     - **song details** (songbooks, titles, credits, notes);
-  - **save as new song:** into a library the user can edit, choosing its songbook(s);
-  - **save a copy to my device library:** available to everyone in the apps;
+  - **save the whole song**, from Song details: saves to the **active library** by default; a dropdown next to the button picks another library the user can edit, the device library (apps), or **save as new song**. *(Details to refine.)*
 - **Saving is always explicit.** Without saving, edits apply only to the current presentation ([settings.md](settings.md#saving-is-always-explicit)).
 
 ## What the editor contains

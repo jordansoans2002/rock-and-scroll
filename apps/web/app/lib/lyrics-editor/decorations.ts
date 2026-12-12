@@ -84,14 +84,15 @@ export const lyricsTheme = EditorView.theme({
     backgroundColor: 'var(--ui-bg)',
     border: '1px solid var(--ui-border-accented)',
     borderRadius: 'calc(var(--ui-radius) * 1.5)',
-    fontSize: '1rem',
+    // Set from the page's look (font and size of the lyrics boxes).
+    fontSize: 'var(--lyrics-size, 1rem)',
   },
   '&.cm-focused': {
     outline: '2px solid var(--ui-primary)',
     outlineOffset: '-1px',
   },
   '.cm-scroller': {
-    fontFamily: 'inherit',
+    fontFamily: 'var(--lyrics-font, inherit)',
     lineHeight: '1.6',
   },
   '.cm-content': {

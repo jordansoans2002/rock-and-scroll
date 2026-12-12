@@ -11,7 +11,7 @@ PORT ?= 3000
 
 .PHONY: help setup check-node install prepare \
 	dev dev-host preview \
-	lint lint-fix format typecheck test test-watch test-ppts build check \
+	lint lint-fix format typecheck test test-watch test-e2e test-ppts build check \
 	clean clean-all
 
 help: ## List the commands
@@ -72,6 +72,9 @@ test: ## Run the unit tests once
 
 test-watch: ## Run core's unit tests, re-running on every change
 	$(CORE) exec vitest
+
+test-e2e: build ## Build the site, then run the Playwright tests (desktop and phone)
+	$(WEB) test:e2e
 
 build: ## Build the static site into apps/web/.output/public
 	$(PNPM) build

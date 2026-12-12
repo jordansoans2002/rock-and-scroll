@@ -46,6 +46,7 @@ Run `make` on its own to list them all.
 | `make format` | Format every file with Prettier | `pnpm format` |
 | `make typecheck` | Type-check core and the website | `pnpm typecheck` |
 | `make test` | Unit tests, once | `pnpm test` |
+| `make test-e2e` | Build, then the Playwright tests in a desktop and a phone-sized browser | `pnpm build && pnpm --filter @rock-and-scroll/web test:e2e` |
 | `make test-watch` | Core's unit tests, re-running on every change | `pnpm --filter @rock-and-scroll/core exec vitest` |
 | `make build` | Static site into `apps/web/.output/public` | `pnpm build` |
 | `make check` | Everything CI runs: lint, type-check, test, build | |
@@ -90,7 +91,8 @@ Core is used straight from its TypeScript source (`@rock-and-scroll/core`); ther
 ## Tests
 
 - **Core:** a Vitest test file in `packages/core/test/` for each area. Most tests live here; any new logic in core comes with tests.
-- **Web:** component tests only where a component has real logic. Playwright end-to-end tests and slide screenshots are added with the first real screens ([code-quality.md](tech/code-quality.md)).
+- **Web:** component tests only where a component has real logic.
+- **End-to-end:** Playwright tests in `apps/web/e2e/`, run against the built site in Chromium at a desktop size (`*-desktop.spec.ts`) and a phone size (`*-phone.spec.ts`). CI runs them on pull requests. The first time, install the browser: `pnpm --filter @rock-and-scroll/web exec playwright install chromium`. Slide screenshots come with the slide renderer ([code-quality.md](tech/code-quality.md)).
 - Test with **Kannada and Devanagari text**, not only English. Many bugs only show up with Indic scripts (joined letters, vowel signs, offsets that aren't one per letter).
 
 ## Code style

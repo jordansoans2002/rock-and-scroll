@@ -1,0 +1,69 @@
+import { expect, test } from '@playwright/test'
+
+// Smoke tests for the editor frame on a desktop screen (docs/tech/ui.md#screen-layout).
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('textbox', { name: 'Song' })).toBeVisible()
+})
+
+test('fills the window without scrolling', async ({ page }) => {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollHeight - window.innerHeight,
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('picking a song in the Songs panel shows it in the editor', async ({ page }) => {
+  const songs = page.locator('#panel-songs')
+  await expect(songs).toBeVisible()
+  await songs.getByRole('button', { name: /Amazing Grace/ }).click()
+  await expect(page.getByRole('textbox', { name: 'Song' })).toHaveValue('Amazing Grace')
+})
+
+test('edge tabs open and close their panels', async ({ page }) => {
+  const left = page.getByRole('navigation', { name: 'Left panels' })
+  const right = page.getByRole('navigation', { name: 'Right panels' })
+
+  await left.getByRole('button', { name: 'Songs' }).click()
+  await expect(page.locator('#panel-songs')).toBeHidden()
+
+  await left.getByRole('button', { name: 'Presentations' }).click()
+  await expect(page.locator('#panel-presentations')).toBeVisible()
+
+  await right.getByRole('button', { name: 'Song settings' }).click()
+  await expect(page.locator('#panel-song-settings')).toBeVisible()
+  await right.getByRole('button', { name: 'Presentation settings' }).click()
+  await expect(page.locator('#panel-song-settings')).toBeHidden()
+  await expect(page.locator('#panel-presentation-settings')).toBeVisible()
+  await right.getByRole('button', { name: 'Presentation settings' }).click()
+  await expect(page.locator('#panel-presentation-settings')).toBeHidden()
+})
+
+test('lyrics boxes switch to tabs when the lyrics area is narrow, never stack', async ({
+  page,
+}) => {
+  const tabs = page.getByRole('tablist').filter({ has: page.getByRole('tab', { name: /1st/ }) })
+  await expect(tabs).toBeHidden()
+
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page
+    .getByRole('navigation', { name: 'Right panels' })
+    .getByRole('button', { name: 'Song settings' })
+    .click()
+  await expect(tabs).toBeVisible()
+  await tabs.getByRole('tab', { name: /2nd/ }).click()
+  await expect(tabs.getByRole('tab', { name: /2nd/ })).toHaveAttribute('aria-selected', 'true')
+})
+
+test('the preview minimises and comes back', async ({ page }) => {
+  const preview = page.getByRole('region', { name: 'Preview' })
+  await expect(preview.locator('figure').first()).toBeVisible()
+
+  await preview.getByRole('button', { name: 'Minimise preview' }).click()
+  await expect(page.locator('figure')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Audience' }).click()
+  await expect(
+    page.getByRole('region', { name: 'Preview' }).locator('figure').first(),
+  ).toBeVisible()
+})

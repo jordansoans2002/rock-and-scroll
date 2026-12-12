@@ -1,4 +1,6 @@
 export { FORMAT_VERSION, formatVersion } from './version'
+export type { Song, SongbookEntry, SongDetails, SongVersion, VersionType } from './model/song'
+export type { Presentation, PresentationItem, SongItem } from './model/presentation'
 export {
   DEFAULT_BREAK_MARKER,
   classifyLine,

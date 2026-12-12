@@ -31,3 +31,17 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+      # End-to-end smoke tests on pull requests (docs/tech/code-quality.md#ci-github-actions).
+      - name: Install Playwright's Chromium
+        if: github.event_name == 'pull_request'
+        run: pnpm --filter @rock-and-scroll/web exec playwright install --with-deps chromium
+      - name: Playwright tests
+        if: github.event_name == 'pull_request'
+        run: pnpm --filter @rock-and-scroll/web test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure() && github.event_name == 'pull_request'
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7

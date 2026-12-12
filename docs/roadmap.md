@@ -20,13 +20,13 @@ This file covers what gets built, and in what order. What each feature does is d
 Rebuilds what the current app does, on the new design. Songs are typed or pasted in.
 
 **Start with** (tech decisions in [tech/](tech/README.md)):
-1. **Repo setup:** pnpm workspace with `packages/core` and `apps/web` (Nuxt), linting, tests and CI ([framework.md](tech/framework.md), [code-quality.md](tech/code-quality.md)). *Done; Playwright and staging deploy still to add.*
+1. **Repo setup:** pnpm workspace with `packages/core` and `apps/web` (Nuxt), linting, tests and CI ([framework.md](tech/framework.md), [code-quality.md](tech/code-quality.md)). *Done; Playwright added 2026-12-13 (smoke tests on pull requests); staging deploy still to add.*
 2. **Typing test:** a CodeMirror page tested with Gboard and the Windows and Mac Kannada and Hindi keyboards ([lyrics-editor.md](tech/lyrics-editor.md#typing-test-first-task-of-phase-1)). *Done: going ahead with CodeMirror.*
 3. **PPT milestone:** one slide of Kannada text with an embedded Noto font, opening cleanly in PowerPoint on Windows ([ppt-generation.md](tech/ppt-generation.md#managing-the-risk), [fonts.md](tech/fonts.md)). *Done: fonts embedded as EOT work ([result](tech/fonts.md#embedding-prototype-result-2026-12-12)).*
 4. **Wireframes** of the main screens ([ui.md](tech/ui.md#visual-design)). *Done 2026-12-12: editor, settings, export, phone, live display and reader agreed ([ui.md § Screen layout](tech/ui.md#screen-layout)). No separate Nuxt mockup.*
 5. **Next:**
    - **PPT export discussion.** *Done 2026-12-12:* slide order with blanks at start and end, one section per song, speaker notes, text box background, fades in Phase 1, which fonts are embedded ([export.md](features/export.md), [ppt-generation.md](tech/ppt-generation.md), [fonts.md](tech/fonts.md)).
-   - **Build the editor frame** in Nuxt UI from the wireframes, with sample songs, and review the look (colours, dark mode) on it. Then add the Phase 1 features below to it.
+   - **Build the editor frame** in Nuxt UI from the wireframes, with sample songs, and review the look (colours, dark mode) on it. Then add the Phase 1 features below to it. *Done 2026-12-13 on `feature/editor-frame`: desktop and phone layouts, look decided ([ui.md § Look](tech/ui.md#look)); Playwright smoke tests in CI.*
 
 Items 2 and 3 are the riskiest assumptions, so they come first.
 

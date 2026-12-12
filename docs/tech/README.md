@@ -26,7 +26,7 @@ Statuses match the feature files: **Decided**, **Later**, **To discuss**, **Drop
 **Later phases**
 - Phase 2: display windows on chosen screens; reload safety (offline app files)
 - Phase 3: database, sign-in provider, server hosting, API design, search across scripts, email sending, error reporting, PPT import, domain (worship.man-behind.com to confirm)
-- Phase 6: Capacitor setup, sync protocol for offline copies
+- Phase 6: Capacitor setup, sync protocol for offline songbooks
 - Phase 7: live sessions over WebSocket
 - Phase 8: Electron or Tauri, PowerPoint helper, local Wi-Fi server and pairing
 - After Phase 8: text recognition for images and PDFs

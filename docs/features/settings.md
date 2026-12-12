@@ -13,8 +13,8 @@ Later levels override earlier ones:
 | **3. Song settings** | On the song, in its library | Whoever can edit that library |
 | **4. This presentation** | With the presentation, if it's saved ([presentations.md](presentations.md#saved-presentations)) | Whoever is presenting |
 
-- "This presentation" has two layers: changes for **all songs** (the "use for all songs" buttons), then changes for **one song**, which win.
-- Each setting shows **where its value comes from** (app default, preset, song, this presentation), with a **reset** button that drops back to the level below.
+- "This presentation" has two layers: changes for **all songs** (made in Presentation settings without saving the preset), then changes for **one song**, which win.
+- A setting **changed from the level below** is marked, with a **reset** button that drops back to that level. Settings that just follow the preset or app defaults show no mark. Hovering the mark says where the value comes from. *(Changed 2026-12-12: was a source label on every setting.)*
 
 ## Where each setting lives
 
@@ -22,7 +22,7 @@ Later levels override earlier ones:
 
 | Home | Settings |
 |---|---|
-| **Preset** (how it looks) | Aspect ratio, background, colours by position, margins, gap, alignment, title slide, footer, section-label option, max lines per slide, minimum font size, default font and size, default break rules (incl. break marker), blank slide between songs |
+| **Preset** (how it looks) | Aspect ratio, background, text settings by position (below), margins, gap, alignment, title slide, footer, section-label option, max lines per slide, minimum font size, default font, default break rules (incl. break marker), blank slide between songs, fade between slides |
 | **Song** (how it fits) | Break rules (incl. break marker), chorus repeat, layout (+ line-by-line group size), and per version: font family, font size, line spacing, bold, italic |
 | **This presentation** | Versions shown and their order, stanza selection, lyric and title edits, temporary changes to any setting |
 
@@ -37,22 +37,29 @@ Presets are needed early, so presentations stay consistent across a church's ope
   - a library can mark one preset as its **default**, chosen automatically when presenting from that library.
 - **My presets:** the user's own, saved on their device. They can be exported and imported as a file.
 - A presentation uses **one preset**. Presets don't stack.
-- The app ships with **built-in presets** as starting points. Users can change them and save the result as their own preset or a library preset.
+- The app ships with **no presets**, only its **app defaults** as the starting point. Users change them and save the result as their own preset or a library preset. *(Changed 2026-12-12: there were built-in presets.)*
 - If no preset has been saved or chosen, the app reopens with the **last used settings**.
 
 ## Stage presets
 
 - A **separate kind of preset** for the stage PPT and stage window ([export.md](export.md#stage-ppt)). The user picks an audience preset and a stage preset independently.
-- Saved like other presets: in a library or by the user. A library can mark a **default stage preset**, and the app ships with a built-in one.
+- Saved like other presets: in a library or by the user. A library can mark a **default stage preset**; otherwise the app's stage defaults apply.
 - Anything that changes the **number or order of slides** (title slides, blank slides between songs) comes **only from the audience preset**. The stage preset controls only how each slide looks, so audience and stage always match slide for slide.
 
-## Font size and font for all songs
+## Text settings by position
 
-- Each song's saved font and size are used by default.
-- In presentation settings, buttons apply one **font** or one **size** to every song, **in this presentation only**:
-  - "use this font for all songs";
-  - "use this size for all songs".
-- Songs aren't changed unless the user saves each one.
+A presentation usually has the same two languages in the same order in every song, so the preset styles text **by position**, whatever the script:
+
+- **First version** (left or top) and **second version** (right or bottom) each have:
+  - **font size**, used for songs with no size of their own;
+  - **largest size**: a cap. A song whose own size is bigger is shown at the largest size, so songs keep sizes tuned to fit but nothing gets huge;
+  - **text colour**;
+  - **text box background**: none, or a colour behind that version's text.
+- A song with **one version** uses the first-version settings.
+- **Font family stays per version on the song**, since a font only covers some scripts.
+- Changed in Presentation settings without saving the preset, these apply to all songs **in this presentation only**.
+
+*(Changed 2026-12-12: replaces the "use this font / size for all songs" buttons.)*
 
 ## Saving is always explicit
 
@@ -62,11 +69,21 @@ Presets are needed early, so presentations stay consistent across a church's ope
   - the **last used settings**;
   - the **temporary copy of the latest presentation** ([presentations.md](presentations.md)).
 
+## App settings
+
+The user's own preferences for how the app behaves, saved on the device and separate from presets:
+- **present from the editor** on or off ([live-display.md](live-display.md#presenting-from-the-editor));
+- dark mode; margins shown in cm or inches.
+
+More are added as needed during building.
+
 ## Reader preferences
 
 Kept separate from presentation settings, and saved on the device: versions, font size, dark mode, show labels, show chords ([reader.md](reader.md)).
 
 ## Dropped
+
+- "Use this font for all songs" and "use this size for all songs" buttons (replaced by text settings by position).
 
 - A preferred-versions setting in presets or presentations ([presentations.md](presentations.md#versions-shown)).
 - Relative font sizes on songs.

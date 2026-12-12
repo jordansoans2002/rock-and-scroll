@@ -57,7 +57,7 @@ My library/
 - **The folder is the whole library:** copying or backing it up keeps everything.
 - **Missing lyrics file:** the song is flagged; the user can find the file, re-import it, or remove the version.
 - **Unknown folder or `.txt` file:** the app offers to add it as a song.
-- **Offline copies of shared libraries** are kept separately, in the app's private storage, in whatever format is fastest.
+- **Offline songbooks from shared libraries** are kept separately, in the app's private storage, in whatever format is fastest.
 
 ## Downloads
 

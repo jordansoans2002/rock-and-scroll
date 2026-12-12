@@ -4,7 +4,7 @@
 
 ## Desktop app (Windows first)
 
-- The **same features** as the website, plus **device libraries** with direct folder access and **offline copies** of shared libraries.
+- The **same features** as the website, plus **device libraries** with direct folder access and **offline songbooks** from shared libraries.
 - **Starts and controls PowerPoint** presentations on Windows. **PowerPoint only**: no Keynote, LibreOffice or Google Slides.
 - **Audience and stage PPTs change together:**
   - two PPTs run at once, one for the audience screen and one for the stage;
@@ -14,7 +14,7 @@
 
 ## Mac app
 
-- The **same desktop app** built for macOS: reader, presentation, display, export, device library with direct folder access, offline copies.
+- The **same desktop app** built for macOS: reader, presentation, display, export, device library with direct folder access, offline songbooks.
 - **No PowerPoint control.** It still serves the Wi-Fi remote for the app's own display.
 - Needs Apple's developer fee to sign the app, otherwise macOS warns users when opening it.
 

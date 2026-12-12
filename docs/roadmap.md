@@ -23,14 +23,17 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 1. **Repo setup:** pnpm workspace with `packages/core` and `apps/web` (Nuxt), linting, tests and CI ([framework.md](tech/framework.md), [code-quality.md](tech/code-quality.md)). *Done; Playwright and staging deploy still to add.*
 2. **Typing test:** a CodeMirror page tested with Gboard and the Windows and Mac Kannada and Hindi keyboards ([lyrics-editor.md](tech/lyrics-editor.md#typing-test-first-task-of-phase-1)). *Done: going ahead with CodeMirror.*
 3. **PPT milestone:** one slide of Kannada text with an embedded Noto font, opening cleanly in PowerPoint on Windows ([ppt-generation.md](tech/ppt-generation.md#managing-the-risk), [fonts.md](tech/fonts.md)). *Done: fonts embedded as EOT work ([result](tech/fonts.md#embedding-prototype-result-2026-12-12)).*
-4. **Mockups** of the main screens for review before building them ([ui.md](tech/ui.md#visual-design)).
+4. **Wireframes** of the main screens ([ui.md](tech/ui.md#visual-design)). *Done 2026-12-12: editor, settings, export, phone, live display and reader agreed ([ui.md § Screen layout](tech/ui.md#screen-layout)). No separate Nuxt mockup.*
+5. **Next:**
+   - **PPT export discussion** (planned in its own chat): how the presentation's slides, settings by position, title slides and footers map to the PPT ([export.md](features/export.md), [ppt-generation.md](tech/ppt-generation.md)).
+   - **Build the editor frame** in Nuxt UI from the wireframes, with sample songs, and review the look (colours, dark mode) on it. Then add the Phase 1 features below to it.
 
 Items 2 and 3 are the riskiest assumptions, so they come first.
 
 - Song editor: titles, versions, section labels, break rules, chorus repeat ([song-editor.md](features/song-editor.md), [songs.md](features/songs.md))
 - Presentation: song list, add, reorder, remove, duplicate, title bar (typing only, no search yet), version selection with neighbour matching, stanza selection ([presentations.md](features/presentations.md))
 - Slides: splitting rules, stacked / side-by-side / line-by-line layouts, styling ([slides.md](features/slides.md))
-- Settings: four levels (with where each value comes from, and reset), built-in presets, the user's own presets, "use for all songs" buttons, last-used settings ([settings.md](features/settings.md))
+- Settings: four levels (with where each value comes from, and reset), app defaults, the user's own presets, text settings by position, last-used settings ([settings.md](features/settings.md))
 - Preview: strip, cursor following, click to scroll, warnings ([preview.md](features/preview.md))
 - Audience PPT export with export summary and speaker notes ([export.md](features/export.md))
 - Last 5 presentations kept on the device for recovery, with a Recent menu
@@ -49,10 +52,10 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 ### Phase 3: App library, team accounts and reader
 - Server storage; sign-in (Google and email code) for the team ([libraries.md](features/libraries.md))
 - App library: songs, songbooks with short codes and numbers, tags, permission status
-- Editors save songs (save to library / save as new); simple song history
+- Editors save songs (save each version's lyrics, song settings and song details separately / save as new); simple song history
 - Search (titles, numbers, singer, lyrics); title-bar search in presentations
 - Library presets, with a default preset
-- Reader mode: browse, search, song page, recently viewed, add to presentation, share link, download PDF ([reader.md](features/reader.md))
+- Reader mode (the landing page): browse, search, song page, Slide view (with one-line option), recently viewed, add to presentation, share link, download PDF ([reader.md](features/reader.md))
 - Report a song, needs-review list, takedown email
 - PPT import, to fill the app library quickly ([song-editor.md](features/song-editor.md))
 
@@ -65,14 +68,15 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 - Stage window in live display
 
 ### Phase 5: Church libraries
-- Create a library; owner, editor and viewer roles; invite by email
+- Create a library (one owned per user); owner, editor and viewer roles; invite by email
+- Publish a device library as a church library
 - Private or public, with shareable link
 - Platform admin tools for takedowns
 
 ### Phase 6: Android app
 - Same app as the website, packaged for the Play Store: reader, presentation builder, export
 - Device library ("My library"): open, read, edit and save songs in human-readable files ([libraries.md](features/libraries.md#device-library)); download songs or songbooks into it; save a copy to it; presets kept in the folder
-- Offline copy of the app library and the user's church libraries, kept up to date ([libraries.md](features/libraries.md#offline-copies-of-shared-libraries))
+- Offline songbooks chosen by the user, from the app library or church libraries, kept up to date ([libraries.md](features/libraries.md#offline-songbooks))
 - Remote control in the app comes with Phases 7 and 8
 
 ### Phase 7: Saved presentations and remote control
@@ -84,10 +88,10 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 Device-library saved presentations could come earlier, with Phase 6 (Android).
 
 ### Phase 8: Desktop apps (Windows, then Mac)
-- Same features as the website, plus device libraries (several per computer) and offline copies
+- Same features as the website, plus the device library (one per device) and offline songbooks
 - PowerPoint control; audience and stage PPT sync ([desktop-and-phone.md](features/desktop-and-phone.md))
 - Wi-Fi remote as a browser page served by the desktop app, with QR pairing; also in the phone app. Controls PowerPoint and the app's own display, with no internet needed
-- Offline copy of the app library and church libraries
+- Offline songbooks
 - Prototype two simultaneous PowerPoint slide shows first
 - Mac app: the same app without PowerPoint control
 
@@ -133,5 +137,5 @@ Device-library saved presentations could come earlier, with Phase 6 (Android).
 
 - **Live display (2) before the app library (3).**
 - **Stage (4) stays after the app library.**
-- **Church libraries (5) before the Android app (6)**, so the app's offline copies include church libraries from the start.
+- **Church libraries (5) before the Android app (6)**, so the apps' offline songbooks include church libraries from the start.
 - **PPT import goes with Phase 3**, to help fill the app library.

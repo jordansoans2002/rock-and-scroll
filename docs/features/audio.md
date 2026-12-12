@@ -13,7 +13,7 @@ Songs with their tune saved, and features where the app listens through the micr
   - **show the notes** as written music for musicians;
   - **search by humming** (below).
 - A song can also have **links to existing recordings**, e.g. on YouTube.
-- Notes are small, so tunes can be included in the apps' offline copies without problems.
+- Notes are small, so tunes can be included in the apps' offline songbooks without problems.
 
 ## Auto-follow
 

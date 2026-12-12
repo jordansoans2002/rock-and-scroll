@@ -54,7 +54,7 @@ Where each setting is saved (song, preset, or this presentation) is in [settings
 **Text**
 - **Font family, size, line spacing, bold and italic are saved on the song, per version**, since a song can contain several scripts.
 - Font sizes are **fixed point sizes**, as in PowerPoint.
-- **Colour** is set in the preset **by position**: one for the first version, one for the second (e.g. white and yellow).
+- **Colour** is set in the preset **by position**: one for the first version, one for the second (e.g. white and yellow). Each position can also have a **text box background** colour, and its own default and largest font size ([settings.md](settings.md#text-settings-by-position)).
 - The preset holds a **default font and size** for songs with none saved, and a **minimum font size**. Songs below the minimum get a warning.
 - **Fonts must exist on the computer showing the PPT.** If they don't, PowerPoint substitutes another font, and Indian scripts may break.
   - The app **suggests fonts that support each script** and are widely available (e.g. the Noto families).

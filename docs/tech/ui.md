@@ -11,7 +11,8 @@
 
 ## Visual design
 
-- Designed while building the Phase 1 screens, with **mockups of the main screens reviewed first**: presentation editor with preview, settings, phone layout.
+- **Wireframes done (2026-12-12):** layout only, grey boxes, on a design canvas: <https://claude.ai/artifact/HQyhUfBQ5c8UEZSo2n5WVV> (private to the owner; the first agreed layout is saved as the version labelled *"Layout v1 agreed (2026-12-12)"*). Boards: presentation editor (desktop, with every panel), export, menus and dialogs, phone, live display (Present dialog, operator view, editor while live), reader (home, search, song page, phone, Slide view). The decisions are written below in *Screen layout*; this file is the record, the canvas is the picture.
+- **No separate Nuxt mockup.** *(Decided 2026-12-12.)* The real screens are built straight from the wireframes with Nuxt UI, starting with the editor's outer frame (top bar, edge tabs, panels, preview strip) filled with sample songs. The **look** (colours, type, spacing, dark mode) is reviewed on that first real screen, then features are added to the same code.
 - **Dark mode** from the start: operators work in dark rooms.
 
 ## Screen layout
@@ -49,8 +50,17 @@ Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQy
   - The **operator view** replaces the editor area: the on-screen slide large, the next slide beside it, all slides grouped by song below. Edge tabs and panels stay the same, with Songs and Presentations on the left.
   - **Red** marks what's on screen (slide border, dot on the song); **blue** stays for selection and the cursor.
   - Opening another presentation while presenting asks first.
+- **Reader** ([reader.md](../features/reader.md)): home with one big search box, recently viewed and songbook cards; search results show number, title or first line, versions and why it matched; the song page has **Slide view** as the main button, a **⋯ menu** (add to presentation, PDF, share, report), a version picker with an optional 2nd version, Stanzas, a large **A− / A+**, and **⚙ reading options** in the same settings list as the editor. Top bar: library button and **Create presentation**.
 - **Behaviour is the same on every screen size** (menus, delete with undo, saving, minimise); only the layout changes. Double-click becomes double-tap, and hover hints show on tap.
 - **Resizable panels:** the song list width and the split between lyrics and preview.
+
+## Open questions
+
+Small points left open during wireframing, to settle while building:
+- What a song list shows when nothing was searched (songbook and number, then a title or the first line?) ([songs.md](../features/songs.md#titles)).
+- **Add to presentation** from the reader when a presentation is already open: add to it (with Undo), or start a new one? Assumed: add to it.
+- **Save song ▾** dropdown details: libraries listed, save as new, device library ([song-editor.md](../features/song-editor.md)).
+- The library picker with many libraries: search inside it?
 
 ## Screen language
 

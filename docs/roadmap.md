@@ -23,7 +23,10 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 1. **Repo setup:** pnpm workspace with `packages/core` and `apps/web` (Nuxt), linting, tests and CI ([framework.md](tech/framework.md), [code-quality.md](tech/code-quality.md)). *Done; Playwright and staging deploy still to add.*
 2. **Typing test:** a CodeMirror page tested with Gboard and the Windows and Mac Kannada and Hindi keyboards ([lyrics-editor.md](tech/lyrics-editor.md#typing-test-first-task-of-phase-1)). *Done: going ahead with CodeMirror.*
 3. **PPT milestone:** one slide of Kannada text with an embedded Noto font, opening cleanly in PowerPoint on Windows ([ppt-generation.md](tech/ppt-generation.md#managing-the-risk), [fonts.md](tech/fonts.md)). *Done: fonts embedded as EOT work ([result](tech/fonts.md#embedding-prototype-result-2026-12-12)).*
-4. **Mockups** of the main screens for review before building them ([ui.md](tech/ui.md#visual-design)). *In progress: desktop editor wireframes agreed ([ui.md § Screen layout](tech/ui.md#screen-layout)); phone layout next.*
+4. **Wireframes** of the main screens ([ui.md](tech/ui.md#visual-design)). *Done 2026-12-12: editor, settings, export, phone, live display and reader agreed ([ui.md § Screen layout](tech/ui.md#screen-layout)). No separate Nuxt mockup.*
+5. **Next:**
+   - **PPT export discussion** (planned in its own chat): how the presentation's slides, settings by position, title slides and footers map to the PPT ([export.md](features/export.md), [ppt-generation.md](tech/ppt-generation.md)).
+   - **Build the editor frame** in Nuxt UI from the wireframes, with sample songs, and review the look (colours, dark mode) on it. Then add the Phase 1 features below to it.
 
 Items 2 and 3 are the riskiest assumptions, so they come first.
 
@@ -52,7 +55,7 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 - Editors save songs (save each version's lyrics, song settings and song details separately / save as new); simple song history
 - Search (titles, numbers, singer, lyrics); title-bar search in presentations
 - Library presets, with a default preset
-- Reader mode: browse, search, song page, recently viewed, add to presentation, share link, download PDF ([reader.md](features/reader.md))
+- Reader mode (the landing page): browse, search, song page, Slide view (with one-line option), recently viewed, add to presentation, share link, download PDF ([reader.md](features/reader.md))
 - Report a song, needs-review list, takedown email
 - PPT import, to fill the app library quickly ([song-editor.md](features/song-editor.md))
 

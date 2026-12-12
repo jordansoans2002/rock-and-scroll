@@ -22,7 +22,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 **Start with** (tech decisions in [tech/](tech/README.md)):
 1. **Repo setup:** pnpm workspace with `packages/core` and `apps/web` (Nuxt), linting, tests and CI ([framework.md](tech/framework.md), [code-quality.md](tech/code-quality.md)). *Done; Playwright and staging deploy still to add.*
 2. **Typing test:** a CodeMirror page tested with Gboard and the Windows and Mac Kannada and Hindi keyboards ([lyrics-editor.md](tech/lyrics-editor.md#typing-test-first-task-of-phase-1)). *Done: going ahead with CodeMirror.*
-3. **PPT milestone:** one slide of Kannada text with an embedded Noto font, opening cleanly in PowerPoint on Windows ([ppt-generation.md](tech/ppt-generation.md#managing-the-risk), [fonts.md](tech/fonts.md)).
+3. **PPT milestone:** one slide of Kannada text with an embedded Noto font, opening cleanly in PowerPoint on Windows ([ppt-generation.md](tech/ppt-generation.md#managing-the-risk), [fonts.md](tech/fonts.md)). *Done: fonts embedded as EOT work ([result](tech/fonts.md#embedding-prototype-result-2026-12-12)).*
 4. **Mockups** of the main screens for review before building them ([ui.md](tech/ui.md#visual-design)).
 
 Items 2 and 3 are the riskiest assumptions, so they come first.

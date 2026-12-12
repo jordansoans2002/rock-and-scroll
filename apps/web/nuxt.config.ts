@@ -16,13 +16,15 @@ export default defineNuxtConfig({
 
   nitro: {
     // Pages not linked from `/` must be listed so the static build includes them.
-    prerender: { routes: ['/dev/typing-test'] },
+    prerender: { routes: ['/dev/typing-test', '/dev/ppt-test'] },
   },
 
   i18n: {
     strategy: 'no_prefix',
     defaultLocale: 'en',
     locales: [{ code: 'en', language: 'en', name: 'English', file: 'en.json' }],
+    // The static site has no server to answer message requests, so write them as files.
+    experimental: { prerenderMessages: true },
   },
 
   typescript: {

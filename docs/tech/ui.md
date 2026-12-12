@@ -43,6 +43,12 @@ Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQy
   - **one lyrics box at a time**, with a **1st / 2nd** switch that also picks the versions; side by side again when the phone is turned sideways;
   - the preview is the same strip with smaller slides; it **minimises itself while the on-screen keyboard is open**;
   - dark mode and Present move into a menu in the top bar.
+- **Live display (Phase 2):**
+  - **▶ Present** opens a dialog: what to show (audience, audience + stage, stage only), a screen for each, or one screen only. It remembers the last choices.
+  - While presenting, a **live bar** sits under the top bar in every view: LIVE and what's on screen, an **Editor | Operator view** switch, previous and next, **Black (B)**, **Clear text**, **Update display** (lit with a count when edits haven't reached the screen), **Stop**.
+  - The **operator view** replaces the editor area: the on-screen slide large, the next slide beside it, all slides grouped by song below. Edge tabs and panels stay the same, with Songs and Presentations on the left.
+  - **Red** marks what's on screen (slide border, dot on the song); **blue** stays for selection and the cursor.
+  - Opening another presentation while presenting asks first.
 - **Behaviour is the same on every screen size** (menus, delete with undo, saving, minimise); only the layout changes. Double-click becomes double-tap, and hover hints show on tap.
 - **Resizable panels:** the song list width and the split between lyrics and preview.
 

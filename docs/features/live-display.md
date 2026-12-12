@@ -20,9 +20,11 @@ Presenting slides from the app itself. Controlling PowerPoint is a desktop-app f
 ## Operator view
 
 - **Current** and **next** slide, large, plus all slides of the presentation.
-- **Song list on the right:**
+- **Song list on the left**, the same Songs panel as in the editor *(changed 2026-12-12: was on the right)*:
   - **click** a song to scroll to its slides;
-  - **double-click** a song to show its first slide.
+  - **double-click** a song to show its first slide;
+  - **add a song** from a search box under the list.
+- The **Presentations** panel is there too: opening another presentation while presenting asks first. The display keeps the current slide until a slide from the new presentation is shown.
 - Song title, section label and slide number ("3 / 8") for orientation.
 
 ## Presenting from the editor
@@ -59,7 +61,7 @@ Presenting slides from the app itself. Controlling PowerPoint is a desktop-app f
 ## Other
 
 - **Add a song while presenting:** search for and add a song without leaving the display. The audience sees nothing until the operator moves to it.
-- **Fade between slides:** an option for the app's display. Whether exported PPTs can include fades is checked during implementation.
+- **Fade between slides:** an option in **Presentation settings** (saved in the preset). Whether exported PPTs can include fades is checked during implementation.
 
 ## Remote control from a phone
 

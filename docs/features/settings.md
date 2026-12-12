@@ -22,7 +22,7 @@ Later levels override earlier ones:
 
 | Home | Settings |
 |---|---|
-| **Preset** (how it looks) | Aspect ratio, background, text settings by position (below), margins, gap, alignment, title slide, footer, section-label option, max lines per slide, minimum font size, default font, default break rules (incl. break marker), blank slide between songs |
+| **Preset** (how it looks) | Aspect ratio, background, text settings by position (below), margins, gap, alignment, title slide, footer, section-label option, max lines per slide, minimum font size, default font, default break rules (incl. break marker), blank slide between songs, fade between slides |
 | **Song** (how it fits) | Break rules (incl. break marker), chorus repeat, layout (+ line-by-line group size), and per version: font family, font size, line spacing, bold, italic |
 | **This presentation** | Versions shown and their order, stanza selection, lyric and title edits, temporary changes to any setting |
 

@@ -11,7 +11,7 @@
 | **Device library** | Whoever has the folder | The user, in the desktop and phone apps | Never |
 
 - Every library works the same way. The app library is just a public library run by the app's team.
-- Any signed-in user can create a church library.
+- Any signed-in user can create a church library, but **each user can own only one**. *(Changed 2026-12-12.)* They can still be an editor, presenter or viewer of others.
 
 ## Sign-in
 
@@ -71,32 +71,40 @@ Browsing "Kannada Hymns":
 
 - **Apps only:** the desktop and phone apps have device libraries; the website doesn't ([desktop-and-phone.md](desktop-and-phone.md)). Website users who want to keep their own songs can sign in and create a private library.
 - The user picks a **folder** on their device (e.g. in Documents) as their library.
-- **How many:** several on computers (e.g. one per church the user serves), one on phones.
+- **How many:** **one per device**, holding any number of songbooks. *(Changed 2026-12-12: was several on computers.)*
 - Each version's lyrics is a **plain text file**, so it can be read or fixed in a text editor without the app. Titles, details, settings and the library's **presets** ([settings.md](settings.md)) are kept in a data file managed by the app, in the same folder ([layout](../tech/lyrics-format.md#device-library-layout)).
 - The folder is the whole library: copying or backing it up keeps everything.
 - The user can **download** songs, or whole songbooks, from the app library or a church library into the folder.
 - With the device library selected, the user sees and edits **only their own copies**.
 - **No syncing.** Nothing is uploaded or merged.
+- **Not shared directly.** To share it, the user **publishes it as a church library**: a copy of the device library, or chosen songbooks, is uploaded into a new church library (their one owned library), which then has the usual roles, invites and public or private link. The device library stays private and separate.
 - Anyone can create one, with no sign-in.
 - The user can **name it** anything. The default name is **"My library"**.
 
 ## Offline use
 
 - **Offline use is for the apps.** Churches with unreliable internet are pointed to the desktop app.
-- Offline songs come from the **device library** and from **offline copies** (below).
+- Offline songs come from the **device library** and from **offline songbooks** (below).
 - The latest presentation is kept on the device temporarily ([presentations.md](presentations.md)).
 - No offline editing of shared libraries. The user's own edits are never synced.
 
-### Offline copies of shared libraries
+### Offline songbooks
 
-**Status: Decided** (2026-12-11)
+**Status: Decided** (2026-12-11; changed 2026-12-12 from offline copies of whole libraries to chosen songbooks)
+
+- The user **chooses songbooks** to keep offline, from the app library or any church library they can read. Whole libraries aren't copied.
 
 - **Apps only.** The website never downloads whole libraries or songbooks. It suggests installing the app for offline use. Single songs can still be downloaded as a PDF ([reader.md](reader.md)).
-- The phone app and the desktop app keep an **offline copy** of the **app library** and of the **church libraries the user can read**.
 - The copy is **kept up to date automatically** when online: the server sends changes, and nothing is sent back.
-- **Removals reach devices too:** a song taken down, or a library the user loses access to, disappears at the next sync.
+- **Removals reach devices too:** a song taken down, or a songbook in a library the user loses access to, disappears at the next sync.
 - The offline copy is **read-only**. To change a song offline, the user saves a copy to their **device library**, which they own and which never syncs.
 - Signed-in users with edit access edit shared library songs **online**, in the app or the website, as usual.
+
+## Where songs are saved
+
+- The **active library** (picked in the top bar) is where song search, songbooks and presets come from, and where **new songs** and **presets** are saved.
+- Edits to an **existing song** save back to **the library it came from**, if the user can edit it.
+- The **Save song ▾** dropdown lists **every library the user can edit**, plus their device library in the apps, and "save as new song".
 
 ## Copying songs
 

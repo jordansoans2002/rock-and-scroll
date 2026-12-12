@@ -65,14 +65,15 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 - Stage window in live display
 
 ### Phase 5: Church libraries
-- Create a library; owner, editor and viewer roles; invite by email
+- Create a library (one owned per user); owner, editor and viewer roles; invite by email
+- Publish a device library as a church library
 - Private or public, with shareable link
 - Platform admin tools for takedowns
 
 ### Phase 6: Android app
 - Same app as the website, packaged for the Play Store: reader, presentation builder, export
 - Device library ("My library"): open, read, edit and save songs in human-readable files ([libraries.md](features/libraries.md#device-library)); download songs or songbooks into it; save a copy to it; presets kept in the folder
-- Offline copy of the app library and the user's church libraries, kept up to date ([libraries.md](features/libraries.md#offline-copies-of-shared-libraries))
+- Offline songbooks chosen by the user, from the app library or church libraries, kept up to date ([libraries.md](features/libraries.md#offline-songbooks))
 - Remote control in the app comes with Phases 7 and 8
 
 ### Phase 7: Saved presentations and remote control
@@ -84,10 +85,10 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 Device-library saved presentations could come earlier, with Phase 6 (Android).
 
 ### Phase 8: Desktop apps (Windows, then Mac)
-- Same features as the website, plus device libraries (several per computer) and offline copies
+- Same features as the website, plus the device library (one per device) and offline songbooks
 - PowerPoint control; audience and stage PPT sync ([desktop-and-phone.md](features/desktop-and-phone.md))
 - Wi-Fi remote as a browser page served by the desktop app, with QR pairing; also in the phone app. Controls PowerPoint and the app's own display, with no internet needed
-- Offline copy of the app library and church libraries
+- Offline songbooks
 - Prototype two simultaneous PowerPoint slide shows first
 - Mac app: the same app without PowerPoint control
 
@@ -133,5 +134,5 @@ Device-library saved presentations could come earlier, with Phase 6 (Android).
 
 - **Live display (2) before the app library (3).**
 - **Stage (4) stays after the app library.**
-- **Church libraries (5) before the Android app (6)**, so the app's offline copies include church libraries from the start.
+- **Church libraries (5) before the Android app (6)**, so the apps' offline songbooks include church libraries from the start.
 - **PPT import goes with Phase 3**, to help fill the app library.

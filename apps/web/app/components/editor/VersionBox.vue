@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SelectItem } from '@nuxt/ui'
-import { detectSections, type SongItem } from '@rock-and-scroll/core'
+import { breakRulesOf, detectSections, type SongItem } from '@rock-and-scroll/core'
 import { useEditorStore } from '~/stores/editor'
 
 // One lyrics box. The dropdown above it picks which version it shows, so the
@@ -26,9 +26,11 @@ const version = computed(() => props.item.song.versions.find((v) => v.id === ver
 
 // Detect sections (docs/features/song-editor.md#detect-sections): only on a
 // click, and the button is off when there's nothing to convert.
+const breakMarker = computed(() => breakRulesOf(props.item.song.settings).breakMarker)
+
 const canDetect = computed(() => {
   const lyrics = version.value?.lyrics
-  return lyrics !== undefined && detectSections(lyrics).text !== lyrics
+  return lyrics !== undefined && detectSections(lyrics, breakMarker.value).text !== lyrics
 })
 
 function detect() {
@@ -122,6 +124,7 @@ function pickLanguage(language: string) {
         v-if="version"
         :key="version.id"
         v-model="version.lyrics"
+        :break-marker="breakMarker"
         class="h-full"
         :placeholder="t('editor.lyricsPlaceholder')"
         :aria-label="t('editor.lyricsLabel', { version: version.name })"

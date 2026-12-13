@@ -11,8 +11,8 @@ Where each setting is saved (song, preset, or this presentation) is in [settings
 | Rule | Behaviour |
 |---|---|
 | **Section label** (`[1]`, `[Chorus]`) | Always starts a new slide |
-| **Break marker**: a line containing only the marker | Always starts a new slide. Saved on the song; the default (`---`) comes from the preset. |
-| **Blank lines** | On or off. When on, blank lines start a new slide. How many consecutive blank lines count can be set (default 1). |
+| **Break marker**: a line containing only the marker | On by default, and then always starts a new slide. Saved on the song; the default (`---`) comes from the preset. Can be **switched off** for a song whose lyrics really contain the marker; its lines are then ordinary text. **Leaving the marker empty switches it off**, and the marker goes back to the default for when it's switched on again. *(Decided 2026-12-13.)* |
+| **Blank lines** | On or off. When on, blank lines start a new slide. How many consecutive blank lines count can be set (default 1). Fewer blank lines than that stay as **an empty line on the slide**; blank lines at the start or end of a slide are dropped. *(Decided 2026-12-13.)* |
 
 **The user decides the breaks**
 - The user places breaks **in each version separately**.

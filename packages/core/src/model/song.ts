@@ -1,5 +1,5 @@
 // Song data model (docs/tech/lyrics-format.md, docs/features/songs.md).
-// Song settings: only chorus repeat so far; break rules, layout and fonts are
+// Song settings: break rules and chorus repeat so far; layout and fonts are
 // added with the Settings feature.
 
 /** Whether a version is the same words in another script, or a translation. */
@@ -41,6 +41,14 @@ export interface SongDetails {
  * is stored (docs/tech/settings-model.md).
  */
 export interface SongSettings {
+  /** Break marker lines start a new slide (docs/features/slides.md). On when unset. */
+  useBreakMarker?: boolean
+  /** The break marker; the default ("---") when unset or empty. */
+  breakMarker?: string
+  /** Blank lines start a new slide. On when unset. */
+  splitOnBlankLines?: boolean
+  /** How many blank lines in a row start a new slide; 1 when unset. */
+  blankLines?: number
   /** Repeat the chorus after each stanza (docs/features/songs.md#chorus-repeat). Off when unset. */
   repeatChorus?: boolean
 }

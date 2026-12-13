@@ -16,7 +16,8 @@ export interface LineWarning {
 }
 
 export interface LyricsDecorationOptions {
-  breakMarker?: string
+  /** The song's break marker, read on each redraw; null when switched off. */
+  breakMarker?: () => string | null | undefined
   /** Warnings to show, worked out by the caller (later: from the slide layout in core). */
   warnings?: () => readonly LineWarning[]
 }
@@ -26,7 +27,8 @@ const breakLine = Decoration.line({ class: 'cm-lyrics-break' })
 const chordMark = Decoration.mark({ class: 'cm-lyrics-chord' })
 
 function build(view: EditorView, options: LyricsDecorationOptions): DecorationSet {
-  const breakMarker = options.breakMarker ?? DEFAULT_BREAK_MARKER
+  const marker = options.breakMarker?.()
+  const breakMarker = marker === undefined ? DEFAULT_BREAK_MARKER : marker
   const warnings = new Map<number, string>()
   for (const w of options.warnings?.() ?? []) warnings.set(w.line, w.message)
 

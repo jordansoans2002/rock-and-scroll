@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { DEFAULT_BREAK_RULES, type SongSettings } from '@rock-and-scroll/core'
 import { sampleSetting } from '~/lib/sample-setting'
 import { useEditorStore } from '~/stores/editor'
 
 // Song settings, in the agreed order (docs/tech/ui.md#screen-layout): stanzas
 // shown, layout, new slide at, fonts for each version, then "Style for this
-// song". Only "Stanzas shown" and chorus repeat are kept on the song so far;
-// the rest are samples.
+// song". "Stanzas shown", the break rules and chorus repeat are kept on the
+// song; the rest are samples so far.
 const { t } = useI18n()
 const editor = useEditorStore()
 
@@ -14,17 +15,30 @@ const layout = sampleSetting<Layout>('stacked')
 const linesPerGroup = ref(1)
 const layouts: Layout[] = ['stacked', 'sideBySide', 'lineByLine']
 
-const useBreakMarker = ref(true)
-const breakMarker = ref('---')
-const useBlankLines = ref(true)
-const blankLines = ref(1)
-// Saved on the song; off when the song doesn't set it.
-const repeatChorus = computed({
-  get: () => editor.selected?.song.settings.repeatChorus ?? false,
-  set: (on: boolean) => {
-    if (editor.selected) editor.selected.song.settings.repeatChorus = on
-  },
-})
+/** A setting saved on the selected song, showing the default when the song doesn't set it. */
+function songSetting<K extends keyof SongSettings>(key: K, fallback: NonNullable<SongSettings[K]>) {
+  return computed({
+    get: () => editor.selected?.song.settings[key] ?? fallback,
+    set: (value: NonNullable<SongSettings[K]>) => {
+      if (editor.selected) editor.selected.song.settings[key] = value
+    },
+  })
+}
+
+const useBreakMarker = songSetting('useBreakMarker', true)
+// Shown as typed. While it's being typed, an empty marker counts as the
+// default (core breakRulesOf); left empty, it switches the marker off and goes
+// back to the default, ready for when it's switched on again.
+const breakMarker = songSetting('breakMarker', '')
+
+function breakMarkerDone() {
+  if (breakMarker.value.trim() !== '') return
+  useBreakMarker.value = false
+  breakMarker.value = ''
+}
+const useBlankLines = songSetting('splitOnBlankLines', true)
+const blankLines = songSetting('blankLines', DEFAULT_BREAK_RULES.blankLines ?? 1)
+const repeatChorus = songSetting('repeatChorus', false)
 
 const fonts = ['Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans']
 
@@ -147,10 +161,12 @@ const style = {
             <UCheckbox v-model="useBreakMarker" :label="t('songSettings.breakMarker')" />
             <UInput
               v-model="breakMarker"
+              :placeholder="DEFAULT_BREAK_RULES.breakMarker ?? undefined"
               size="sm"
               class="w-16 font-mono"
               :disabled="!useBreakMarker"
               :aria-label="t('songSettings.breakMarker')"
+              @blur="breakMarkerDone"
             />
           </div>
           <div class="flex items-center gap-2">

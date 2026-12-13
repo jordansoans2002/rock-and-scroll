@@ -12,10 +12,19 @@ export {
   DEFAULT_BREAK_MARKER,
   classifyLine,
   findChords,
+  removeChords,
   type ChordMatch,
   type LineInfo,
 } from './lyrics/lines'
 export { detectSections, type DetectResult } from './lyrics/detect'
+export {
+  breakRulesOf,
+  DEFAULT_BREAK_RULES,
+  splitLyrics,
+  type BreakRules,
+  type LyricsSection,
+  type LyricsSlide,
+} from './lyrics/slides'
 export {
   detectScript,
   isVersionNameTaken,

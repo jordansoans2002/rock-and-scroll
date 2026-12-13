@@ -52,7 +52,7 @@ export function languagesOf(script: Script): readonly string[] {
 }
 
 /** The lyric words only: labels, break markers and chords left out. */
-function wordsOf(lyrics: string, breakMarker: string): string {
+function wordsOf(lyrics: string, breakMarker: string | null): string {
   return lyrics
     .split(/\r?\n/)
     .filter((line) => classifyLine(line, breakMarker).kind === 'text')
@@ -69,7 +69,7 @@ function wordsOf(lyrics: string, breakMarker: string): string {
 /** The script most of the lyrics are written in, or null when there are no letters. */
 export function detectScript(
   lyrics: string,
-  breakMarker: string = DEFAULT_BREAK_MARKER,
+  breakMarker: string | null = DEFAULT_BREAK_MARKER,
 ): Script | null {
   const counts = new Map<Script, number>()
   for (const char of wordsOf(lyrics, breakMarker)) {
@@ -98,7 +98,7 @@ export interface VersionNameOptions {
   songLanguage?: string
   /** Names already used by the song's other versions. */
   takenNames?: readonly string[]
-  breakMarker?: string
+  breakMarker?: string | null
 }
 
 /** A version's name for a language: translations add "(meaning)". */

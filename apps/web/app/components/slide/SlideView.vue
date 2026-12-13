@@ -42,4 +42,8 @@ const scale = computed(() => props.width / SLIDE_W)
 .slide p {
   white-space: nowrap;
 }
+/* A gap line (fewer blank lines than start a new slide) keeps its height. */
+.slide p:empty::before {
+  content: '\00a0';
+}
 </style>

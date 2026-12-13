@@ -15,7 +15,8 @@ export interface CursorPosition {
 
 const props = withDefaults(
   defineProps<{
-    breakMarker?: string
+    /** The song's break marker; null when switched off. */
+    breakMarker?: string | null
     warnings?: readonly LineWarning[]
     placeholder?: string
     ariaLabel?: string
@@ -52,7 +53,10 @@ onMounted(() => {
           'aria-multiline': 'true',
         }),
         placeholderExt(props.placeholder),
-        lyricsDecorations({ breakMarker: props.breakMarker, warnings: () => props.warnings }),
+        lyricsDecorations({
+          breakMarker: () => props.breakMarker,
+          warnings: () => props.warnings,
+        }),
         lyricsTheme,
         EditorView.updateListener.of((update) => {
           if (update.docChanged) model.value = update.state.doc.toString()
@@ -70,9 +74,9 @@ watch(model, (value) => {
   }
 })
 
-// Warnings changed without the text changing: redraw decorations.
+// Warnings or the break marker changed without the text changing: redraw decorations.
 watch(
-  () => props.warnings,
+  () => [props.warnings, props.breakMarker],
   () => view?.dispatch({}),
 )
 

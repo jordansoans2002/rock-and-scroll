@@ -1,4 +1,5 @@
 import {
+  breakRulesOf,
   detectSections as detect,
   isVersionNameTaken,
   nameForType,
@@ -143,6 +144,7 @@ export const useEditorStore = defineStore('editor', () => {
     const { item, version } = found
     return suggestVersionName(version.lyrics, {
       type: version.type,
+      breakMarker: breakRulesOf(item.song.settings).breakMarker,
       songLanguage: item.song.details.language,
       takenNames: otherNames(item, versionId),
     })
@@ -232,7 +234,7 @@ export const useEditorStore = defineStore('editor', () => {
     if (!found) return null
     const { item, version } = found
     const before = { lyrics: version.lyrics, repeatChorus: item.song.settings.repeatChorus }
-    const result = detect(version.lyrics)
+    const result = detect(version.lyrics, breakRulesOf(item.song.settings).breakMarker)
     version.lyrics = result.text
     if (result.removedChoruses > 0) item.song.settings.repeatChorus = true
     return {

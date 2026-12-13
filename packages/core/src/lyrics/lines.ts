@@ -9,12 +9,16 @@ const LABEL = /^\[([^[\]]+)\]$/
 
 /**
  * Classifies one line of lyrics. Surrounding spaces are ignored, so a label or
- * break marker with stray spaces still counts.
+ * break marker with stray spaces still counts. A null marker means the song has
+ * the break marker switched off.
  */
-export function classifyLine(line: string, breakMarker: string = DEFAULT_BREAK_MARKER): LineInfo {
+export function classifyLine(
+  line: string,
+  breakMarker: string | null = DEFAULT_BREAK_MARKER,
+): LineInfo {
   const trimmed = line.trim()
   if (trimmed === '') return { kind: 'blank' }
-  if (trimmed === breakMarker) return { kind: 'break' }
+  if (breakMarker !== null && trimmed === breakMarker.trim()) return { kind: 'break' }
   const label = LABEL.exec(trimmed)?.[1]?.trim()
   if (label) return { kind: 'label', label }
   return { kind: 'text' }
@@ -36,4 +40,15 @@ export function findChords(line: string): ChordMatch[] {
     to: m.index + m[0].length,
     chord: m[1] ?? '',
   }))
+}
+
+/** A line with its chords taken out, as it appears on a slide. */
+export function removeChords(line: string): string {
+  let out = ''
+  let at = 0
+  for (const chord of findChords(line)) {
+    out += line.slice(at, chord.from)
+    at = chord.to
+  }
+  return out + line.slice(at)
 }

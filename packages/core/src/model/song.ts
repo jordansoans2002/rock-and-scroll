@@ -1,5 +1,6 @@
 // Song data model (docs/tech/lyrics-format.md, docs/features/songs.md).
-// Song settings (break rules, layout, fonts) are added with the Settings feature.
+// Song settings: only chorus repeat so far; break rules, layout and fonts are
+// added with the Settings feature.
 
 /** Whether a version is the same words in another script, or a translation. */
 export type VersionType = 'script' | 'translation'
@@ -35,10 +36,20 @@ export interface SongDetails {
   notes?: string
 }
 
+/**
+ * Settings saved on the song. Each one is optional: only what the song changes
+ * is stored (docs/tech/settings-model.md).
+ */
+export interface SongSettings {
+  /** Repeat the chorus after each stanza (docs/features/songs.md#chorus-repeat). Off when unset. */
+  repeatChorus?: boolean
+}
+
 export interface Song {
   id: string
   /** Optional and all equal; a song needs a title or a songbook number. */
   titles: string[]
   details: SongDetails
+  settings: SongSettings
   versions: SongVersion[]
 }

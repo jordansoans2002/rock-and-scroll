@@ -71,7 +71,14 @@
     "chooseVersion": "Choose a version to show here.",
     "lyricsLabel": "{version} lyrics",
     "lyricsPlaceholder": "Type or paste lyrics. Use [1] or [Chorus] to start a section.",
-    "saveLyrics": "Save lyrics"
+    "saveLyrics": "Save lyrics",
+    "detectSections": "Detect sections",
+    "detectHint": "Turn numbered stanzas (1., 2.) and Chorus lines into section labels",
+    "nothingToDetect": "No numbered stanzas or repeated choruses found",
+    "detected": {
+      "labelled": "Labelled 1 section. | Labelled {n} sections.",
+      "removedChoruses": "Removed 1 repeated chorus and turned on chorus repeat. | Removed {n} repeated choruses and turned on chorus repeat."
+    }
   },
   "preview": {
     "label": "Preview",

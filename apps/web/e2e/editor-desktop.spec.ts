@@ -67,3 +67,23 @@ test('the preview minimises and comes back', async ({ page }) => {
     page.getByRole('region', { name: 'Preview' }).locator('figure').first(),
   ).toBeVisible()
 })
+
+test('Detect sections labels numbered stanzas, and Undo in the notice puts them back', async ({
+  page,
+}) => {
+  await page
+    .locator('#panel-songs')
+    .getByRole('button', { name: /Amazing Grace/ })
+    .click()
+  const lyrics = page.getByRole('textbox', { name: 'English lyrics' })
+  await expect(lyrics).toContainText('1. Amazing grace!')
+
+  const detect = page.getByRole('button', { name: 'Detect sections' }).first()
+  await detect.click()
+  await expect(page.getByText('Labelled 3 sections.')).toBeVisible()
+  await expect(lyrics.locator('.cm-line').first()).toHaveText('[1]')
+  await expect(detect).toBeDisabled()
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(lyrics).toContainText('1. Amazing grace!')
+})

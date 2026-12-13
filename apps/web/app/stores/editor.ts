@@ -1,4 +1,4 @@
-import type { SongItem } from '@rock-and-scroll/core'
+import { detectSections as detect, type DetectResult, type SongItem } from '@rock-and-scroll/core'
 import { newId } from '~/lib/id'
 import { defineStore } from 'pinia'
 import { sampleRecent, samplePresentation, type RecentPresentation } from '~/lib/sample-data'
@@ -25,7 +25,7 @@ function emptyItem(): SongItem {
   return {
     kind: 'song',
     id: newId(),
-    song: { id: newId(), titles: [], details: { songbooks: [] }, versions: [] },
+    song: { id: newId(), titles: [], details: { songbooks: [] }, settings: {}, versions: [] },
     title: '',
     shownVersions: [null, null],
     stanzas: '',
@@ -81,6 +81,31 @@ export const useEditorStore = defineStore('editor', () => {
     if (item) item.shownVersions[position] = versionId
   }
 
+  /**
+   * Detect sections in one version's lyrics. Removing repeated choruses also
+   * switches chorus repeat on for the song (docs/features/song-editor.md#detect-sections).
+   * Returns what changed and a function that undoes both (for the Undo notice).
+   */
+  function detectSections(
+    itemId: string,
+    versionId: string,
+  ): { result: DetectResult; undo: () => void } | null {
+    const item = items.value.find((i) => i.id === itemId)
+    const version = item?.song.versions.find((v) => v.id === versionId)
+    if (!item || !version) return null
+    const before = { lyrics: version.lyrics, repeatChorus: item.song.settings.repeatChorus }
+    const result = detect(version.lyrics)
+    version.lyrics = result.text
+    if (result.removedChoruses > 0) item.song.settings.repeatChorus = true
+    return {
+      result,
+      undo() {
+        version.lyrics = before.lyrics
+        item.song.settings.repeatChorus = before.repeatChorus
+      },
+    }
+  }
+
   function duplicateRecent(id: string) {
     const at = recent.value.findIndex((p) => p.id === id)
     const original = recent.value[at]
@@ -106,6 +131,7 @@ export const useEditorStore = defineStore('editor', () => {
     duplicateSong,
     removeSong,
     showVersion,
+    detectSections,
     duplicateRecent,
     deleteRecent,
   }

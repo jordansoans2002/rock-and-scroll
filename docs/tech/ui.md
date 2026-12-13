@@ -31,6 +31,7 @@ Decided 2026-12-13, reviewed live on the editor frame. Set in `app.config.ts` an
 - **Corners: medium** (0.375 rem).
 - **Disabled controls at 50%** (Nuxt UI's 75% still looked clickable).
 - **Dark mode** follows the system setting, with a switch.
+- **Notices (toasts) at the bottom centre**, just below the lyrics boxes, with **Undo** in the notice for actions that change lyrics or remove things. Not in the middle of the screen, where they would cover the lyrics being checked. *(Decided 2026-12-13.)*
 
 ## Screen layout
 

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { asCentimetres, asHexColour, useSetting } from '~/composables/useSetting'
 import { sampleSetting } from '~/lib/sample-setting'
 
 // Presentation settings: the preset and how every slide looks
-// (docs/tech/ui.md#screen-layout, docs/features/settings.md). Not yet
-// connected to the slides; values are samples.
+// (docs/tech/ui.md#screen-layout, docs/features/settings.md). The preset
+// picker is a sample until My presets.
 const { t } = useI18n()
 
 type PresetId = 'appDefault' | 'sundayDark' | 'youthLight'
@@ -16,34 +17,43 @@ const presets = computed(() =>
 )
 const alignments = computed(() => [
   { label: t('settings.left'), value: 'left' },
-  { label: t('settings.centre'), value: 'centre' },
+  { label: t('settings.centre'), value: 'center' },
   { label: t('settings.right'), value: 'right' },
 ])
 
+// This presentation's changes for all songs, over the preset
+// (docs/features/settings.md#settings-levels). Footer, blank slide between songs
+// and fade come with the preset slide options.
 const s = {
-  aspect: sampleSetting('16:9'),
-  background: sampleSetting<string | null>('#000000'),
-  margins: sampleSetting(1.5),
-  alignment: sampleSetting('centre'),
+  aspect: useSetting('aspectRatio', 'presentation'),
+  background: useSetting('background', 'presentation', asHexColour),
+  margins: useSetting('margin', 'presentation', asCentimetres),
+  alignment: useSetting('align', 'presentation'),
+  vertical: useSetting('anchor', 'presentation'),
   first: {
-    size: sampleSetting(40),
-    largest: sampleSetting(54),
-    colour: sampleSetting<string | null>('#FFFFFF'),
-    box: sampleSetting<string | null>(null),
+    size: useSetting('firstSize', 'presentation'),
+    largest: useSetting('firstLargest', 'presentation'),
+    colour: useSetting('firstColour', 'presentation', asHexColour),
+    box: useSetting('firstBoxBackground', 'presentation', asHexColour),
   },
   second: {
-    size: sampleSetting(36),
-    largest: sampleSetting(48),
-    colour: sampleSetting<string | null>('#FDE047'),
-    box: sampleSetting<string | null>(null, '#27272A'),
+    size: useSetting('secondSize', 'presentation'),
+    largest: useSetting('secondLargest', 'presentation'),
+    colour: useSetting('secondColour', 'presentation', asHexColour),
+    box: useSetting('secondBoxBackground', 'presentation', asHexColour),
   },
-  smallest: sampleSetting(28),
-  maxLines: sampleSetting(4),
-  titleSlide: sampleSetting(true),
+  smallest: useSetting('smallestSize', 'presentation'),
+  maxLines: useSetting('maxLines', 'presentation'),
+  titleSlide: useSetting('titleSlide', 'presentation'),
   footer: sampleSetting(false),
   blankBetween: sampleSetting(true),
   fade: sampleSetting(true),
 }
+const verticals = computed(() => [
+  { label: t('settings.top'), value: 'top' },
+  { label: t('settings.middle'), value: 'middle' },
+  { label: t('settings.bottom'), value: 'bottom' },
+])
 const versions = computed(() => [
   { key: 'first' as const, title: t('presentationSettings.firstVersion') },
   { key: 'second' as const, title: t('presentationSettings.secondVersion') },
@@ -79,7 +89,13 @@ const versions = computed(() => [
           :changed="s.aspect.changed"
           @reset="s.aspect.reset"
         >
-          <USelect v-model="s.aspect.value" :items="['16:9', '4:3']" size="sm" class="w-28" />
+          <USelect
+            v-model="s.aspect.value"
+            :items="['16:9', '4:3']"
+            size="sm"
+            class="w-28"
+            :aria-label="t('presentationSettings.aspectRatio')"
+          />
         </EditorSettingsRow>
         <EditorSettingsRow
           :label="t('presentationSettings.background')"
@@ -98,6 +114,7 @@ const versions = computed(() => [
         >
           <UInputNumber
             v-model="s.margins.value"
+            :aria-label="t('presentationSettings.margins')"
             :step="0.1"
             :min="0"
             size="sm"
@@ -110,7 +127,26 @@ const versions = computed(() => [
           :changed="s.alignment.changed"
           @reset="s.alignment.reset"
         >
-          <USelect v-model="s.alignment.value" :items="alignments" size="sm" class="w-28" />
+          <USelect
+            v-model="s.alignment.value"
+            :items="alignments"
+            size="sm"
+            class="w-28"
+            :aria-label="t('presentationSettings.alignment')"
+          />
+        </EditorSettingsRow>
+        <EditorSettingsRow
+          :label="t('presentationSettings.verticalAlignment')"
+          :changed="s.vertical.changed"
+          @reset="s.vertical.reset"
+        >
+          <USelect
+            v-model="s.vertical.value"
+            :items="verticals"
+            size="sm"
+            class="w-28"
+            :aria-label="t('presentationSettings.verticalAlignment')"
+          />
         </EditorSettingsRow>
       </EditorSettingsGroup>
 
@@ -120,14 +156,26 @@ const versions = computed(() => [
           :changed="s[v.key].size.changed"
           @reset="s[v.key].size.reset"
         >
-          <UInputNumber v-model="s[v.key].size.value" :min="8" size="sm" class="w-28" />
+          <UInputNumber
+            v-model="s[v.key].size.value"
+            :min="8"
+            size="sm"
+            class="w-28"
+            :aria-label="`${v.title}: ${t('presentationSettings.fontSize')}`"
+          />
         </EditorSettingsRow>
         <EditorSettingsRow
           :label="t('presentationSettings.largestSize')"
           :changed="s[v.key].largest.changed"
           @reset="s[v.key].largest.reset"
         >
-          <UInputNumber v-model="s[v.key].largest.value" :min="8" size="sm" class="w-28" />
+          <UInputNumber
+            v-model="s[v.key].largest.value"
+            :min="8"
+            size="sm"
+            class="w-28"
+            :aria-label="`${v.title}: ${t('presentationSettings.largestSize')}`"
+          />
         </EditorSettingsRow>
         <EditorSettingsRow
           :label="t('presentationSettings.textColour')"
@@ -158,14 +206,27 @@ const versions = computed(() => [
           :changed="s.smallest.changed"
           @reset="s.smallest.reset"
         >
-          <UInputNumber v-model="s.smallest.value" :min="8" size="sm" class="w-28" />
+          <UInputNumber
+            v-model="s.smallest.value"
+            :min="8"
+            size="sm"
+            class="w-28"
+            :aria-label="t('presentationSettings.smallestSize')"
+          />
         </EditorSettingsRow>
         <EditorSettingsRow
           :label="t('presentationSettings.maxLines')"
           :changed="s.maxLines.changed"
           @reset="s.maxLines.reset"
         >
-          <UInputNumber v-model="s.maxLines.value" :min="1" size="sm" class="w-28" />
+          <UInputNumber
+            v-model="s.maxLines.value"
+            :aria-label="t('presentationSettings.maxLines')"
+            :min="1"
+            size="sm"
+            class="w-28"
+            :placeholder="t('presentationSettings.noLimit')"
+          />
         </EditorSettingsRow>
       </EditorSettingsGroup>
 

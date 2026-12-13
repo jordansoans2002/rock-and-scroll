@@ -9,6 +9,7 @@ import {
   type SongItem,
   type SongSlide,
   type SongSlideWarning,
+  type SettingsContext,
   type SongWarning,
   type TextMeasurer,
 } from '@rock-and-scroll/core'
@@ -35,9 +36,13 @@ export interface PreviewSong {
   warnings: SongWarning[]
 }
 
-export function previewSong(item: SongItem | null, measurer?: TextMeasurer): PreviewSong {
+export function previewSong(
+  item: SongItem | null,
+  context: SettingsContext,
+  measurer?: TextMeasurer,
+): PreviewSong {
   if (!item) return { slides: [], warnings: [] }
-  const laid = layoutSong(item, measurer ? { measurer } : {})
+  const laid = layoutSong(item, { context, ...(measurer && { measurer }) })
   return {
     warnings: laid.warnings,
     slides: laid.slides.map((s, i) => ({

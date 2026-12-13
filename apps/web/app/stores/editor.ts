@@ -1,5 +1,6 @@
 import {
   breakRulesOf,
+  canSet,
   detectSections as detect,
   isVersionNameTaken,
   nameForType,
@@ -7,6 +8,10 @@ import {
   uniqueVersionName,
   versionNameFor,
   type DetectResult,
+  type PartialSettings,
+  type SettingKey,
+  type Settings,
+  type SettingsContext,
   type SongItem,
   type SongVersion,
   type VersionNameSuggestion,
@@ -56,10 +61,56 @@ export const useEditorStore = defineStore('editor', () => {
   const items = computed(() => presentation.value.items)
   const selected = computed(() => items.value.find((i) => i.id === selectedId.value) ?? null)
 
+  // Settings (docs/features/settings.md): the preset chosen, then this
+  // presentation's changes for all songs, then each song's own.
+  presentation.value.settings ??= { presetId: null, changes: {} }
+  const presentationSettings = computed(
+    () => (presentation.value.settings ??= { presetId: null, changes: {} }),
+  )
+  /** The chosen preset's settings; the app defaults until presets exist (step 3). */
+  const presetSettings = computed<PartialSettings>(() => ({}))
+  const context = computed<SettingsContext>(() => ({
+    preset: presetSettings.value,
+    presentation: presentationSettings.value.changes,
+  }))
+
+  /** A song's break marker, with the preset's default when the song doesn't set one. */
+  function breakMarkerOf(item: SongItem) {
+    return breakRulesOf(item.song.settings, presetSettings.value).breakMarker
+  }
+
+  /** Changes a setting for all songs in this presentation. */
+  function setPresentationSetting<K extends SettingKey>(key: K, value: Settings[K]) {
+    if (canSet(key, 'presentation')) presentationSettings.value.changes[key] = value
+  }
+
+  /** Drops this presentation's change, back to the preset. */
+  function resetPresentationSetting(key: SettingKey) {
+    const changes = { ...presentationSettings.value.changes }
+    Reflect.deleteProperty(changes, key)
+    presentationSettings.value.changes = changes
+  }
+
+  /** Changes a setting for the selected song only, in this presentation ("Style for this song"). */
+  function setSongStyle<K extends SettingKey>(key: K, value: Settings[K]) {
+    const item = selected.value
+    if (!item || !canSet(key, 'thisSong')) return
+    item.settings = { ...item.settings, [key]: value }
+  }
+
+  /** Drops the selected song's change, back to the presentation's value. */
+  function resetSongStyle(key: SettingKey) {
+    const item = selected.value
+    if (!item?.settings) return
+    const settings = { ...item.settings }
+    Reflect.deleteProperty(settings, key)
+    item.settings = settings
+  }
+
   /** The selected song's slides, laid out and checked for fit. Redone when fonts load. */
   const preview = computed(() => {
     void fontsVersion.value
-    return previewSong(selected.value, browserMeasurer)
+    return previewSong(selected.value, context.value, browserMeasurer)
   })
 
   function select(id: string) {
@@ -152,7 +203,7 @@ export const useEditorStore = defineStore('editor', () => {
     const { item, version } = found
     return suggestVersionName(version.lyrics, {
       type: version.type,
-      breakMarker: breakRulesOf(item.song.settings).breakMarker,
+      breakMarker: breakMarkerOf(item),
       songLanguage: item.song.details.language,
       takenNames: otherNames(item, versionId),
     })
@@ -242,7 +293,7 @@ export const useEditorStore = defineStore('editor', () => {
     if (!found) return null
     const { item, version } = found
     const before = { lyrics: version.lyrics, repeatChorus: item.song.settings.repeatChorus }
-    const result = detect(version.lyrics, breakRulesOf(item.song.settings).breakMarker)
+    const result = detect(version.lyrics, breakMarkerOf(item))
     version.lyrics = result.text
     if (result.removedChoruses > 0) item.song.settings.repeatChorus = true
     return {
@@ -274,6 +325,14 @@ export const useEditorStore = defineStore('editor', () => {
     items,
     selectedId,
     selected,
+    presentationSettings,
+    presetSettings,
+    context,
+    breakMarkerOf,
+    setPresentationSetting,
+    resetPresentationSetting,
+    setSongStyle,
+    resetSongStyle,
     preview,
     select,
     addSong,

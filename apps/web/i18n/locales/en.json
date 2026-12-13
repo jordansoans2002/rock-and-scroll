@@ -131,7 +131,10 @@
     "cm": "cm",
     "left": "Left",
     "centre": "Centre",
-    "right": "Right"
+    "right": "Right",
+    "top": "Top",
+    "middle": "Middle",
+    "bottom": "Bottom"
   },
   "presentationSettings": {
     "subtitle": "How every slide looks",
@@ -147,6 +150,7 @@
     "background": "Background",
     "margins": "Margins",
     "alignment": "Alignment",
+    "verticalAlignment": "Vertical alignment",
     "firstVersion": "First version (left or top)",
     "secondVersion": "Second version (right or bottom)",
     "fontSize": "Font size",
@@ -156,6 +160,7 @@
     "limits": "Limits",
     "smallestSize": "Smallest size",
     "maxLines": "Most lines on a slide",
+    "noLimit": "No limit",
     "extraSlides": "Extra slides",
     "titleSlide": "Title slide",
     "footer": "Footer",

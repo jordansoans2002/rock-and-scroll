@@ -249,3 +249,38 @@ test('lines too wide for the slide are flagged on the slide and in the lyrics', 
   const english = page.getByRole('textbox', { name: 'English (meaning) lyrics' })
   await expect(english.locator('.cm-lyrics-warning', { hasText: 'Showing the way' })).toBeVisible()
 })
+
+test('presentation settings change every song; Style for this song changes one', async ({
+  page,
+}) => {
+  const right = page.getByRole('navigation', { name: 'Right panels' })
+  const firstSlide = page.getByRole('region', { name: 'Preview' }).locator('.slide').nth(1)
+  const black = 'rgb(0, 0, 0)'
+  await expect(firstSlide).toHaveCSS('background-color', black)
+
+  // 4:3 for all songs: the slide is narrower.
+  await right.getByRole('button', { name: 'Presentation settings' }).click()
+  const panel = page.locator('#panel-presentation-settings')
+  await panel.getByRole('combobox', { name: 'Aspect ratio' }).click()
+  await page.getByRole('option', { name: '4:3' }).click()
+  await expect(firstSlide).toHaveCSS('width', '720px')
+  await expect(panel.getByRole('button', { name: 'Reset: Aspect ratio' })).toBeVisible()
+
+  // Style for this song: a margin for this song only.
+  await right.getByRole('button', { name: 'Song settings' }).click()
+  const song = page.locator('#panel-song-settings')
+  await song.getByRole('button', { name: /Style for this song/ }).click()
+  await expect(song.getByRole('button', { name: 'Reset: Margins' })).toHaveCount(0)
+  const margin = song.getByRole('spinbutton', { name: 'Margins' })
+  await margin.fill('3')
+  await margin.blur()
+  await expect(song.getByRole('button', { name: 'Reset: Margins' })).toBeVisible()
+
+  // Another song keeps 4:3 but not the margin.
+  await page
+    .locator('#panel-songs')
+    .getByRole('button', { name: /Amazing Grace/ })
+    .click()
+  await expect(firstSlide).toHaveCSS('width', '720px')
+  await expect(song.getByRole('button', { name: 'Reset: Margins' })).toHaveCount(0)
+})

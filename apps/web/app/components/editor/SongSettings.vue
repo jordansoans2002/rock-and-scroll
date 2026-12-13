@@ -8,13 +8,13 @@ import {
   type SongSettings,
   type VersionTextSettings,
 } from '@rock-and-scroll/core'
-import { sampleSetting } from '~/lib/sample-setting'
+import { asCentimetres, asHexColour, useSetting } from '~/composables/useSetting'
 import { useEditorStore } from '~/stores/editor'
 
 // Song settings, in the agreed order (docs/tech/ui.md#screen-layout): stanzas
 // shown, layout, new slide at, fonts for each version, then "Style for this
 // song". Everything except "Style for this song" is kept on the song; that
-// section is still samples until the Settings feature.
+// section changes this song in this presentation only.
 const { t } = useI18n()
 const editor = useEditorStore()
 
@@ -150,13 +150,14 @@ const shown = computed(() => {
   })
 })
 
+// Style for this song: changes for this song in this presentation only, not saved.
 const style = {
-  slideBackground: sampleSetting<string | null>('#000000', '#1E3A8A'),
-  firstBox: sampleSetting<string | null>(null),
-  secondBox: sampleSetting<string | null>(null),
-  firstText: sampleSetting<string | null>('#FFFFFF'),
-  secondText: sampleSetting<string | null>('#FDE047'),
-  margins: sampleSetting(1.5),
+  slideBackground: useSetting('background', 'thisSong', asHexColour),
+  firstBox: useSetting('firstBoxBackground', 'thisSong', asHexColour),
+  secondBox: useSetting('secondBoxBackground', 'thisSong', asHexColour),
+  firstText: useSetting('firstColour', 'thisSong', asHexColour),
+  secondText: useSetting('secondColour', 'thisSong', asHexColour),
+  margins: useSetting('margin', 'thisSong', asCentimetres),
 }
 </script>
 
@@ -409,6 +410,7 @@ const style = {
             >
               <UInputNumber
                 v-model="style.margins.value"
+                :aria-label="t('presentationSettings.margins')"
                 :step="0.1"
                 :min="0"
                 size="sm"

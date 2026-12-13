@@ -4,7 +4,8 @@ import { useEditorStore } from '~/stores/editor'
 
 // Song settings, in the agreed order (docs/tech/ui.md#screen-layout): stanzas
 // shown, layout, new slide at, fonts for each version, then "Style for this
-// song". Only "Stanzas shown" is kept on the song so far; the rest are samples.
+// song". Only "Stanzas shown" and chorus repeat are kept on the song so far;
+// the rest are samples.
 const { t } = useI18n()
 const editor = useEditorStore()
 
@@ -17,7 +18,13 @@ const useBreakMarker = ref(true)
 const breakMarker = ref('---')
 const useBlankLines = ref(true)
 const blankLines = ref(1)
-const repeatChorus = ref(true)
+// Saved on the song; off when the song doesn't set it.
+const repeatChorus = computed({
+  get: () => editor.selected?.song.settings.repeatChorus ?? false,
+  set: (on: boolean) => {
+    if (editor.selected) editor.selected.song.settings.repeatChorus = on
+  },
+})
 
 const fonts = ['Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans']
 

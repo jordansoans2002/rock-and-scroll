@@ -1,4 +1,16 @@
-import type { SongItem } from '@rock-and-scroll/core'
+import {
+  detectSections as detect,
+  isVersionNameTaken,
+  nameForType,
+  suggestVersionName,
+  uniqueVersionName,
+  versionNameFor,
+  type DetectResult,
+  type SongItem,
+  type SongVersion,
+  type VersionNameSuggestion,
+  type VersionType,
+} from '@rock-and-scroll/core'
 import { newId } from '~/lib/id'
 import { defineStore } from 'pinia'
 import { sampleRecent, samplePresentation, type RecentPresentation } from '~/lib/sample-data'
@@ -25,7 +37,7 @@ function emptyItem(): SongItem {
   return {
     kind: 'song',
     id: newId(),
-    song: { id: newId(), titles: [], details: { songbooks: [] }, versions: [] },
+    song: { id: newId(), titles: [], details: { songbooks: [] }, settings: {}, versions: [] },
     title: '',
     shownVersions: [null, null],
     stanzas: '',
@@ -75,10 +87,161 @@ export const useEditorStore = defineStore('editor', () => {
     }
   }
 
-  /** Picks the version shown first (0) or second (1); null shows nothing there. */
+  function findItem(itemId: string) {
+    return items.value.find((i) => i.id === itemId)
+  }
+
+  function findVersion(itemId: string, versionId: string) {
+    const item = findItem(itemId)
+    const version = item?.song.versions.find((v) => v.id === versionId)
+    return item && version ? { item, version } : null
+  }
+
+  /**
+   * Picks the version shown first (0) or second (1); null shows nothing there.
+   * Picking the version the other box shows swaps the two boxes.
+   */
   function showVersion(itemId: string, position: 0 | 1, versionId: string | null) {
-    const item = items.value.find((i) => i.id === itemId)
-    if (item) item.shownVersions[position] = versionId
+    const item = findItem(itemId)
+    if (!item) return
+    const other = position === 0 ? 1 : 0
+    if (versionId !== null && item.shownVersions[other] === versionId) {
+      item.shownVersions[other] = item.shownVersions[position]
+    }
+    item.shownVersions[position] = versionId
+  }
+
+  // Versions whose name still follows their lyrics: new versions, until the
+  // user names them (docs/features/song-editor.md#adding-and-managing-versions).
+  const autoNamed = ref(new Set<string>())
+
+  function otherNames(item: SongItem, versionId: string) {
+    return item.song.versions.filter((v) => v.id !== versionId).map((v) => v.name)
+  }
+
+  /** Adds an empty version and shows it in the given box. */
+  function addVersion(itemId: string, position: 0 | 1, type: VersionType): SongVersion | null {
+    const item = findItem(itemId)
+    if (!item) return null
+    const names = item.song.versions.map((v) => v.name)
+    const version: SongVersion = {
+      id: newId(),
+      name: uniqueVersionName('New version', names),
+      type,
+      lyrics: '',
+    }
+    item.song.versions.push(version)
+    autoNamed.value.add(version.id)
+    showVersion(itemId, position, version.id)
+    return version
+  }
+
+  /** For a version still named by the app: the name its lyrics suggest, or null otherwise. */
+  function nameSuggestion(itemId: string, versionId: string): VersionNameSuggestion | null {
+    const found = findVersion(itemId, versionId)
+    if (!found || !autoNamed.value.has(versionId)) return null
+    const { item, version } = found
+    return suggestVersionName(version.lyrics, {
+      type: version.type,
+      songLanguage: item.song.details.language,
+      takenNames: otherNames(item, versionId),
+    })
+  }
+
+  /** Renames a version still named by the app to what its lyrics suggest. */
+  function followLyrics(itemId: string, versionId: string) {
+    const suggestion = nameSuggestion(itemId, versionId)
+    const found = findVersion(itemId, versionId)
+    if (found && suggestion?.kind === 'name') found.version.name = suggestion.name
+  }
+
+  /**
+   * Names a version after a language the user picked (for scripts used by
+   * several languages), and sets the song's language if it isn't set.
+   */
+  function pickLanguage(itemId: string, versionId: string, language: string) {
+    const found = findVersion(itemId, versionId)
+    if (!found) return
+    const { item, version } = found
+    version.name = uniqueVersionName(
+      versionNameFor(language, version.type),
+      otherNames(item, versionId),
+    )
+    if (!item.song.details.language?.trim()) item.song.details.language = language
+    autoNamed.value.delete(versionId)
+  }
+
+  /** Why a name can't be used, or null if it can. */
+  function versionNameProblem(
+    itemId: string,
+    versionId: string,
+    name: string,
+  ): 'empty' | 'taken' | null {
+    const item = findItem(itemId)
+    if (!item) return null
+    if (!name.trim()) return 'empty'
+    return isVersionNameTaken(name, otherNames(item, versionId)) ? 'taken' : null
+  }
+
+  /** Renames a version; returns false, changing nothing, if the name can't be used. */
+  function renameVersion(itemId: string, versionId: string, name: string): boolean {
+    const found = findVersion(itemId, versionId)
+    if (!found || versionNameProblem(itemId, versionId, name)) return false
+    found.version.name = name.trim()
+    autoNamed.value.delete(versionId)
+    return true
+  }
+
+  /** Changes script / translation; a name that's a language gains or drops "(meaning)". */
+  function setVersionType(itemId: string, versionId: string, type: VersionType) {
+    const found = findVersion(itemId, versionId)
+    if (!found || found.version.type === type) return
+    const { item, version } = found
+    version.type = type
+    if (autoNamed.value.has(versionId)) return followLyrics(itemId, versionId)
+    const renamed = nameForType(version.name, type)
+    if (renamed) version.name = uniqueVersionName(renamed, otherNames(item, versionId))
+  }
+
+  /** Removes a version; returns a function that puts it back (for the Undo notice). */
+  function removeVersion(itemId: string, versionId: string): () => void {
+    const item = findItem(itemId)
+    const at = item?.song.versions.findIndex((v) => v.id === versionId) ?? -1
+    if (!item || at < 0) return () => {}
+    const [removed] = item.song.versions.splice(at, 1)
+    const shown = [...item.shownVersions] as typeof item.shownVersions
+    item.shownVersions = shown.map((id) => (id === versionId ? null : id)) as typeof shown
+    const wasAuto = autoNamed.value.delete(versionId)
+    return () => {
+      item.song.versions.splice(Math.min(at, item.song.versions.length), 0, removed!)
+      item.shownVersions = shown
+      if (wasAuto) autoNamed.value.add(versionId)
+    }
+  }
+
+  /**
+   * Detect sections in one version's lyrics. Removing repeated choruses also
+   * switches chorus repeat on for the song (docs/features/song-editor.md#detect-sections).
+   * Returns what changed and a function that undoes both (for the Undo notice).
+   */
+  function detectSections(
+    itemId: string,
+    versionId: string,
+  ): { result: DetectResult; undo: () => void } | null {
+    const found = findVersion(itemId, versionId)
+    if (!found) return null
+    const { item, version } = found
+    const before = { lyrics: version.lyrics, repeatChorus: item.song.settings.repeatChorus }
+    const result = detect(version.lyrics)
+    version.lyrics = result.text
+    if (result.removedChoruses > 0) item.song.settings.repeatChorus = true
+    return {
+      result,
+      undo() {
+        version.lyrics = before.lyrics
+        item.song.settings.repeatChorus = before.repeatChorus
+      },
+    }
   }
 
   function duplicateRecent(id: string) {
@@ -106,6 +269,15 @@ export const useEditorStore = defineStore('editor', () => {
     duplicateSong,
     removeSong,
     showVersion,
+    addVersion,
+    nameSuggestion,
+    followLyrics,
+    pickLanguage,
+    versionNameProblem,
+    renameVersion,
+    setVersionType,
+    removeVersion,
+    detectSections,
     duplicateRecent,
     deleteRecent,
   }

@@ -67,3 +67,81 @@ test('the preview minimises and comes back', async ({ page }) => {
     page.getByRole('region', { name: 'Preview' }).locator('figure').first(),
   ).toBeVisible()
 })
+
+test('Detect sections labels numbered stanzas, and Undo in the notice puts them back', async ({
+  page,
+}) => {
+  await page
+    .locator('#panel-songs')
+    .getByRole('button', { name: /Amazing Grace/ })
+    .click()
+  const lyrics = page.getByRole('textbox', { name: 'English lyrics' })
+  await expect(lyrics).toContainText('1. Amazing grace!')
+
+  const detect = page.getByRole('button', { name: 'Detect sections' }).first()
+  await detect.click()
+  await expect(page.getByText('Labelled 3 sections.', { exact: true })).toBeVisible()
+  await expect(lyrics.locator('.cm-line').first()).toHaveText('[1]')
+  await expect(detect).toBeDisabled()
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(lyrics).toContainText('1. Amazing grace!')
+})
+
+test.describe('versions', () => {
+  test.beforeEach(async ({ page }) => {
+    await page
+      .locator('#panel-songs')
+      .getByRole('button', { name: /Amazing Grace/ })
+      .click()
+  })
+
+  async function addVersion(page: import('@playwright/test').Page, kind: RegExp) {
+    await page.getByRole('combobox', { name: 'Version shown 2nd' }).click()
+    await page.getByRole('option', { name: kind }).click()
+  }
+
+  test('a new version is named from its lyrics', async ({ page }) => {
+    await addVersion(page, /translation/)
+    const select = page.getByRole('combobox', { name: 'Version shown 2nd' })
+    await expect(select).toContainText('New version')
+
+    await page.getByRole('textbox', { name: 'New version lyrics' }).click()
+    await page.keyboard.insertText('Grace so amazing')
+    await expect(select).toContainText('English (meaning)')
+  })
+
+  test('asks which language for Devanagari, and names the version', async ({ page }) => {
+    await addVersion(page, /another script/)
+    await page.getByRole('textbox', { name: 'New version lyrics' }).click()
+    await page.keyboard.insertText('यीशु मेरा चरवाहा')
+    await expect(page.getByText('Which language?')).toBeVisible()
+    await page.getByRole('button', { name: 'Marathi' }).click()
+    await expect(page.getByRole('combobox', { name: 'Version shown 2nd' })).toContainText('Marathi')
+    await expect(page.getByText('Which language?')).toBeHidden()
+  })
+
+  test('Manage versions renames, refuses a taken name, and removes with Undo', async ({ page }) => {
+    await addVersion(page, /another script/)
+    await page.getByRole('combobox', { name: 'Version shown 2nd' }).click()
+    await page.getByRole('option', { name: 'Manage versions…' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Versions' })
+    const names = dialog.getByRole('textbox', { name: 'Version name' })
+    await expect(names).toHaveCount(2)
+
+    await names.nth(1).fill('english')
+    await names.nth(1).press('Enter')
+    await expect(dialog.getByText('Another version already has this name.')).toBeVisible()
+
+    await names.nth(1).fill('Old hymnal')
+    await names.nth(1).press('Enter')
+    await expect(dialog.getByText('Another version already has this name.')).toBeHidden()
+
+    await dialog.getByRole('button', { name: 'Remove Old hymnal' }).click()
+    await expect(names).toHaveCount(1)
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(names).toHaveCount(2)
+    await expect(names.nth(1)).toHaveValue('Old hymnal')
+  })
+})

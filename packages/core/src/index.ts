@@ -1,5 +1,12 @@
 export { FORMAT_VERSION, formatVersion } from './version'
-export type { Song, SongbookEntry, SongDetails, SongVersion, VersionType } from './model/song'
+export type {
+  Song,
+  SongbookEntry,
+  SongDetails,
+  SongSettings,
+  SongVersion,
+  VersionType,
+} from './model/song'
 export type { Presentation, PresentationItem, SongItem } from './model/presentation'
 export {
   DEFAULT_BREAK_MARKER,
@@ -8,6 +15,19 @@ export {
   type ChordMatch,
   type LineInfo,
 } from './lyrics/lines'
+export { detectSections, type DetectResult } from './lyrics/detect'
+export {
+  detectScript,
+  isVersionNameTaken,
+  languagesOf,
+  nameForType,
+  suggestVersionName,
+  uniqueVersionName,
+  versionNameFor,
+  type Script,
+  type VersionNameOptions,
+  type VersionNameSuggestion,
+} from './lyrics/version-name'
 export {
   writePptx,
   type Colour,

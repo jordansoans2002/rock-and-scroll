@@ -24,10 +24,33 @@
   See [slides.md](slides.md) and [settings.md](settings.md).
 - **Preview** alongside ([preview.md](preview.md)).
 
+## Adding and managing versions
+
+*(Decided 2026-12-13.)* Naming rules are in [songs.md § Lyric versions](songs.md#lyric-versions).
+
+- **New version:** the version dropdown above each lyrics box has **New version – another script** and **New version – translation**. An empty version opens in that box, called "New version".
+- **The name fills in from the lyrics:** once text is typed or pasted, the version is named after its script ("Kannada", "English (meaning)"), and follows the text until the user names it. Renaming it, or picking a language, stops this.
+- **Script used by several languages** (Devanagari, Bengali) with no song language set: a line in the box footer asks **"Which language?"** with a button for each language and **Other…**. Picking one names the version and sets the song's language if it's empty.
+- **Manage versions…** in the dropdown opens a dialog listing the song's versions: a **name** field (required, unique ignoring case), **Script / Translation**, and **Remove**, with **Undo** shown in the dialog in place of the removed version (a notice behind the dialog couldn't be clicked). Switching a version named after its language between script and translation adds or drops "(meaning)".
+- **Picking the version shown in the other box swaps the two boxes.**
+
+## Detect sections
+
+*(Decided 2026-12-13.)* Most lyrics found online number their stanzas (`1. first line`) and put `Chorus` on a line of its own. A **Detect sections** button rewrites this into labels, so the stored format stays `[1]`, `[Chorus]`.
+
+- **Only on a click.** The button sits in the **footer of each version's lyrics box** and works on that version only (run it again for a translation).
+- **Optional hint:** after a paste that looks numbered, a small hint offers "Label stanzas?". The app still changes nothing without a click.
+- **What it converts:**
+  - a number at the start of a line (`1.`, `1)`, `Verse 1`, also Kannada and Devanagari digits) becomes a label on its own line, `[1]`, with the rest of the line kept as the first lyric line;
+  - a line that is only `Chorus`, `Chorus:`, `(Chorus)`, `Refrain` and similar becomes `[Chorus]`.
+- **Repeated choruses:** if later `Chorus` sections are **empty** or **exactly match** the first chorus, they are removed and **"Repeat chorus after each stanza"** is switched on. A later chorus with different text is kept as an ordinary section.
+- **One edit:** a single undo reverses the whole conversion. The user corrects anything it got wrong.
+- Lines it doesn't recognise are left alone; it never invents numbers for unnumbered stanzas.
+
 ## Later
 
 - **Duplicate warning** when saving a new song whose title or first line matches a song already in that library.
-- **Tidy button** (never automatic): removes extra spaces and repeated blank lines left over from pasting. Never guesses sections.
+- **Tidy button** (never automatic): removes extra spaces and repeated blank lines left over from pasting. Section labelling is done by [Detect sections](#detect-sections), not here.
 - **Import from existing PPTs: the first import to build.** Rough idea, to detail later:
   - the user uploads a PPT, and the app shows its slides;
   - the app **suggests where each song starts** (e.g. a slide with one short line looks like a title slide), and the user confirms or corrects;

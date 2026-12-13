@@ -1,6 +1,7 @@
 // Sample songs for building and reviewing the editor frame, until songs can be
 // typed in and kept. The Kannada and Hindi lyrics are simple placeholder text
-// written for this; the English hymns are in the public domain.
+// written for this; the English hymns are in the public domain. Amazing Grace is
+// numbered the way lyrics copied from websites usually are, to try Detect sections.
 import type { Presentation, Song, SongItem } from '@rock-and-scroll/core'
 import { newId } from '~/lib/id'
 
@@ -8,11 +9,13 @@ function song(
   titles: string[],
   details: Partial<Song['details']>,
   versions: [string, 'script' | 'translation', string][],
+  settings: Song['settings'] = {},
 ): Song {
   return {
     id: newId(),
     titles,
     details: { songbooks: [], ...details },
+    settings,
     versions: versions.map(([name, type, lyrics]) => ({
       id: newId(),
       name,
@@ -92,14 +95,18 @@ His grace is everlasting
 `,
       ],
     ],
+    { repeatChorus: true },
   )
 
 const hindiSong = () =>
-  song(['यीशु मेरा चरवाहा', 'Yeshu Mera Charvaha'], { language: 'Hindi' }, [
+  song(
+    ['यीशु मेरा चरवाहा', 'Yeshu Mera Charvaha'],
+    { language: 'Hindi' },
     [
-      'Hindi',
-      'script',
-      `
+      [
+        'Hindi',
+        'script',
+        `
 [1]
 यीशु मेरा चरवाहा है
 मुझे कुछ घटी न होगी
@@ -116,11 +123,11 @@ const hindiSong = () =>
 तेरी लाठी और सोंटा
 मुझे शान्ति देते हैं
 `,
-    ],
-    [
-      'English',
-      'script',
-      `
+      ],
+      [
+        'English',
+        'script',
+        `
 [1]
 Yeshu mera charvaha hai
 Mujhe kuch ghati na hogi
@@ -137,8 +144,10 @@ Main na darunga kabhi
 Teri lathi aur sonta
 Mujhe shanti dete hain
 `,
+      ],
     ],
-  ])
+    { repeatChorus: true },
+  )
 
 const amazingGrace = () =>
   song(['Amazing Grace'], { language: 'English', lyricist: 'John Newton' }, [
@@ -146,20 +155,17 @@ const amazingGrace = () =>
       'English',
       'script',
       `
-[1]
-Amazing grace! How sweet the sound
+1. Amazing grace! How sweet the sound
 That saved a wretch like me!
 I once was lost, but now am found;
 Was blind, but now I see.
 
-[2]
-'Twas grace that taught my heart to fear,
+2. 'Twas grace that taught my heart to fear,
 And grace my fears relieved;
 How precious did that grace appear
 The hour I first believed.
 
-[3]
-Through many dangers, toils and snares,
+3. Through many dangers, toils and snares,
 I have already come;
 'Tis grace hath brought me safe thus far,
 And grace will lead me home.

@@ -24,10 +24,23 @@
   See [slides.md](slides.md) and [settings.md](settings.md).
 - **Preview** alongside ([preview.md](preview.md)).
 
+## Detect sections
+
+*(Decided 2026-12-13.)* Most lyrics found online number their stanzas (`1. first line`) and put `Chorus` on a line of its own. A **Detect sections** button rewrites this into labels, so the stored format stays `[1]`, `[Chorus]`.
+
+- **Only on a click.** The button sits in the **footer of each version's lyrics box** and works on that version only (run it again for a translation).
+- **Optional hint:** after a paste that looks numbered, a small hint offers "Label stanzas?". The app still changes nothing without a click.
+- **What it converts:**
+  - a number at the start of a line (`1.`, `1)`, `Verse 1`, also Kannada and Devanagari digits) becomes a label on its own line, `[1]`, with the rest of the line kept as the first lyric line;
+  - a line that is only `Chorus`, `Chorus:`, `(Chorus)`, `Refrain` and similar becomes `[Chorus]`.
+- **Repeated choruses:** if later `Chorus` sections are **empty** or **exactly match** the first chorus, they are removed and **"Repeat chorus after each stanza"** is switched on. A later chorus with different text is kept as an ordinary section.
+- **One edit:** a single undo reverses the whole conversion. The user corrects anything it got wrong.
+- Lines it doesn't recognise are left alone; it never invents numbers for unnumbered stanzas.
+
 ## Later
 
 - **Duplicate warning** when saving a new song whose title or first line matches a song already in that library.
-- **Tidy button** (never automatic): removes extra spaces and repeated blank lines left over from pasting. Never guesses sections.
+- **Tidy button** (never automatic): removes extra spaces and repeated blank lines left over from pasting. Section labelling is done by [Detect sections](#detect-sections), not here.
 - **Import from existing PPTs: the first import to build.** Rough idea, to detail later:
   - the user uploads a PPT, and the app shows its slides;
   - the app **suggests where each song starts** (e.g. a slide with one short line looks like a title slide), and the user confirms or corrects;

@@ -61,7 +61,8 @@ Fields will be added or removed as needed during building.
 ## Sections
 
 - Sections are **optional** and exist only when the user types labels, e.g. `[1]`, `[Chorus]`, `[Bridge]`.
-- The app **never guesses or numbers sections**. A song without labels is one section.
+- The app **never guesses sections on its own**. A song without labels is one section.
+- **Detect sections** button *(decided 2026-12-13)*: converts the numbering common in lyrics found online into labels, only when clicked. See [song-editor.md § Detect sections](song-editor.md#detect-sections).
 - Labels must be typed in **each version** that should pair by section. They match regardless of case (`[chorus]` = `[Chorus]`).
 - **Text before the first label** is an unnamed first section, shown as "Start" in stanza selection.
 - `[Chorus]` and `[Refrain]` are treated the same.
@@ -94,4 +95,4 @@ How two versions are paired on slides:
 - Per-version titles (a lighter "link a title to a version" is *Later*).
 - Linking the same song across languages.
 - A full arrangement editor (typing `V1 C V2 C B C`). Stanza selection plus chorus repeat replaces it.
-- Automatic section detection or numbering.
+- Automatic section detection or numbering (the app never changes lyrics without a click; the **Detect sections** button converts on request).

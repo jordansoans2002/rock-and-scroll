@@ -30,7 +30,7 @@ Rebuilds what the current app does, on the new design. Songs are typed or pasted
 
 Items 2 and 3 are the riskiest assumptions, so they come first.
 
-- Song editor: titles, versions, section labels, break rules, chorus repeat ([song-editor.md](features/song-editor.md), [songs.md](features/songs.md))
+- Song editor: titles, versions, section labels with a Detect sections button, break rules, chorus repeat ([song-editor.md](features/song-editor.md), [songs.md](features/songs.md))
 - Presentation: song list, add, reorder, remove, duplicate, title bar (typing only, no search yet), version selection with neighbour matching, stanza selection ([presentations.md](features/presentations.md))
 - Slides: splitting rules, stacked / side-by-side / line-by-line layouts, styling ([slides.md](features/slides.md))
 - Settings: four levels (with where each value comes from, and reset), app defaults, the user's own presets, text settings by position, last-used settings ([settings.md](features/settings.md))

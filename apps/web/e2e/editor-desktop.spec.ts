@@ -193,3 +193,59 @@ test('stanza selection orders the slides and warns about missing stanzas', async
   await expect(page.getByText('No stanza 9 in this song.')).toBeVisible()
   await expect(captions).toHaveText(['Title', '1', 'Chorus'])
 })
+
+test('layout and text settings are kept on the song, with reset', async ({ page }) => {
+  await page
+    .getByRole('navigation', { name: 'Right panels' })
+    .getByRole('button', { name: 'Song settings' })
+    .click()
+  const settings = page.locator('#panel-song-settings')
+
+  await settings.getByRole('radio', { name: 'Side by side' }).click()
+  await expect(settings.getByRole('radio', { name: 'Side by side' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+
+  // Kannada starts at the first position's size, with nothing to reset.
+  const size = settings.getByRole('spinbutton', { name: 'Kannada: Size' })
+  const reset = settings.getByRole('button', { name: 'Reset: Size' })
+  await expect(size).toHaveValue('40')
+  await expect(reset).toHaveCount(0)
+  await size.fill('44')
+  await size.blur()
+  await expect(reset).toHaveCount(1)
+  await reset.click()
+  await expect(size).toHaveValue('40')
+  await expect(reset).toHaveCount(0)
+
+  // Settings stay with the song when switching away and back.
+  await page
+    .locator('#panel-songs')
+    .getByRole('button', { name: /Amazing Grace/ })
+    .click()
+  await page.locator('#panel-songs').getByRole('button', { name: /ಯೇಸು/ }).click()
+  await expect(settings.getByRole('radio', { name: 'Side by side' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+})
+
+test('lines too wide for the slide are flagged on the slide and in the lyrics', async ({
+  page,
+}) => {
+  const preview = page.getByRole('region', { name: 'Preview' })
+  await expect(preview.getByText('Line wraps')).toHaveCount(0)
+
+  await page
+    .getByRole('navigation', { name: 'Right panels' })
+    .getByRole('button', { name: 'Song settings' })
+    .click()
+  await page.locator('#panel-song-settings').getByRole('radio', { name: 'Side by side' }).click()
+
+  // "Showing the way in darkness" doesn't fit a half-width column at 36 pt.
+  await expect(preview.getByText('Line wraps').first()).toBeVisible()
+  await page.getByRole('tab', { name: /2nd/ }).click()
+  const english = page.getByRole('textbox', { name: 'English (meaning) lyrics' })
+  await expect(english.locator('.cm-lyrics-warning', { hasText: 'Showing the way' })).toBeVisible()
+})

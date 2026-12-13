@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import { DEFAULT_BREAK_RULES, songSlidesOf, type SongSettings } from '@rock-and-scroll/core'
+import {
+  DEFAULT_BREAK_RULES,
+  DEFAULT_SLIDE_STYLE,
+  fontSizeFor,
+  songSlidesOf,
+  versionStyleOf,
+  type SongSettings,
+  type VersionTextSettings,
+} from '@rock-and-scroll/core'
 import { sampleSetting } from '~/lib/sample-setting'
 import { useEditorStore } from '~/stores/editor'
 
 // Song settings, in the agreed order (docs/tech/ui.md#screen-layout): stanzas
 // shown, layout, new slide at, fonts for each version, then "Style for this
-// song". "Stanzas shown", the break rules and chorus repeat are kept on the
-// song; the rest are samples so far.
+// song". Everything except "Style for this song" is kept on the song; that
+// section is still samples until the Settings feature.
 const { t } = useI18n()
 const editor = useEditorStore()
 
 type Layout = 'stacked' | 'sideBySide' | 'lineByLine'
-const layout = sampleSetting<Layout>('stacked')
-const linesPerGroup = ref(1)
 const layouts: Layout[] = ['stacked', 'sideBySide', 'lineByLine']
 
 /** A setting saved on the selected song, showing the default when the song doesn't set it. */
@@ -39,6 +45,35 @@ function breakMarkerDone() {
 const useBlankLines = songSetting('splitOnBlankLines', true)
 const blankLines = songSetting('blankLines', DEFAULT_BREAK_RULES.blankLines ?? 1)
 const repeatChorus = songSetting('repeatChorus', false)
+const layout = songValue('layout', DEFAULT_SLIDE_STYLE.layout)
+const linesPerGroup = songSetting('groupSize', DEFAULT_SLIDE_STYLE.groupSize)
+
+/** A copy of an object without one key: the setting is no longer set at this level. */
+function without<T extends object, K extends keyof T>(object: T, key: K): T {
+  const copy = { ...object }
+  Reflect.deleteProperty(copy, key)
+  return copy
+}
+
+/**
+ * A song setting with its "changed" mark: changed when the song sets it, and
+ * reset drops back to the level below (docs/features/settings.md#settings-levels).
+ */
+function songValue<K extends keyof SongSettings>(key: K, below: NonNullable<SongSettings[K]>) {
+  return reactive({
+    value: computed({
+      get: () => editor.selected?.song.settings[key] ?? below,
+      set: (value: NonNullable<SongSettings[K]>) => {
+        if (editor.selected) editor.selected.song.settings[key] = value
+      },
+    }),
+    changed: computed(() => editor.selected?.song.settings[key] !== undefined),
+    reset: () => {
+      const song = editor.selected?.song
+      if (song) song.settings = without(song.settings, key)
+    },
+  })
+}
 
 // Problems with the stanza selection, or with pairing the versions, shown under
 // the selection.
@@ -52,29 +87,67 @@ const stanzaProblems = computed(() => {
   return messages.length ? messages.join(' ') : undefined
 })
 
-const fonts = ['Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans']
+const fonts = [
+  'Noto Sans',
+  'Noto Sans Kannada',
+  'Noto Sans Devanagari',
+  'Noto Sans Tamil',
+  'Noto Sans Telugu',
+  'Noto Sans Malayalam',
+]
 
-function fontFor(name: string) {
-  if (/kannada/i.test(name)) return 'Noto Sans Kannada'
-  if (/hindi|marathi/i.test(name)) return 'Noto Sans Devanagari'
-  return 'Noto Sans'
+/** One text setting of a version, saved on the song, with its default when unset. */
+function versionValue<K extends keyof VersionTextSettings>(
+  versionId: string,
+  key: K,
+  below: () => NonNullable<VersionTextSettings[K]>,
+) {
+  const saved = () => editor.selected?.song.settings.versions?.[versionId]
+  return reactive({
+    value: computed({
+      get: () => saved()?.[key] ?? below(),
+      set: (value: NonNullable<VersionTextSettings[K]>) => {
+        const song = editor.selected?.song
+        if (!song) return
+        song.settings.versions ??= {}
+        song.settings.versions[versionId] = { ...song.settings.versions[versionId], [key]: value }
+      },
+    }),
+    changed: computed(() => saved()?.[key] !== undefined),
+    reset: () => {
+      const versions = editor.selected?.song.settings.versions
+      const entry = versions?.[versionId]
+      if (versions && entry) versions[versionId] = without(entry, key)
+    },
+  })
 }
 
+// Text settings for each version shown, in the order shown.
 const shown = computed(() => {
   const item = editor.selected
   if (!item) return []
-  return item.shownVersions
-    .map((id) => item.song.versions.find((v) => v.id === id))
-    .filter((v) => v !== undefined)
-    .map((v, i) => ({
-      id: v.id,
-      name: v.name,
-      font: sampleSetting(fontFor(v.name)),
-      size: sampleSetting(i === 0 ? 40 : 36),
-      spacing: sampleSetting(1.1),
-      bold: ref(false),
-      italic: ref(false),
-    }))
+  const count = item.shownVersions.filter((id) => id !== null).length
+  return item.shownVersions.flatMap((id, i) => {
+    const v = item.song.versions.find((x) => x.id === id)
+    if (!v) return []
+    // The default size is the position's; one version alone uses the first.
+    const position = DEFAULT_SLIDE_STYLE.positions[count === 1 ? 0 : i]!
+    const base = () => {
+      const style = versionStyleOf({ ...item.song, settings: {} }, v.id)!
+      return { ...style, size: fontSizeFor(style, position) }
+    }
+    return [
+      {
+        id: v.id,
+        name: v.name,
+        font: versionValue(v.id, 'font', () => base().font),
+        size: versionValue(v.id, 'size', () => base().size),
+        spacing: versionValue(v.id, 'lineSpacing', () => base().lineSpacing),
+        bold: versionValue(v.id, 'bold', () => false),
+        italic: versionValue(v.id, 'italic', () => false),
+      },
+    ]
+  })
 })
 
 const style = {
@@ -204,21 +277,40 @@ const style = {
           :changed="v.font.changed"
           @reset="v.font.reset"
         >
-          <USelect v-model="v.font.value" :items="fonts" size="sm" class="w-44" />
+          <USelect
+            v-model="v.font.value"
+            :items="fonts"
+            size="sm"
+            class="w-44"
+            :aria-label="`${v.name}: ${t('songSettings.font')}`"
+          />
         </EditorSettingsRow>
         <EditorSettingsRow
           :label="t('songSettings.size')"
           :changed="v.size.changed"
           @reset="v.size.reset"
         >
-          <UInputNumber v-model="v.size.value" :min="8" size="sm" class="w-28" />
+          <UInputNumber
+            v-model="v.size.value"
+            :min="8"
+            size="sm"
+            class="w-28"
+            :aria-label="`${v.name}: ${t('songSettings.size')}`"
+          />
         </EditorSettingsRow>
         <EditorSettingsRow
           :label="t('songSettings.lineSpacing')"
           :changed="v.spacing.changed"
           @reset="v.spacing.reset"
         >
-          <UInputNumber v-model="v.spacing.value" :min="0.8" :step="0.05" size="sm" class="w-28" />
+          <UInputNumber
+            v-model="v.spacing.value"
+            :min="0.8"
+            :step="0.05"
+            size="sm"
+            class="w-28"
+            :aria-label="`${v.name}: ${t('songSettings.lineSpacing')}`"
+          />
         </EditorSettingsRow>
         <div class="flex justify-end gap-1 py-1 pr-8">
           <UButton

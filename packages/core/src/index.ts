@@ -4,6 +4,7 @@ export type {
   SongbookEntry,
   SongDetails,
   SongSettings,
+  VersionTextSettings,
   SongVersion,
   VersionType,
 } from './model/song'
@@ -48,6 +49,44 @@ export {
   type VersionNameOptions,
   type VersionNameSuggestion,
 } from './lyrics/version-name'
+export {
+  fontSizeFor,
+  layoutSlide,
+  layoutTitleSlide,
+  type Align,
+  type Anchor,
+  type LayoutWarning,
+  type PositionStyle,
+  type SlideBox,
+  type SlideLayout,
+  type SlideStyle,
+  type TitleStyle,
+  type VersionLayout,
+  type VersionStyle,
+} from './slides/layout'
+export {
+  DEFAULT_LINE_SPACING,
+  DEFAULT_SLIDE_STYLE,
+  DEFAULT_TITLE_STYLE,
+  PT_PER_CM,
+  slideStyleOf,
+  versionStyleOf,
+} from './slides/style'
+export {
+  checkFit,
+  WRAP_SAFETY,
+  type FitResult,
+  type FitWarning,
+  type LineFit,
+  type MeasureFont,
+  type TextMeasurer,
+} from './slides/fit'
+export {
+  layoutSong,
+  type LaidOutSlide,
+  type LaidOutSong,
+  type SongLayoutOptions,
+} from './slides/song'
 export {
   writePptx,
   type Colour,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SelectItem } from '@nuxt/ui'
 import { breakRulesOf, detectSections, type SongItem } from '@rock-and-scroll/core'
+import { lyricLineFits } from '~/lib/preview/slides'
 import { useEditorStore } from '~/stores/editor'
 
 // One lyrics box. The dropdown above it picks which version it shows, so the
@@ -26,6 +27,16 @@ const version = computed(() => props.item.song.versions.find((v) => v.id === ver
 
 // Detect sections (docs/features/song-editor.md#detect-sections): only on a
 // click, and the button is off when there's nothing to convert.
+// Lines too wide for the slide, underlined in the lyrics (docs/features/preview.md#warnings).
+const lineWarnings = computed(() =>
+  editor.selected?.id === props.item.id
+    ? lyricLineFits(editor.preview, props.position).map((f) => ({
+        line: f.line,
+        message: t(`preview.lineWarning.${f.warning}`),
+      }))
+    : [],
+)
+
 const breakMarker = computed(() => breakRulesOf(props.item.song.settings).breakMarker)
 
 const canDetect = computed(() => {
@@ -125,6 +136,7 @@ function pickLanguage(language: string) {
         :key="version.id"
         v-model="version.lyrics"
         :break-marker="breakMarker"
+        :warnings="lineWarnings"
         class="h-full"
         :placeholder="t('editor.lyricsPlaceholder')"
         :aria-label="t('editor.lyricsLabel', { version: version.name })"

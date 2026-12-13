@@ -1,46 +1,67 @@
 <script setup lang="ts">
-import type { PlaceholderSlide } from '~/lib/preview/placeholder-slides'
+import type { SlideBox, SlideLayout } from '@rock-and-scroll/core'
 
-// One slide, drawn at a fixed size in PowerPoint's units (points, 16:9 is
-// 960 x 540) and scaled to the width given (docs/tech/slide-rendering.md).
-// The colours and sizes are placeholders until the Settings feature.
-const props = defineProps<{ slide: PlaceholderSlide; width: number }>()
+// One slide, drawn from the layout core worked out (docs/tech/slide-rendering.md):
+// at its size in points, one CSS pixel per point, then scaled to the width given.
+// Line spacing is fixed in points, as in the PPT.
+const props = defineProps<{ layout: SlideLayout; width: number }>()
 
-const SLIDE_W = 960
-const SLIDE_H = 540
-const scale = computed(() => props.width / SLIDE_W)
+const scale = computed(() => props.width / props.layout.width)
+
+const JUSTIFY = { top: 'flex-start', middle: 'center', bottom: 'flex-end' } as const
+
+function boxStyle(box: SlideBox) {
+  return {
+    left: `${box.x}px`,
+    top: `${box.y}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    justifyContent: JUSTIFY[box.anchor],
+    textAlign: box.align,
+    backgroundColor: box.background ? `#${box.background}` : undefined,
+    color: `#${box.colour}`,
+    fontFamily: `'${box.font}', 'Noto Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif`,
+    fontSize: `${box.size}px`,
+    lineHeight: `${box.lineSpacing}px`,
+    fontWeight: box.bold ? 700 : 400,
+    fontStyle: box.italic ? 'italic' : 'normal',
+  }
+}
 </script>
 
 <template>
   <div
     class="relative overflow-hidden"
-    :style="{ width: `${width}px`, height: `${(width * SLIDE_H) / SLIDE_W}px` }"
+    :style="{ width: `${width}px`, height: `${(width * layout.height) / layout.width}px` }"
   >
     <div
-      class="slide absolute top-0 left-0 flex origin-top-left flex-col items-center justify-center gap-[24px] bg-black px-[48px] text-center"
-      :style="{ width: `${SLIDE_W}px`, height: `${SLIDE_H}px`, transform: `scale(${scale})` }"
+      class="slide absolute top-0 left-0 origin-top-left"
+      :style="{
+        width: `${layout.width}px`,
+        height: `${layout.height}px`,
+        backgroundColor: `#${layout.background}`,
+        transform: `scale(${scale})`,
+      }"
     >
-      <template v-if="slide.kind === 'title'">
-        <p class="text-[54px] leading-[1.15] font-semibold text-white">{{ slide.first[0] }}</p>
-      </template>
-      <template v-else>
-        <div v-if="slide.first.length" class="text-[40px] leading-[1.2] text-white">
-          <p v-for="(line, i) in slide.first" :key="i">{{ line }}</p>
-        </div>
-        <div v-if="slide.second.length" class="text-[36px] leading-[1.2] text-yellow-300">
-          <p v-for="(line, i) in slide.second" :key="i">{{ line }}</p>
-        </div>
-      </template>
+      <div
+        v-for="(box, i) in layout.boxes"
+        :key="i"
+        class="absolute flex flex-col"
+        :style="boxStyle(box)"
+        :lang="box.lang"
+      >
+        <p v-for="(line, j) in box.paragraphs" :key="j">{{ line }}</p>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.slide {
-  font-family: 'Noto Sans Kannada', 'Noto Sans', system-ui, sans-serif;
-}
+/* Lines wrap if too long, as PowerPoint's text boxes do; line breaks come only
+   from the lyrics (docs/tech/slide-rendering.md). */
 .slide p {
-  white-space: nowrap;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 /* A gap line (fewer blank lines than start a new slide) keeps its height. */
 .slide p:empty::before {

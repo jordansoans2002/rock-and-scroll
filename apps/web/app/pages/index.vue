@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { SplitterItem } from '@nuxt/ui'
 import { useElementSize, useLocalStorage } from '@vueuse/core'
-import { placeholderSlides } from '~/lib/preview/placeholder-slides'
 import { useEditorStore } from '~/stores/editor'
 import { EDITOR_WIDTHS, type LeftPanel, type RightPanel } from '~/composables/useEditorLayout'
 
@@ -95,7 +94,7 @@ const rows = computed<SplitterItem[]>(() => [
     : []),
 ])
 
-const slides = computed(() => placeholderSlides(editor.selected))
+const slides = computed(() => editor.preview.slides)
 </script>
 
 <template>

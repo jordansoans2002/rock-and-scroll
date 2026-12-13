@@ -108,8 +108,14 @@
     "titleSlide": "Title",
     "continued": "{label} (cont.)",
     "start": "Start",
+    "lineWarning": {
+      "wraps": "Too wide for the slide: this line wraps onto another line.",
+      "may-wrap": "Close to the slide's width: it may wrap in PowerPoint."
+    },
     "warning": {
       "too-tall": "May not fit",
+      "wraps": "Line wraps",
+      "may-wrap": "May wrap in PowerPoint",
       "too-many-lines": "Too many lines",
       "below-smallest": "Text too small",
       "line-count": "Line counts differ",

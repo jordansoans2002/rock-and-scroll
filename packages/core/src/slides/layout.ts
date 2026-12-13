@@ -65,6 +65,11 @@ export interface SlideBox {
   height: number
   /** One paragraph per lyric line; an empty string is an empty line. */
   paragraphs: string[]
+  /**
+   * Where the first paragraph is in its version's slide lines (above 0 for later
+   * groups in the line-by-line layout), to find the lyric line it came from.
+   */
+  lineOffset: number
   font: string
   size: number
   /** Fixed line spacing in points. */
@@ -134,7 +139,13 @@ export function layoutSlide(
   const shown = ([0, 1] as const).filter((i) => versions[i] !== null)
   const warnings = new Set<LayoutWarning>()
 
-  const box = (index: 0 | 1, rect: Rect, paragraphs: string[], anchor: Anchor): SlideBox => {
+  const box = (
+    index: 0 | 1,
+    rect: Rect,
+    paragraphs: string[],
+    anchor: Anchor,
+    lineOffset = 0,
+  ): SlideBox => {
     const version = versions[index]!
     // One version alone uses the first position's settings.
     const position = style.positions[shown.length === 1 ? 0 : index]
@@ -146,6 +157,7 @@ export function layoutSlide(
       version: index,
       ...rect,
       paragraphs,
+      lineOffset,
       font: version.font,
       size,
       lineSpacing,
@@ -213,17 +225,23 @@ function lineByLine(
   slide: SongSlide,
   content: Rect,
   style: SlideStyle,
-  box: (index: 0 | 1, rect: Rect, paragraphs: string[], anchor: Anchor) => SlideBox,
+  box: (
+    index: 0 | 1,
+    rect: Rect,
+    paragraphs: string[],
+    anchor: Anchor,
+    lineOffset?: number,
+  ) => SlideBox,
 ): { boxes: SlideBox[]; overflow: boolean } {
   const size = Math.max(1, Math.round(style.groupSize))
-  const groups: { version: 0 | 1; lines: string[] }[] = []
+  const groups: { version: 0 | 1; lines: string[]; offset: number }[] = []
   const a = slide.versions[0]?.lines ?? []
   const b = slide.versions[1]?.lines ?? []
   for (let at = 0; at < Math.max(a.length, b.length); at += size) {
     const first = a.slice(at, at + size)
     const second = b.slice(at, at + size)
-    if (first.length) groups.push({ version: 0, lines: first })
-    if (second.length) groups.push({ version: 1, lines: second })
+    if (first.length) groups.push({ version: 0, lines: first, offset: at })
+    if (second.length) groups.push({ version: 1, lines: second, offset: at })
   }
 
   // Each group is as tall as its lines at its own line spacing.
@@ -271,6 +289,7 @@ export function layoutTitleSlide(
         width: style.width - 2 * style.margin,
         height: style.height - 2 * style.margin,
         paragraphs: [title],
+        lineOffset: 0,
         font: titleStyle.font,
         size,
         lineSpacing: Math.round(size * 1.15 * 10) / 10,

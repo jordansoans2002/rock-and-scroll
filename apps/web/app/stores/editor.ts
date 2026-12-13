@@ -13,6 +13,8 @@ import {
   type VersionType,
 } from '@rock-and-scroll/core'
 import { newId } from '~/lib/id'
+import { browserMeasurer, fontsVersion } from '~/lib/measure'
+import { previewSong } from '~/lib/preview/slides'
 import { defineStore } from 'pinia'
 import { sampleRecent, samplePresentation, type RecentPresentation } from '~/lib/sample-data'
 
@@ -53,6 +55,12 @@ export const useEditorStore = defineStore('editor', () => {
 
   const items = computed(() => presentation.value.items)
   const selected = computed(() => items.value.find((i) => i.id === selectedId.value) ?? null)
+
+  /** The selected song's slides, laid out and checked for fit. Redone when fonts load. */
+  const preview = computed(() => {
+    void fontsVersion.value
+    return previewSong(selected.value, browserMeasurer)
+  })
 
   function select(id: string) {
     selectedId.value = id
@@ -266,6 +274,7 @@ export const useEditorStore = defineStore('editor', () => {
     items,
     selectedId,
     selected,
+    preview,
     select,
     addSong,
     duplicateSong,

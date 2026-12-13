@@ -230,3 +230,22 @@ test('layout and text settings are kept on the song, with reset', async ({ page 
     'true',
   )
 })
+
+test('lines too wide for the slide are flagged on the slide and in the lyrics', async ({
+  page,
+}) => {
+  const preview = page.getByRole('region', { name: 'Preview' })
+  await expect(preview.getByText('Line wraps')).toHaveCount(0)
+
+  await page
+    .getByRole('navigation', { name: 'Right panels' })
+    .getByRole('button', { name: 'Song settings' })
+    .click()
+  await page.locator('#panel-song-settings').getByRole('radio', { name: 'Side by side' }).click()
+
+  // "Showing the way in darkness" doesn't fit a half-width column at 36 pt.
+  await expect(preview.getByText('Line wraps').first()).toBeVisible()
+  await page.getByRole('tab', { name: /2nd/ }).click()
+  const english = page.getByRole('textbox', { name: 'English (meaning) lyrics' })
+  await expect(english.locator('.cm-lyrics-warning', { hasText: 'Showing the way' })).toBeVisible()
+})

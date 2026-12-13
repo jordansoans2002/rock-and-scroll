@@ -73,6 +73,15 @@ export {
   versionStyleOf,
 } from './slides/style'
 export {
+  checkFit,
+  WRAP_SAFETY,
+  type FitResult,
+  type FitWarning,
+  type LineFit,
+  type MeasureFont,
+  type TextMeasurer,
+} from './slides/fit'
+export {
   layoutSong,
   type LaidOutSlide,
   type LaidOutSong,

@@ -107,6 +107,7 @@ function show(which: 'audience' | 'stage') {
             variant="solid"
             size="sm"
             class="absolute top-1.5 right-1.5"
+            :title="slide.warnings.map((w) => t(`preview.warning.${w}`)).join(' · ')"
           >
             {{ t(`preview.warning.${slide.warnings[0]}`) }}
           </UBadge>

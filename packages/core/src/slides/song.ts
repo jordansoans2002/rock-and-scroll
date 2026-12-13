@@ -10,6 +10,7 @@ import {
   type SlideStyle,
   type TitleStyle,
 } from './layout'
+import { checkFit, type FitResult, type TextMeasurer } from './fit'
 import { DEFAULT_SLIDE_STYLE, DEFAULT_TITLE_STYLE, slideStyleOf, versionStyleOf } from './style'
 
 export interface LaidOutSlide {
@@ -17,6 +18,8 @@ export interface LaidOutSlide {
   /** The lyrics slide it shows; absent on the title slide. */
   slide?: SongSlide
   layout: SlideLayout
+  /** Width and wrapping checks; present when a measurer was given. */
+  fit?: FitResult
 }
 
 export interface LaidOutSong {
@@ -29,6 +32,8 @@ export interface SongLayoutOptions {
   titleStyle?: TitleStyle
   /** The title slide is a preset option; on by default. */
   titleSlide?: boolean
+  /** Measures text, for the width and wrapping checks; without it they're skipped. */
+  measurer?: TextMeasurer
 }
 
 /** Lays out every slide of a song in a presentation. */
@@ -50,5 +55,7 @@ export function layoutSong(item: SongItem, options: SongLayoutOptions = {}): Lai
       layout: layoutTitleSlide(item.title, options.titleStyle ?? DEFAULT_TITLE_STYLE, style),
     })
   }
+  const measurer = options.measurer
+  if (measurer) for (const s of laidOut) s.fit = checkFit(s.layout, measurer)
   return { slides: laidOut, warnings }
 }

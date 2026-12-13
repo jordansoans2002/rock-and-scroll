@@ -109,7 +109,10 @@
     "continued": "{label} (cont.)",
     "start": "Start",
     "warning": {
-      "may-not-fit": "May not fit",
+      "too-tall": "May not fit",
+      "too-many-lines": "Too many lines",
+      "below-smallest": "Text too small",
+      "line-count": "Line counts differ",
       "missing-in-first": "Not in 1st version",
       "missing-in-second": "Not in 2nd version"
     },

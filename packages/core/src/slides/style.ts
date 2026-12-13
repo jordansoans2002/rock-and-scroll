@@ -6,6 +6,10 @@ import type { Song } from '../model/song'
 import { detectScript, type Script } from '../lyrics/version-name'
 import type { SlideStyle, TitleStyle, VersionStyle } from './layout'
 
+/** Line spacing, as a multiple of the font size, for English letters and for Indian scripts. */
+export const DEFAULT_LINE_SPACING = 1.2
+const INDIC_LINE_SPACING = 1.5
+
 /** Points in a centimetre. */
 export const PT_PER_CM = 72 / 2.54
 
@@ -35,18 +39,22 @@ export const DEFAULT_TITLE_STYLE: TitleStyle = {
   lang: 'en-US',
 }
 
-/** Default font and language tag for each script: Noto fonts, which cover them. */
-const SCRIPT_DEFAULTS: Record<Script, { font: string; lang: string }> = {
+/**
+ * Default font, language tag and line spacing for each script: Noto fonts,
+ * which cover them. Indian scripts need more line spacing than English, since
+ * their letters reach further above and below the line.
+ */
+const SCRIPT_DEFAULTS: Record<Script, { font: string; lang: string; lineSpacing?: number }> = {
   latin: { font: 'Noto Sans', lang: 'en-US' },
-  kannada: { font: 'Noto Sans Kannada', lang: 'kn-IN' },
-  devanagari: { font: 'Noto Sans Devanagari', lang: 'hi-IN' },
-  tamil: { font: 'Noto Sans Tamil', lang: 'ta-IN' },
-  telugu: { font: 'Noto Sans Telugu', lang: 'te-IN' },
-  malayalam: { font: 'Noto Sans Malayalam', lang: 'ml-IN' },
-  bengali: { font: 'Noto Sans Bengali', lang: 'bn-IN' },
-  gujarati: { font: 'Noto Sans Gujarati', lang: 'gu-IN' },
-  gurmukhi: { font: 'Noto Sans Gurmukhi', lang: 'pa-IN' },
-  odia: { font: 'Noto Sans Oriya', lang: 'or-IN' },
+  kannada: { font: 'Noto Sans Kannada', lang: 'kn-IN', lineSpacing: INDIC_LINE_SPACING },
+  devanagari: { font: 'Noto Sans Devanagari', lang: 'hi-IN', lineSpacing: INDIC_LINE_SPACING },
+  tamil: { font: 'Noto Sans Tamil', lang: 'ta-IN', lineSpacing: INDIC_LINE_SPACING },
+  telugu: { font: 'Noto Sans Telugu', lang: 'te-IN', lineSpacing: INDIC_LINE_SPACING },
+  malayalam: { font: 'Noto Sans Malayalam', lang: 'ml-IN', lineSpacing: INDIC_LINE_SPACING },
+  bengali: { font: 'Noto Sans Bengali', lang: 'bn-IN', lineSpacing: INDIC_LINE_SPACING },
+  gujarati: { font: 'Noto Sans Gujarati', lang: 'gu-IN', lineSpacing: INDIC_LINE_SPACING },
+  gurmukhi: { font: 'Noto Sans Gurmukhi', lang: 'pa-IN', lineSpacing: INDIC_LINE_SPACING },
+  odia: { font: 'Noto Sans Oriya', lang: 'or-IN', lineSpacing: INDIC_LINE_SPACING },
 }
 
 /** Language tags for languages that share a script with others. */
@@ -57,8 +65,6 @@ const LANGUAGE_TAGS: Record<string, string> = {
   sanskrit: 'sa-IN',
   assamese: 'as-IN',
 }
-
-export const DEFAULT_LINE_SPACING = 1.2
 
 /** A version's text settings: what the song saves for it, over defaults from its script. */
 export function versionStyleOf(song: Song, versionId: string): VersionStyle | null {
@@ -77,7 +83,7 @@ export function versionStyleOf(song: Song, versionId: string): VersionStyle | nu
   return {
     font: saved.font ?? defaults.font,
     ...(saved.size !== undefined && { size: saved.size }),
-    lineSpacing: saved.lineSpacing ?? DEFAULT_LINE_SPACING,
+    lineSpacing: saved.lineSpacing ?? defaults.lineSpacing ?? DEFAULT_LINE_SPACING,
     bold: saved.bold ?? false,
     italic: saved.italic ?? false,
     lang: named && script !== 'latin' ? named : defaults.lang,

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
-import type { PlaceholderSlide } from '~/lib/preview/placeholder-slides'
+import type { PreviewSlide } from '~/lib/preview/slides'
 
 // The preview strip below the lyrics: every slide of the song, all the same size,
 // with its section label underneath (docs/features/preview.md). The minimise
 // button collapses it to a thin bar (docs/tech/ui.md#screen-layout).
 // `compact`: phones, with smaller slides and touch-sized buttons.
-const props = defineProps<{ slides: PlaceholderSlide[]; compact?: boolean }>()
+const props = defineProps<{ slides: PreviewSlide[]; compact?: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const { t } = useI18n()
@@ -22,18 +22,22 @@ watch(
     if (now.length !== before?.length) current.value = Math.min(current.value, now.length - 1)
   },
 )
-const warningCount = computed(() => props.slides.filter((s) => s.warning).length)
+const warningCount = computed(() => props.slides.filter((s) => s.warnings.length).length)
 
 // Slides fill the strip's height, so dragging the divider makes them bigger.
 const strip = useTemplateRef<HTMLElement>('strip')
 const { height: stripHeight } = useElementSize(strip)
 // Room for the label below and the selection ring above (pt-1).
 const LABEL_SPACE = 32
+const aspect = computed(() => {
+  const layout = props.slides[0]?.layout
+  return layout ? layout.width / layout.height : 16 / 9
+})
 const slideWidth = computed(() =>
-  Math.max(props.compact ? 64 : 120, Math.round(((stripHeight.value - LABEL_SPACE) * 16) / 9)),
+  Math.max(props.compact ? 64 : 120, Math.round((stripHeight.value - LABEL_SPACE) * aspect.value)),
 )
 
-function labelOf(slide: PlaceholderSlide) {
+function labelOf(slide: PreviewSlide) {
   if (slide.kind === 'title') return t('preview.titleSlide')
   const label = slide.label || t('preview.start')
   return slide.continued ? t('preview.continued', { label }) : label
@@ -96,15 +100,15 @@ function show(which: 'audience' | 'stage') {
           class="relative rounded-sm"
           :class="i === current ? 'ring-3 ring-primary' : 'ring-1 ring-accented'"
         >
-          <SlideView :slide="slide" :width="slideWidth" />
+          <SlideView :layout="slide.layout" :width="slideWidth" />
           <UBadge
-            v-if="slide.warning"
+            v-if="slide.warnings.length"
             color="warning"
             variant="solid"
             size="sm"
             class="absolute top-1.5 right-1.5"
           >
-            {{ t(`preview.warning.${slide.warning}`) }}
+            {{ t(`preview.warning.${slide.warnings[0]}`) }}
           </UBadge>
         </div>
         <figcaption

@@ -1,0 +1,288 @@
+// Slide layout (docs/tech/slide-rendering.md, docs/features/slides.md#layout).
+// One layout per slide, in PowerPoint's units (points, 16:9 is 960 x 540): the
+// HTML renderer and the PPT writer both draw from it, so they agree.
+
+import type { SongSlide } from '../lyrics/sequence'
+import type { Colour } from '../pptx/writer'
+
+export type VersionLayout = 'stacked' | 'sideBySide' | 'lineByLine'
+export type Align = 'left' | 'center' | 'right'
+export type Anchor = 'top' | 'middle' | 'bottom'
+
+/** Text settings for a position: first version (left or top) or second (right or bottom). */
+export interface PositionStyle {
+  /** Font size for songs that don't set their own. */
+  size: number
+  /** A cap: a song's own size above it is shown at this size. */
+  largest: number
+  colour: Colour
+  /** Background behind this version's area; null for none. */
+  boxBackground: Colour | null
+}
+
+/** A version's own text settings, saved on the song. */
+export interface VersionStyle {
+  font: string
+  /** Points; the position's size when unset. */
+  size?: number
+  /** A multiple of the font size, e.g. 1.2. Written as fixed points. */
+  lineSpacing: number
+  bold: boolean
+  italic: boolean
+  /** Language tag for the PPT, e.g. "kn-IN". */
+  lang: string
+}
+
+/** Everything that decides how a song's slides look, as effective values. */
+export interface SlideStyle {
+  /** Slide size in points: 960 x 540 for 16:9, 720 x 540 for 4:3. */
+  width: number
+  height: number
+  background: Colour
+  /** Space inside the slide edges, in points. */
+  margin: number
+  /** Space between the two versions, in points. */
+  gap: number
+  align: Align
+  anchor: Anchor
+  layout: VersionLayout
+  /** Lines per group in the line-by-line layout. */
+  groupSize: number
+  positions: [PositionStyle, PositionStyle]
+  /** Most lines on a slide, per version; null for no limit. */
+  maxLines: number | null
+  /** Smallest font size; songs below it get a warning. */
+  smallestSize: number
+}
+
+export interface SlideBox {
+  /** Which shown version the text is from. */
+  version: 0 | 1
+  /** Position and size in points, from the slide's top left. */
+  x: number
+  y: number
+  width: number
+  height: number
+  /** One paragraph per lyric line; an empty string is an empty line. */
+  paragraphs: string[]
+  font: string
+  size: number
+  /** Fixed line spacing in points. */
+  lineSpacing: number
+  colour: Colour
+  /** Fills the whole box; null for none. */
+  background: Colour | null
+  lang: string
+  align: Align
+  anchor: Anchor
+  bold: boolean
+  italic: boolean
+}
+
+export type LayoutWarning =
+  /** More lines than fit in the box at its line spacing. */
+  | 'too-tall'
+  /** More lines than the preset's maximum. */
+  | 'too-many-lines'
+  /** A font size below the preset's smallest. */
+  | 'below-smallest'
+  /** Line by line, with different numbers of lines in the two versions. */
+  | 'line-count'
+
+export interface SlideLayout {
+  width: number
+  height: number
+  background: Colour
+  boxes: SlideBox[]
+  warnings: LayoutWarning[]
+}
+
+interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Font size for a version at a position: its own size, capped by the position's largest. */
+export function fontSizeFor(version: VersionStyle, position: PositionStyle): number {
+  return Math.min(version.size ?? position.size, position.largest)
+}
+
+/** Line spacing in points, rounded to tenths so the PPT and preview use the same value. */
+function lineSpacingFor(version: VersionStyle, size: number): number {
+  return Math.round(size * version.lineSpacing * 10) / 10
+}
+
+/**
+ * Lays out one lyrics slide. `versions` are the styles of the versions shown
+ * (null where none is shown): with one, it fills the content area; with two,
+ * they share it by the style's layout. A version with no slide here keeps its
+ * place, left empty.
+ */
+export function layoutSlide(
+  slide: SongSlide,
+  versions: [VersionStyle | null, VersionStyle | null],
+  style: SlideStyle,
+): SlideLayout {
+  const content: Rect = {
+    x: style.margin,
+    y: style.margin,
+    width: style.width - 2 * style.margin,
+    height: style.height - 2 * style.margin,
+  }
+  const shown = ([0, 1] as const).filter((i) => versions[i] !== null)
+  const warnings = new Set<LayoutWarning>()
+
+  const box = (index: 0 | 1, rect: Rect, paragraphs: string[], anchor: Anchor): SlideBox => {
+    const version = versions[index]!
+    // One version alone uses the first position's settings.
+    const position = style.positions[shown.length === 1 ? 0 : index]
+    const size = fontSizeFor(version, position)
+    const lineSpacing = lineSpacingFor(version, size)
+    if (size < style.smallestSize) warnings.add('below-smallest')
+    if (paragraphs.length * lineSpacing > rect.height + 0.5) warnings.add('too-tall')
+    return {
+      version: index,
+      ...rect,
+      paragraphs,
+      font: version.font,
+      size,
+      lineSpacing,
+      colour: position.colour,
+      background: position.boxBackground,
+      lang: version.lang,
+      align: style.align,
+      anchor,
+      bold: version.bold,
+      italic: version.italic,
+    }
+  }
+
+  const lines = (i: 0 | 1) => slide.versions[i]?.lines ?? []
+  for (const i of shown) {
+    if (style.maxLines !== null && lines(i).length > style.maxLines) warnings.add('too-many-lines')
+  }
+
+  let boxes: SlideBox[]
+  if (shown.length === 1) {
+    boxes = [box(shown[0]!, content, lines(shown[0]!), style.anchor)]
+  } else if (shown.length === 2 && style.layout === 'lineByLine') {
+    const placed = lineByLine(slide, content, style, box)
+    boxes = placed.boxes
+    if (placed.overflow) warnings.add('too-tall')
+    if (lines(0).length !== lines(1).length) warnings.add('line-count')
+  } else if (shown.length === 2) {
+    const halves = split(content, style.layout === 'sideBySide' ? 'columns' : 'rows', style.gap)
+    boxes = [box(0, halves[0], lines(0), style.anchor), box(1, halves[1], lines(1), style.anchor)]
+  } else {
+    boxes = []
+  }
+
+  return {
+    width: style.width,
+    height: style.height,
+    background: style.background,
+    boxes,
+    warnings: [...warnings],
+  }
+}
+
+/** Two equal halves with a gap between: side by side (columns) or one above the other (rows). */
+function split(area: Rect, how: 'columns' | 'rows', gap: number): [Rect, Rect] {
+  if (how === 'columns') {
+    const width = (area.width - gap) / 2
+    return [
+      { ...area, width },
+      { ...area, x: area.x + width + gap, width },
+    ]
+  }
+  const height = (area.height - gap) / 2
+  return [
+    { ...area, height },
+    { ...area, y: area.y + height + gap, height },
+  ]
+}
+
+/**
+ * Line by line: groups of lines alternate between the versions, each group a
+ * full-width box at its own height. The whole block is placed by the vertical
+ * alignment; extra lines of the longer version follow in their own groups.
+ */
+function lineByLine(
+  slide: SongSlide,
+  content: Rect,
+  style: SlideStyle,
+  box: (index: 0 | 1, rect: Rect, paragraphs: string[], anchor: Anchor) => SlideBox,
+): { boxes: SlideBox[]; overflow: boolean } {
+  const size = Math.max(1, Math.round(style.groupSize))
+  const groups: { version: 0 | 1; lines: string[] }[] = []
+  const a = slide.versions[0]?.lines ?? []
+  const b = slide.versions[1]?.lines ?? []
+  for (let at = 0; at < Math.max(a.length, b.length); at += size) {
+    const first = a.slice(at, at + size)
+    const second = b.slice(at, at + size)
+    if (first.length) groups.push({ version: 0, lines: first })
+    if (second.length) groups.push({ version: 1, lines: second })
+  }
+
+  // Each group is as tall as its lines at its own line spacing.
+  const measured = groups.map((g) =>
+    box(g.version, { ...content, height: Infinity }, g.lines, 'top'),
+  )
+  const heights = measured.map((m) => m.paragraphs.length * m.lineSpacing)
+  const total = heights.reduce((sum, h) => sum + h, 0)
+  const free = content.height - total
+  const offset = style.anchor === 'top' ? 0 : style.anchor === 'bottom' ? free : free / 2
+  let y = content.y + Math.max(0, offset)
+  const boxes = measured.map((m, i) => {
+    const placed = { ...m, y, height: heights[i]! }
+    y += heights[i]!
+    return placed
+  })
+  return { boxes, overflow: free < -0.5 }
+}
+
+/** The title slide's text settings (a preset option; docs/features/slides.md#styling). */
+export interface TitleStyle {
+  font: string
+  size: number
+  colour: Colour
+  bold: boolean
+  lang: string
+}
+
+/** Lays out a song's title slide: the title, centred in the content area. */
+export function layoutTitleSlide(
+  title: string,
+  titleStyle: TitleStyle,
+  style: SlideStyle,
+): SlideLayout {
+  const size = titleStyle.size
+  return {
+    width: style.width,
+    height: style.height,
+    background: style.background,
+    boxes: [
+      {
+        version: 0,
+        x: style.margin,
+        y: style.margin,
+        width: style.width - 2 * style.margin,
+        height: style.height - 2 * style.margin,
+        paragraphs: [title],
+        font: titleStyle.font,
+        size,
+        lineSpacing: Math.round(size * 1.15 * 10) / 10,
+        colour: titleStyle.colour,
+        background: null,
+        lang: titleStyle.lang,
+        align: 'center',
+        anchor: 'middle',
+        bold: titleStyle.bold,
+        italic: false,
+      },
+    ],
+    warnings: [],
+  }
+}

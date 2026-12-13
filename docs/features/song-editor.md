@@ -24,6 +24,16 @@
   See [slides.md](slides.md) and [settings.md](settings.md).
 - **Preview** alongside ([preview.md](preview.md)).
 
+## Adding and managing versions
+
+*(Decided 2026-12-13.)* Naming rules are in [songs.md § Lyric versions](songs.md#lyric-versions).
+
+- **New version:** the version dropdown above each lyrics box has **New version – another script** and **New version – translation**. An empty version opens in that box, called "New version".
+- **The name fills in from the lyrics:** once text is typed or pasted, the version is named after its script ("Kannada", "English (meaning)"), and follows the text until the user names it. Renaming it, or picking a language, stops this.
+- **Script used by several languages** (Devanagari, Bengali) with no song language set: a line in the box footer asks **"Which language?"** with a button for each language and **Other…**. Picking one names the version and sets the song's language if it's empty.
+- **Manage versions…** in the dropdown opens a dialog listing the song's versions: a **name** field (required, unique ignoring case), **Script / Translation**, and **Remove**, with **Undo** shown in the dialog in place of the removed version (a notice behind the dialog couldn't be clicked). Switching a version named after its language between script and translation adds or drops "(meaning)".
+- **Picking the version shown in the other box swaps the two boxes.**
+
 ## Detect sections
 
 *(Decided 2026-12-13.)* Most lyrics found online number their stanzas (`1. first line`) and put `Chorus` on a line of its own. A **Detect sections** button rewrites this into labels, so the stored format stays `[1]`, `[Chorus]`.

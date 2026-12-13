@@ -50,13 +50,49 @@ function detect() {
   })
 }
 
+const NEW_SCRIPT = '__new_script__'
+const NEW_TRANSLATION = '__new_translation__'
+const MANAGE = '__manage__'
+
+const manageOpen = ref(false)
+
+// The dropdown's last items are actions, not versions.
+function pick(value: string) {
+  if (value === NEW_SCRIPT) editor.addVersion(props.item.id, props.position, 'script')
+  else if (value === NEW_TRANSLATION) {
+    editor.addVersion(props.item.id, props.position, 'translation')
+  } else if (value === MANAGE) manageOpen.value = true
+  else versionId.value = value
+}
+
 const options = computed<SelectItem[]>(() => [
   ...props.item.song.versions.map((v) => ({ label: v.name, value: v.id })),
   { label: t('common.none'), value: NONE },
   { type: 'separator' },
-  { label: t('editor.newVersion'), value: '__new__', disabled: true },
-  { label: t('editor.manageVersions'), value: '__manage__', disabled: true },
+  { label: t('editor.newScript'), value: NEW_SCRIPT, icon: 'i-lucide-plus' },
+  { label: t('editor.newTranslation'), value: NEW_TRANSLATION, icon: 'i-lucide-plus' },
+  { label: t('editor.manageVersions'), value: MANAGE, icon: 'i-lucide-settings-2' },
 ])
+
+// A new version's name follows its lyrics until the user names it.
+const suggestion = computed(() =>
+  version.value ? editor.nameSuggestion(props.item.id, version.value.id) : null,
+)
+watch(
+  () => (suggestion.value?.kind === 'name' ? suggestion.value.name : null),
+  (name) => {
+    if (name && version.value) editor.followLyrics(props.item.id, version.value.id)
+  },
+  { immediate: true },
+)
+// A script used by several languages, with no song language: ask which.
+const askLanguages = computed(() =>
+  suggestion.value?.kind === 'ask' ? suggestion.value.languages : [],
+)
+
+function pickLanguage(language: string) {
+  if (version.value) editor.pickLanguage(props.item.id, version.value.id, language)
+}
 </script>
 
 <template>
@@ -70,12 +106,14 @@ const options = computed<SelectItem[]>(() => [
         {{ positionLabel }}
       </span>
       <USelect
-        v-model="versionId"
+        :model-value="versionId"
         :items="options"
         size="sm"
         variant="ghost"
         class="min-w-40 font-semibold"
+        :ui="{ content: 'min-w-fit' }"
         :aria-label="t('editor.versionShown', { position: positionLabel })"
+        @update:model-value="pick($event as string)"
       />
     </header>
 
@@ -89,6 +127,29 @@ const options = computed<SelectItem[]>(() => [
         :aria-label="t('editor.lyricsLabel', { version: version.name })"
       />
       <p v-else class="p-4 text-sm text-muted">{{ t('editor.chooseVersion') }}</p>
+    </div>
+
+    <div
+      v-if="askLanguages.length"
+      class="flex shrink-0 flex-wrap items-center gap-1.5 border-t border-default bg-primary/5 px-2 py-1.5 text-sm"
+    >
+      <span class="font-medium">{{ t('editor.whichLanguage') }}</span>
+      <UButton
+        v-for="language in askLanguages"
+        :key="language"
+        :label="language"
+        size="xs"
+        color="primary"
+        variant="soft"
+        @click="pickLanguage(language)"
+      />
+      <UButton
+        :label="t('editor.otherLanguage')"
+        size="xs"
+        color="neutral"
+        variant="ghost"
+        @click="manageOpen = true"
+      />
     </div>
 
     <footer
@@ -117,6 +178,7 @@ const options = computed<SelectItem[]>(() => [
         </span>
       </UTooltip>
     </footer>
+    <EditorManageVersions v-model:open="manageOpen" :item="item" />
   </section>
 </template>
 

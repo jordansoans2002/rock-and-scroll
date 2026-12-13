@@ -17,6 +17,18 @@ export {
 } from './lyrics/lines'
 export { detectSections, type DetectResult } from './lyrics/detect'
 export {
+  detectScript,
+  isVersionNameTaken,
+  languagesOf,
+  nameForType,
+  suggestVersionName,
+  uniqueVersionName,
+  versionNameFor,
+  type Script,
+  type VersionNameOptions,
+  type VersionNameSuggestion,
+} from './lyrics/version-name'
+export {
   writePptx,
   type Colour,
   type FontEmbedding,

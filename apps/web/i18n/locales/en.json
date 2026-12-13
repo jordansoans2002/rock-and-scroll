@@ -107,7 +107,12 @@
     "warnings": "no warnings | 1 warning | {n} warnings",
     "titleSlide": "Title",
     "continued": "{label} (cont.)",
-    "mayNotFit": "May not fit",
+    "start": "Start",
+    "warning": {
+      "may-not-fit": "May not fit",
+      "missing-in-first": "Not in 1st version",
+      "missing-in-second": "Not in 2nd version"
+    },
     "empty": "No slides yet"
   },
   "settings": {
@@ -154,6 +159,9 @@
     "stanzas": "Stanzas shown",
     "stanzasPlaceholder": "All",
     "stanzasHint": "e.g. 1-4, 7 or 1, 2, 1. The order typed is the order shown.",
+    "unknownStanza": "No stanza {n} in this song.",
+    "invalidStanza": "“{text}” isn't a stanza number or range.",
+    "labelsDiffer": "Only one version has section labels, so the versions are paired slide by slide.",
     "layout": "Layout",
     "stacked": "Stacked",
     "sideBySide": "Side by side",

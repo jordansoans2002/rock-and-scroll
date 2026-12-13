@@ -1,8 +1,8 @@
-// TEMPORARY: a stand-in for the slide layout, so the editor frame has slides to
-// show. Splitting uses the real break rules from core; pairing versions by
-// section, sizes and fit come with the Slides feature (docs/features/slides.md,
-// docs/tech/slide-rendering.md). Replace this then.
-import { breakRulesOf, splitLyrics, type SongItem } from '@rock-and-scroll/core'
+// TEMPORARY: a stand-in for the slide layout, so the editor has slides to show.
+// The slide order (stanza selection, chorus repeat, pairing versions by
+// section) is the real one from core; sizes, positions and fit come with the
+// slide layout in core (docs/tech/slide-rendering.md). Replace this then.
+import { songSlidesOf, type SongItem, type SongSlideWarning } from '@rock-and-scroll/core'
 
 export interface PlaceholderSlide {
   id: string
@@ -13,24 +13,7 @@ export interface PlaceholderSlide {
   kind: 'title' | 'lyrics'
   first: string[]
   second: string[]
-  warning?: 'may-not-fit'
-}
-
-interface Chunk {
-  label: string
-  continued: boolean
-  lines: string[]
-}
-
-/** The slides of one version, split by the song's break rules in core. */
-function chunks(lyrics: string, rules: ReturnType<typeof breakRulesOf>): Chunk[] {
-  return splitLyrics(lyrics, rules).flatMap((section) =>
-    section.slides.map((slide, i) => ({
-      label: section.label ?? '',
-      continued: i > 0,
-      lines: slide.lines,
-    })),
-  )
+  warning?: 'may-not-fit' | SongSlideWarning
 }
 
 const MAX_LINES = 4
@@ -38,27 +21,23 @@ const LONG_LINE = 42
 
 export function placeholderSlides(item: SongItem | null): PlaceholderSlide[] {
   if (!item) return []
-  const lyricsOf = (id: string | null) => item.song.versions.find((v) => v.id === id)?.lyrics ?? ''
-  const rules = breakRulesOf(item.song.settings)
-  const a = chunks(lyricsOf(item.shownVersions[0]), rules)
-  const b = chunks(lyricsOf(item.shownVersions[1]), rules)
-
   const slides: PlaceholderSlide[] = [
     { id: 'title', label: '', continued: false, kind: 'title', first: [item.title], second: [] },
   ]
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const first = a[i]?.lines ?? []
-    const second = b[i]?.lines ?? []
+  songSlidesOf(item).slides.forEach((slide, i) => {
+    const first = slide.versions[0]?.lines ?? []
+    const second = slide.versions[1]?.lines ?? []
     const tooLong = [...first, ...second].some((l) => [...l].length > LONG_LINE)
     slides.push({
       id: `s${i}`,
-      label: a[i]?.label || b[i]?.label || '',
-      continued: a[i]?.continued ?? b[i]?.continued ?? false,
+      label: slide.label ?? '',
+      continued: slide.index > 0,
       kind: 'lyrics',
       first,
       second,
-      warning: first.length > MAX_LINES || tooLong ? 'may-not-fit' : undefined,
+      warning:
+        slide.warnings[0] ?? (first.length > MAX_LINES || tooLong ? 'may-not-fit' : undefined),
     })
-  }
+  })
   return slides
 }

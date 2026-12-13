@@ -35,7 +35,8 @@ const slideWidth = computed(() =>
 
 function labelOf(slide: PlaceholderSlide) {
   if (slide.kind === 'title') return t('preview.titleSlide')
-  return slide.continued ? t('preview.continued', { label: slide.label }) : slide.label
+  const label = slide.label || t('preview.start')
+  return slide.continued ? t('preview.continued', { label }) : label
 }
 
 function show(which: 'audience' | 'stage') {
@@ -103,7 +104,7 @@ function show(which: 'audience' | 'stage') {
             size="sm"
             class="absolute top-1.5 right-1.5"
           >
-            {{ t('preview.mayNotFit') }}
+            {{ t(`preview.warning.${slide.warning}`) }}
           </UBadge>
         </div>
         <figcaption

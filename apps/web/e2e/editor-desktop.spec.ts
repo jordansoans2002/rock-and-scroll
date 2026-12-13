@@ -145,3 +145,32 @@ test.describe('versions', () => {
     await expect(names.nth(1)).toHaveValue('Old hymnal')
   })
 })
+
+test('break rules in Song settings change the slides', async ({ page }) => {
+  // The first sample song: [1], [Chorus], [2] split by a break marker, [3].
+  const slides = page.getByRole('region', { name: 'Preview' }).locator('figure')
+  await expect(slides).toHaveCount(6)
+
+  await page
+    .getByRole('navigation', { name: 'Right panels' })
+    .getByRole('button', { name: 'Song settings' })
+    .click()
+  const settings = page.locator('#panel-song-settings')
+
+  await settings.getByRole('checkbox', { name: 'Break marker' }).click()
+  await expect(slides).toHaveCount(5)
+
+  await settings.getByRole('checkbox', { name: 'Break marker' }).click()
+  await expect(slides).toHaveCount(6)
+  await settings.getByRole('textbox', { name: 'Break marker' }).fill('***')
+  await expect(slides).toHaveCount(5)
+
+  // Left empty, the marker switches off and goes back to the default.
+  const marker = settings.getByRole('textbox', { name: 'Break marker' })
+  await marker.fill('')
+  await marker.blur()
+  await expect(settings.getByRole('checkbox', { name: 'Break marker' })).not.toBeChecked()
+  await expect(marker).toBeDisabled()
+  await settings.getByRole('checkbox', { name: 'Break marker' }).click()
+  await expect(slides).toHaveCount(6)
+})

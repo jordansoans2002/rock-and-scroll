@@ -1,7 +1,8 @@
 // TEMPORARY: a stand-in for the slide layout, so the editor frame has slides to
-// show. The real splitting rules and layout are computed in core with the Slides
-// feature (docs/features/slides.md, docs/tech/slide-rendering.md); replace this then.
-import { classifyLine, findChords, type SongItem } from '@rock-and-scroll/core'
+// show. Splitting uses the real break rules from core; pairing versions by
+// section, sizes and fit come with the Slides feature (docs/features/slides.md,
+// docs/tech/slide-rendering.md). Replace this then.
+import { breakRulesOf, splitLyrics, type SongItem } from '@rock-and-scroll/core'
 
 export interface PlaceholderSlide {
   id: string
@@ -21,38 +22,15 @@ interface Chunk {
   lines: string[]
 }
 
-function withoutChords(line: string): string {
-  let out = ''
-  let at = 0
-  for (const c of findChords(line)) {
-    out += line.slice(at, c.from)
-    at = c.to
-  }
-  return out + line.slice(at)
-}
-
-/** New slide at each section label, break marker or blank line. */
-function chunks(lyrics: string): Chunk[] {
-  const out: Chunk[] = []
-  let label = ''
-  let current: Chunk | null = null
-  for (const text of lyrics.split('\n')) {
-    const info = classifyLine(text)
-    if (info.kind === 'label') {
-      label = info.label
-      current = null
-    } else if (info.kind === 'break' || info.kind === 'blank') {
-      current = null
-    } else {
-      if (!current) {
-        const continued = label !== '' && out.some((c) => c.label === label)
-        current = { label, continued, lines: [] }
-        out.push(current)
-      }
-      current.lines.push(withoutChords(text))
-    }
-  }
-  return out
+/** The slides of one version, split by the song's break rules in core. */
+function chunks(lyrics: string, rules: ReturnType<typeof breakRulesOf>): Chunk[] {
+  return splitLyrics(lyrics, rules).flatMap((section) =>
+    section.slides.map((slide, i) => ({
+      label: section.label ?? '',
+      continued: i > 0,
+      lines: slide.lines,
+    })),
+  )
 }
 
 const MAX_LINES = 4
@@ -61,8 +39,9 @@ const LONG_LINE = 42
 export function placeholderSlides(item: SongItem | null): PlaceholderSlide[] {
   if (!item) return []
   const lyricsOf = (id: string | null) => item.song.versions.find((v) => v.id === id)?.lyrics ?? ''
-  const a = chunks(lyricsOf(item.shownVersions[0]))
-  const b = chunks(lyricsOf(item.shownVersions[1]))
+  const rules = breakRulesOf(item.song.settings)
+  const a = chunks(lyricsOf(item.shownVersions[0]), rules)
+  const b = chunks(lyricsOf(item.shownVersions[1]), rules)
 
   const slides: PlaceholderSlide[] = [
     { id: 'title', label: '', continued: false, kind: 'title', first: [item.title], second: [] },

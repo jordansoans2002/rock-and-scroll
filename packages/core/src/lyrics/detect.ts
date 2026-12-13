@@ -68,7 +68,7 @@ function readHeading(trimmed: string, startOfBlock: boolean): Heading | null {
 /** Turns headings into labels. Lines it doesn't recognise are kept exactly. */
 function labelHeadings(
   lines: string[],
-  breakMarker: string,
+  breakMarker: string | null,
 ): { lines: string[]; labelled: number } {
   const out: string[] = []
   let labelled = 0
@@ -106,7 +106,7 @@ interface Section {
   label: string
 }
 
-function sectionsOf(lines: string[], breakMarker: string): Section[] {
+function sectionsOf(lines: string[], breakMarker: string | null): Section[] {
   const sections: Section[] = []
   lines.forEach((line, i) => {
     const info = classifyLine(line, breakMarker)
@@ -130,7 +130,7 @@ function bodyOf(lines: string[], section: Section): string {
 /** Removes later choruses that are empty or the same as the first one. */
 function removeRepeatedChoruses(
   lines: string[],
-  breakMarker: string,
+  breakMarker: string | null,
 ): { lines: string[]; removed: number } {
   const choruses = sectionsOf(lines, breakMarker).filter((s) =>
     CHORUS_LABELS.has(s.label.toLowerCase()),
@@ -157,7 +157,7 @@ function removeRepeatedChoruses(
  */
 export function detectSections(
   text: string,
-  breakMarker: string = DEFAULT_BREAK_MARKER,
+  breakMarker: string | null = DEFAULT_BREAK_MARKER,
 ): DetectResult {
   const endsWithNewline = /\r?\n$/.test(text)
   const original = text.split(/\r?\n/)

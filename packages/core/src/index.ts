@@ -26,6 +26,17 @@ export {
   type LyricsSlide,
 } from './lyrics/slides'
 export {
+  parseStanzas,
+  songSlides,
+  songSlidesOf,
+  type SongSlide,
+  type SongSlides,
+  type SongSlidesInput,
+  type SongSlideWarning,
+  type SongWarning,
+  type StanzaSelection,
+} from './lyrics/sequence'
+export {
   detectScript,
   isVersionNameTaken,
   languagesOf,

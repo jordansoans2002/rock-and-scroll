@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DEFAULT_BREAK_RULES, type SongSettings } from '@rock-and-scroll/core'
+import { DEFAULT_BREAK_RULES, songSlidesOf, type SongSettings } from '@rock-and-scroll/core'
 import { sampleSetting } from '~/lib/sample-setting'
 import { useEditorStore } from '~/stores/editor'
 
@@ -39,6 +39,18 @@ function breakMarkerDone() {
 const useBlankLines = songSetting('splitOnBlankLines', true)
 const blankLines = songSetting('blankLines', DEFAULT_BREAK_RULES.blankLines ?? 1)
 const repeatChorus = songSetting('repeatChorus', false)
+
+// Problems with the stanza selection, or with pairing the versions, shown under
+// the selection.
+const stanzaProblems = computed(() => {
+  if (!editor.selected) return undefined
+  const messages = songSlidesOf(editor.selected).warnings.map((w) => {
+    if (w.kind === 'unknown-stanza') return t('songSettings.unknownStanza', { n: w.stanza })
+    if (w.kind === 'invalid-selection') return t('songSettings.invalidStanza', { text: w.text })
+    return t('songSettings.labelsDiffer')
+  })
+  return messages.length ? messages.join(' ') : undefined
+})
 
 const fonts = ['Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans']
 
@@ -90,6 +102,7 @@ const style = {
       <UFormField
         :label="t('songSettings.stanzas')"
         :help="t('songSettings.stanzasHint')"
+        :error="stanzaProblems"
         class="mt-3"
       >
         <UInput

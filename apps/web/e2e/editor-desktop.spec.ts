@@ -147,9 +147,10 @@ test.describe('versions', () => {
 })
 
 test('break rules in Song settings change the slides', async ({ page }) => {
-  // The first sample song: [1], [Chorus], [2] split by a break marker, [3].
+  // The first sample song: [1], [Chorus], [2] split by a break marker, [3], with
+  // chorus repeat on: title, 1, Chorus, 2, 2 (cont.), Chorus, 3, Chorus.
   const slides = page.getByRole('region', { name: 'Preview' }).locator('figure')
-  await expect(slides).toHaveCount(6)
+  await expect(slides).toHaveCount(8)
 
   await page
     .getByRole('navigation', { name: 'Right panels' })
@@ -158,12 +159,12 @@ test('break rules in Song settings change the slides', async ({ page }) => {
   const settings = page.locator('#panel-song-settings')
 
   await settings.getByRole('checkbox', { name: 'Break marker' }).click()
-  await expect(slides).toHaveCount(5)
+  await expect(slides).toHaveCount(7)
 
   await settings.getByRole('checkbox', { name: 'Break marker' }).click()
-  await expect(slides).toHaveCount(6)
+  await expect(slides).toHaveCount(8)
   await settings.getByRole('textbox', { name: 'Break marker' }).fill('***')
-  await expect(slides).toHaveCount(5)
+  await expect(slides).toHaveCount(7)
 
   // Left empty, the marker switches off and goes back to the default.
   const marker = settings.getByRole('textbox', { name: 'Break marker' })
@@ -172,5 +173,23 @@ test('break rules in Song settings change the slides', async ({ page }) => {
   await expect(settings.getByRole('checkbox', { name: 'Break marker' })).not.toBeChecked()
   await expect(marker).toBeDisabled()
   await settings.getByRole('checkbox', { name: 'Break marker' }).click()
-  await expect(slides).toHaveCount(6)
+  await expect(slides).toHaveCount(8)
+})
+
+test('stanza selection orders the slides and warns about missing stanzas', async ({ page }) => {
+  const captions = page.getByRole('region', { name: 'Preview' }).locator('figcaption')
+  await page
+    .getByRole('navigation', { name: 'Right panels' })
+    .getByRole('button', { name: 'Song settings' })
+    .click()
+  const stanzas = page
+    .locator('#panel-song-settings')
+    .getByRole('textbox', { name: 'Stanzas shown' })
+
+  await stanzas.fill('3, 1')
+  await expect(captions).toHaveText(['Title', '3', 'Chorus', '1', 'Chorus'])
+
+  await stanzas.fill('1, 9')
+  await expect(page.getByText('No stanza 9 in this song.')).toBeVisible()
+  await expect(captions).toHaveText(['Title', '1', 'Chorus'])
 })

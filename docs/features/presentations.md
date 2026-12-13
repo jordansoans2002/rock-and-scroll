@@ -69,6 +69,9 @@ The **Presentations** panel has two sections:
 - **Duplicate** a song (e.g. sung at the start and the end). The copy keeps its own versions, stanza selection and edits.
 - Per song: stanza selection, turning chorus repeat off, and temporary changes to any setting ([settings.md](settings.md)).
 - **Stanza selection** is a text box in the song's settings: a list or ranges of stanza numbers, e.g. `1-4, 7`. Empty means all. **The typed order is the order shown**, and a stanza can repeat (`1, 2, 5, 3, 9` or `1, 2, 1`); the preview and export follow it. The chorus follows the chorus repeat rule. Unselected stanzas are greyed out in the lyrics boxes.
+  - **Only numbered sections are selected** (`[1]`, `[2]`…). Other sections (`[Bridge]`, `[Pre-chorus]`, a chorus with repeat off) **stay in place**: each goes with the numbered stanza written before it, and shows wherever that stanza shows. Sections written before the first numbered stanza (including text before any label) always show at the start. *(Decided 2026-12-13.)*
+  - A number that isn't in the song, or text that isn't a number or range, gets a warning and is skipped.
+  - A song with no numbered stanzas ignores the selection and shows everything in written order.
 
 ## Song title bar
 

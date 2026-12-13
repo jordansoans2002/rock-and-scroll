@@ -85,6 +85,8 @@ How two versions are paired on slides:
 
 - **"Repeat chorus after each stanza"** is **saved on the song**. It can be switched off for one presentation.
 - With stanzas 1, 3, 4 selected: `1, Chorus, 3, Chorus, 4, Chorus`.
+- **Repeated after numbered stanzas only**, after the stanza and the sections that go with it ([presentations.md](presentations.md#building-the-presentation)): `[1] [Pre-chorus] [Chorus] [2] [Bridge]` shows `1, Pre-chorus, Chorus, 2, Bridge, Chorus`. *(Decided 2026-12-13.)*
+- **Chorus written before the first stanza** (a pallavi sung first): it's also shown first, so `[Chorus] [1] [2]` shows `Chorus, 1, Chorus, 2, Chorus`. *(Decided 2026-12-13.)*
 - Only a section labelled **Chorus** or **Refrain** is repeated. If there are several, the first is used.
 - With repeat on, the chorus **isn't listed in stanza selection**, since it's added automatically. With repeat off, it's an ordinary section.
 - `[Pre-chorus]`, `[Chorus 2]` and similar are ordinary sections.

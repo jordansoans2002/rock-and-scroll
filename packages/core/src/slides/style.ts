@@ -4,6 +4,7 @@
 
 import type { Song } from '../model/song'
 import { detectScript, type Script } from '../lyrics/version-name'
+import { appDefaults, type Settings } from '../settings/definition'
 import type { SlideStyle, TitleStyle, VersionStyle } from './layout'
 
 /** Line spacing, as a multiple of the font size, for English letters and for Indian scripts. */
@@ -13,31 +14,54 @@ const INDIC_LINE_SPACING = 1.5
 /** Points in a centimetre. */
 export const PT_PER_CM = 72 / 2.54
 
-export const DEFAULT_SLIDE_STYLE: SlideStyle = {
-  width: 960,
-  height: 540,
-  background: '000000',
-  margin: Math.round(1.5 * PT_PER_CM * 10) / 10,
-  gap: 18,
-  align: 'center',
-  anchor: 'middle',
-  layout: 'stacked',
-  groupSize: 1,
-  positions: [
-    { size: 40, largest: 54, colour: 'FFFFFF', boxBackground: null },
-    { size: 36, largest: 48, colour: 'FDE047', boxBackground: null },
-  ],
-  maxLines: null,
-  smallestSize: 24,
+/** Slide size in points for each aspect ratio. */
+const SLIDE_SIZES = { '16:9': [960, 540], '4:3': [720, 540] } as const
+
+/** The slide style from settings values (docs/features/slides.md#layout). */
+export function slideStyleFrom(values: Settings): SlideStyle {
+  const [width, height] = SLIDE_SIZES[values.aspectRatio]
+  return {
+    width,
+    height,
+    background: values.background,
+    margin: values.margin,
+    gap: values.gap,
+    align: values.align,
+    anchor: values.anchor,
+    layout: values.layout,
+    groupSize: values.groupSize,
+    positions: [
+      {
+        size: values.firstSize,
+        largest: values.firstLargest,
+        colour: values.firstColour,
+        boxBackground: values.firstBoxBackground,
+      },
+      {
+        size: values.secondSize,
+        largest: values.secondLargest,
+        colour: values.secondColour,
+        boxBackground: values.secondBoxBackground,
+      },
+    ],
+    maxLines: values.maxLines,
+    smallestSize: values.smallestSize,
+  }
 }
 
-export const DEFAULT_TITLE_STYLE: TitleStyle = {
-  font: 'Noto Sans',
-  size: 54,
-  colour: 'FFFFFF',
-  bold: true,
-  lang: 'en-US',
+/** The title slide's text from settings values. */
+export function titleStyleFrom(values: Settings): TitleStyle {
+  return {
+    font: 'Noto Sans',
+    size: values.titleSize,
+    colour: values.titleColour,
+    bold: true,
+    lang: 'en-US',
+  }
 }
+
+export const DEFAULT_SLIDE_STYLE: SlideStyle = slideStyleFrom(appDefaults())
+export const DEFAULT_TITLE_STYLE: TitleStyle = titleStyleFrom(appDefaults())
 
 /**
  * Default font, language tag and line spacing for each script: Noto fonts,
@@ -87,14 +111,5 @@ export function versionStyleOf(song: Song, versionId: string): VersionStyle | nu
     bold: saved.bold ?? false,
     italic: saved.italic ?? false,
     lang: named && script !== 'latin' ? named : defaults.lang,
-  }
-}
-
-/** The style for a song's slides: the base style with the song's layout. */
-export function slideStyleOf(song: Song, base: SlideStyle = DEFAULT_SLIDE_STYLE): SlideStyle {
-  return {
-    ...base,
-    layout: song.settings.layout ?? base.layout,
-    groupSize: song.settings.groupSize ?? base.groupSize,
   }
 }

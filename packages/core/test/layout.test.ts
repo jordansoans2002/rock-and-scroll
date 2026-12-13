@@ -175,6 +175,6 @@ describe('song styles', () => {
     const boxes = laid.slides[1]!.layout.boxes
     expect(boxes[0]!.y).toBe(boxes[1]!.y)
     expect(boxes[1]).toMatchObject({ size: 30, bold: true, paragraphs: ['Jesus'] })
-    expect(layoutSong(item, { titleSlide: false }).slides).toHaveLength(1)
+    expect(layoutSong(item, { context: { preset: { titleSlide: false } } }).slides).toHaveLength(1)
   })
 })

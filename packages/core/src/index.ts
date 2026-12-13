@@ -8,7 +8,34 @@ export type {
   SongVersion,
   VersionType,
 } from './model/song'
-export type { Presentation, PresentationItem, SongItem } from './model/presentation'
+export type {
+  Presentation,
+  PresentationItem,
+  PresentationSettings,
+  SongItem,
+} from './model/presentation'
+export {
+  appDefaults,
+  canSet,
+  LEVELS,
+  readSettings,
+  SETTING_KEYS,
+  SETTINGS,
+  type Level,
+  type PartialSettings,
+  type ReadSettings,
+  type SettingKey,
+  type Settings,
+} from './settings/definition'
+export {
+  levelBelow,
+  resolveSettings,
+  settingsForItem,
+  songLayer,
+  type Layers,
+  type Resolved,
+  type SettingsContext,
+} from './settings/resolve'
 export {
   DEFAULT_BREAK_MARKER,
   classifyLine,
@@ -19,6 +46,7 @@ export {
 } from './lyrics/lines'
 export { detectSections, type DetectResult } from './lyrics/detect'
 export {
+  breakRulesFrom,
   breakRulesOf,
   DEFAULT_BREAK_RULES,
   splitLyrics,
@@ -69,7 +97,8 @@ export {
   DEFAULT_SLIDE_STYLE,
   DEFAULT_TITLE_STYLE,
   PT_PER_CM,
-  slideStyleOf,
+  slideStyleFrom,
+  titleStyleFrom,
   versionStyleOf,
 } from './slides/style'
 export {

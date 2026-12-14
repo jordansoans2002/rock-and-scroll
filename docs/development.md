@@ -145,13 +145,14 @@ The typing test for the lyrics box is at `/dev/typing-test` ([lyrics-editor.md](
   | Change | Where |
   |---|---|
   | A feature (any code change beyond a small fix) | Its own branch, `feature/<name>`, e.g. `feature/ppt-writer` |
-  | Small docs-only change (a correction, a status update, a decision noted) | Straight to `main` |
-  | Extensive plans or docs updates (new feature or tech files, reworking several docs) | Its own branch, `docs/<name>`, e.g. `docs/phase-2-plan` |
+  | Docs about the feature being built next | The **first commit** on that feature's branch, before any code |
+  | Small docs-only change not tied to the next feature (a correction, a status update, a decision noted) | Straight to `main` (the repo admin can bypass the pull request rule), or a pull request |
+  | A large plan not tied to one feature | Its own branch, `docs/<name>`, e.g. `docs/phase-2-plan` |
 
-  A branch is merged into `main` when it's finished. A pull request runs the full CI (Playwright tests, screenshots and PPT validation once they exist) before merging.
+  A branch is merged into `main` by pull request when it's finished. `main` requires a pull request with CI passing; the pull request also runs the Playwright tests (and screenshots and PPT validation once they exist).
 - **Commit messages:** `feat: …`, `fix: …`, `docs: …`, `chore: …` (tooling and dependencies).
 - **CI** ([ci.yml](../.github/workflows/ci.yml)) runs lint, type-check, tests and build on every push to `main` and every pull request.
-- **Deploys** ([hosting.md](tech/hosting.md)): each push to `main` will deploy to staging, and publishing a GitHub release (tag `vX.Y.Z`) to production. *Not set up yet.*
+- **Deploys** ([deployment.md](deployment.md), decisions in [hosting.md](tech/hosting.md)): each push to `main` deploys to `https://staging.wallwriting.app`, and publishing a GitHub release (tag `vX.Y.Z`) deploys to `https://wallwriting.app`. *Being set up on `feature/deploy`.*
 
 ## Troubleshooting
 

@@ -8,6 +8,7 @@ const emit = defineEmits<{ openLeft: []; openRight: [] }>()
 
 const { t } = useI18n()
 const colorMode = useColorMode()
+const version = t('app.version', { version: useRuntimeConfig().public.appVersion })
 
 const menu = computed<DropdownMenuItem[][]>(() => [
   [{ label: t('topBar.present'), icon: 'i-lucide-play', disabled: true }],
@@ -21,6 +22,7 @@ const menu = computed<DropdownMenuItem[][]>(() => [
       onSelect: (e: Event) => e.preventDefault(),
     },
   ],
+  [{ label: version, disabled: true }],
 ])
 </script>
 
@@ -74,7 +76,9 @@ const menu = computed<DropdownMenuItem[][]>(() => [
     v-else
     class="flex h-14 shrink-0 items-center gap-2 border-b border-default bg-default px-4"
   >
-    <span class="mr-4 font-semibold text-highlighted">{{ t('app.name') }}</span>
+    <UTooltip :text="version">
+      <span class="mr-4 font-semibold text-highlighted">{{ t('app.name') }}</span>
+    </UTooltip>
 
     <!-- Library picker: Phase 3. Shown now so the layout can be reviewed. -->
     <UTooltip :text="t('common.comingLater')">

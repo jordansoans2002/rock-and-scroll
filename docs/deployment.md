@@ -310,7 +310,7 @@ Only the admin can then create or move a `v…` tag, and creating one is what de
 
 ## Check it works
 
-After the deploy workflows are merged (they come in the same branch as this guide), push to `main` and watch **Actions → Deploy staging**. Then:
+After `feature/deploy` is merged, the push to `main` runs **Actions → CI**: the checks, then its **Deploy staging** job. Then:
 
 1. Open `https://staging.wallwriting.app`. The editor should load, and the version in the app should match the commit.
 2. Check the headers:
@@ -334,7 +334,9 @@ For production, do the same once the first release is published, except that the
    - Title: the version; **Generate release notes** for the list of changes
 3. **Publish release.**
 
-**Actions → Release** then runs every check (Playwright included), builds from the tag, attaches the built site to the release as a zip, and uploads it to production.
+**Actions → Release** then runs every check (Playwright included), builds from the tag, attaches the built site to the release as `wallwriting-vX.Y.Z.zip`, and uploads that zip's files to production. If a check fails, nothing is deployed: fix it on `main` and publish a new release.
+
+A release marked **pre-release** deploys too: don't use pre-releases for anything that shouldn't reach production.
 
 **Version numbers:** the first release of the rebuild is `v2.0.0` (the old app was 1.x). After that: `v2.0.1` for fixes only, `v2.1.0` when something new is added, `v3.0.0` for big changes such as a data format that older versions can't read.
 
@@ -344,7 +346,7 @@ To put an earlier release back without rebuilding it:
 
 **Actions → Release → Run workflow → Use workflow from → Tags → the release to go back to** (e.g. `v2.0.0`) → **Run workflow**.
 
-It uploads that release's attached files to production again. Fix the problem on `main`, then publish a new release as usual.
+It uploads that release's attached files to production again. Only releases published after the deploy workflows were added can be rolled back to this way. Fix the problem on `main`, then publish a new release as usual.
 
 ## The switch from the old app (v2.0.0)
 

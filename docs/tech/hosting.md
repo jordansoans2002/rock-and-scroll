@@ -22,14 +22,15 @@ The one-time setup in AWS, Cloudflare and GitHub, and how to release, are in [de
    - **Staging:** every push to `main` deploys automatically.
    - **Production:** deploys when a **GitHub release** is published (tag `vX.Y.Z`). Publishing the release is the approval. The old app stays in production until the first release, `v2.0.0`, when Phase 1 is at least as good.
    - **Production is built from the release tag**, never copied from the staging bucket (staging may already be ahead of the tag). The release runs every check first, Playwright included.
-   - **The built files are attached to the GitHub release.** Rolling back means deploying an earlier release's files again, without rebuilding.
+   - **The built files are attached to the GitHub release**, and production is deployed from that attachment. Rolling back means deploying an earlier release's attachment again, without rebuilding.
+   - Staging deploys from CI's `Deploy staging` job, after the checks pass ([ci.yml](../../.github/workflows/ci.yml)); production from [release.yml](../../.github/workflows/release.yml).
 4. **Deploys run in GitHub Actions on GitHub's own machines**, with AWS access through **OIDC** (no AWS keys stored in GitHub). Each deploy job runs in a GitHub environment (`staging` or `production`), and each AWS role trusts only its environment. The `staging` environment accepts only `main`; `production` accepts only `v*` tags, which only the repo admin can create. Pull requests, including ones from forks, can't deploy.
 5. **Caching:**
    - Files with a version code in their name (`/_nuxt/…`, `/_i18n/<code>/…`): cached for a year (`public, max-age=31536000, immutable`).
    - Everything else (HTML, and fonts, whose names have no version code yet): `no-cache`, so browsers check for a newer copy each time (a quick "not modified" answer when nothing changed).
    - CloudFront uses the managed *CachingOptimized* policy, which follows these headers. No cache invalidations are needed after a deploy.
 6. **Upload order:** versioned files first, then everything else, so a page loaded mid-deploy never points at a file that isn't there yet.
-7. **Old files aren't deleted on deploy**, so a page open during a service can still load parts of the version it started with. Each deploy deletes versioned files that are **not in the current build and older than 4 weeks**.
+7. **Old files aren't deleted on deploy**, so a page open during a service can still load parts of the version it started with. Each deploy deletes versioned files that have been **left out of every build for 4 weeks**. Unversioned files (HTML, fonts) that are no longer in the build are deleted straight away: nothing loads them by name once the new HTML is live. Done by [scripts/deploy.sh](../../scripts/deploy.sh).
 8. **Staging isn't indexed by search engines:** its distribution adds `X-Robots-Tag: noindex, nofollow`. Both sites send the standard security headers (HTTPS only, no framing by other sites, no content-type guessing).
 9. **No CloudFront Function for now.** Missing paths show `404.html`. The `/dev/…` test pages are therefore not reachable on the hosted sites; a small function that adds `index.html` to such paths can be added if they're ever needed.
 10. **The app shows its version** (release tag, or commit for staging), so it's clear which build was loaded when something goes wrong.

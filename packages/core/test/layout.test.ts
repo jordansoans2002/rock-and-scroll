@@ -91,10 +91,20 @@ describe('layoutSlide', () => {
       [0, ['k3']],
       [1, ['e3']],
     ])
-    // Kannada 40pt x 1.2 = 48 per line, English 36 x 1.2 = 43.2.
-    expect(layout.boxes.map((b) => b.height)).toEqual([96, 86.4, 48, 43.2])
-    // The block (273.6) is centred in the content area (460 high, from 40).
-    expect(layout.boxes[0]!.y).toBeCloseTo(40 + (460 - 273.6) / 2)
+    // Lines inside a pair are set at 85% of the line spacing: Kannada 40pt x
+    // 1.2 = 48 becomes 40.8 per line, English 36 x 1.2 = 43.2 becomes 36.7.
+    expect(layout.boxes.map((b) => b.height)).toEqual([81.6, 73.4, 40.8, 36.7])
+    // A gap of 3/4 of the first size (30) before the second pair: the block
+    // (232.5 + 30) is centred in the content area (460 high, from 40).
+    const top = 40 + (460 - 262.5) / 2
+    expect(layout.boxes.map((b) => b.y)).toEqual([
+      expect.closeTo(top),
+      expect.closeTo(top + 81.6),
+      expect.closeTo(top + 81.6 + 73.4 + 30),
+      expect.closeTo(top + 81.6 + 73.4 + 30 + 40.8),
+    ])
+    // Later groups know where their lines start, to underline the right lyric line.
+    expect(layout.boxes.map((b) => b.lineOffset)).toEqual([0, 0, 2, 2])
     expect(layout.boxes.map((b) => b.width)).toEqual([880, 880, 880, 880])
     expect(layout.warnings).toEqual([])
   })

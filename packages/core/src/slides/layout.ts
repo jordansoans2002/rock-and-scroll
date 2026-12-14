@@ -207,6 +207,14 @@ export function layoutSlide(
   }
 }
 
+/**
+ * Line by line: lines are set closer inside each pair (a share of each
+ * version's line spacing), and each new pair starts after a gap (a share of
+ * the first version's size), so a line reads with its translation.
+ */
+const PAIR_TIGHTENING = 0.85
+const PAIR_GAP = 0.75
+
 /** Two equal halves with a gap between: side by side (columns) or one above the other (rows). */
 function split(area: Rect, how: 'columns' | 'rows', gap: number): [Rect, Rect] {
   if (how === 'columns') {
@@ -251,16 +259,22 @@ function lineByLine(
     if (second.length) groups.push({ version: 1, lines: second, offset: at })
   }
 
-  // Each group is as tall as its lines at its own line spacing.
-  const measured = groups.map((g) =>
-    box(g.version, { ...content, height: Infinity }, g.lines, 'top'),
-  )
+  // Each group is as tall as its lines at its own line spacing. A gap comes
+  // before each new pair of groups, so a line stays close to its translation
+  // rather than to the next pair.
+  const measured = groups.map((g) => {
+    const b = box(g.version, { ...content, height: Infinity }, g.lines, 'top', g.offset)
+    return { ...b, lineSpacing: Math.round(b.lineSpacing * PAIR_TIGHTENING * 10) / 10 }
+  })
   const heights = measured.map((m) => m.paragraphs.length * m.lineSpacing)
-  const total = heights.reduce((sum, h) => sum + h, 0)
+  const pairGap = Math.round(style.positions[0].size * PAIR_GAP)
+  const gaps = groups.map((g, i) => (i > 0 && g.version <= groups[i - 1]!.version ? pairGap : 0))
+  const total = heights.reduce((sum, h, i) => sum + h + gaps[i]!, 0)
   const free = content.height - total
   const offset = style.anchor === 'top' ? 0 : style.anchor === 'bottom' ? free : free / 2
   let y = content.y + Math.max(0, offset)
   const boxes = measured.map((m, i) => {
+    y += gaps[i]!
     const placed = { ...m, y, height: heights[i]! }
     y += heights[i]!
     return placed

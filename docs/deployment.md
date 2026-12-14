@@ -190,7 +190,7 @@ Trust policy:
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:jordansoans2002/wallwriting:environment:staging"
+          "token.actions.githubusercontent.com:sub": "repo:jordansoans2002@89215008/wallwriting@1068157144:environment:staging"
         }
       }
     }
@@ -226,7 +226,7 @@ The same two policies, with `environment:staging` changed to `environment:produc
 
 Note both role ARNs.
 
-**If the repo is ever renamed or moved,** the trust policies name it (`jordansoans2002/wallwriting`) and must be updated, or deploys fail with *Not authorized to perform sts:AssumeRoleWithWebIdentity*.
+**The `sub` line is what GitHub sends, and must match exactly.** GitHub writes the account and repo with their permanent IDs: `jordansoans2002@89215008/wallwriting@1068157144`. The IDs never change, so a different repo that later takes the same name can't deploy. If the repo is renamed or moved, the names part changes and the trust policies must be updated, or deploys fail with *Not authorized to perform sts:AssumeRoleWithWebIdentity*. To see what GitHub sent, open the failed `AssumeRoleWithWebIdentity` event in **CloudTrail → Event history** (region Mumbai): it's the `subject` field.
 
 ## Cloudflare
 
@@ -381,7 +381,7 @@ When Phase 1 is at least as good as the old app:
 |---|---|
 | Certificate stuck on *Pending validation* | Check the Cloudflare record: name and value copied exactly, without trailing dots, **DNS only**. If the zone has CAA records, add `0 issue "amazon.com"` and `0 issuewild "amazon.com"` |
 | Can't add the alternate domain name to a distribution | The certificate isn't *Issued* yet, or isn't in **us-east-1** |
-| *Not authorized to perform sts:AssumeRoleWithWebIdentity* in a deploy | The job isn't running in the environment the role trusts, or the repo name in the trust policy is wrong. Check the `sub` line in [step 7](#7-deploy-roles) |
+| *Not authorized to perform sts:AssumeRoleWithWebIdentity* in a deploy | The job isn't running in the environment the role trusts, or the `sub` line in the trust policy doesn't match what GitHub sent (see [step 7](#7-deploy-roles) for how to find it in CloudTrail) |
 | Production deploy waits or is rejected by the environment | The release tag doesn't match `v*`, or the workflow was started from a branch instead of a tag |
 | *AccessDenied* on every page of the site | The bucket policy doesn't allow this distribution ([step 5](#5-cloudfront-distributions)) |
 | Every page shows the 404 page | Default root object isn't `index.html`, or the deploy didn't upload files (check the workflow log) |

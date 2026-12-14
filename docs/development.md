@@ -16,8 +16,8 @@ How to set up the codebase and work on it. **What** the app does is in [features
 ### 2. Get the code and install
 
 ```sh
-git clone https://github.com/jordansoans2002/rock-and-scroll.git
-cd rock-and-scroll
+git clone https://github.com/jordansoans2002/wallwriting.git
+cd wallwriting
 make setup
 ```
 
@@ -40,17 +40,17 @@ Run `make` on its own to list them all.
 | `make setup` | First-time setup | `pnpm install` |
 | `make dev` | Website in development mode (`PORT=3001 make dev` for another port) | `pnpm dev` |
 | `make dev-host` | Same, reachable from phones on the same Wi-Fi (slow to load; see [Testing on a phone](#testing-on-a-phone)) | `pnpm dev --host` |
-| `make preview` | Build the static site and serve it as it will be hosted, also reachable on the Wi-Fi | `pnpm build`, then `pnpm --filter @rock-and-scroll/web preview` |
+| `make preview` | Build the static site and serve it as it will be hosted, also reachable on the Wi-Fi | `pnpm build`, then `pnpm --filter @wallwriting/web preview` |
 | `make lint` | ESLint, then a Prettier check | `pnpm lint` |
 | `make lint-fix` | Fix what ESLint can and format everything | `pnpm format` |
 | `make format` | Format every file with Prettier | `pnpm format` |
 | `make typecheck` | Type-check core and the website | `pnpm typecheck` |
 | `make test` | Unit tests, once | `pnpm test` |
-| `make test-e2e` | Build, then the Playwright tests in a desktop and a phone-sized browser | `pnpm build && pnpm --filter @rock-and-scroll/web test:e2e` |
-| `make test-watch` | Core's unit tests, re-running on every change | `pnpm --filter @rock-and-scroll/core exec vitest` |
+| `make test-e2e` | Build, then the Playwright tests in a desktop and a phone-sized browser | `pnpm build && pnpm --filter @wallwriting/web test:e2e` |
+| `make test-watch` | Core's unit tests, re-running on every change | `pnpm --filter @wallwriting/core exec vitest` |
 | `make build` | Static site into `apps/web/.output/public` | `pnpm build` |
 | `make check` | Everything CI runs: lint, type-check, test, build | |
-| `make prepare` | Regenerate `apps/web/.nuxt` | `pnpm --filter @rock-and-scroll/web exec nuxt prepare` |
+| `make prepare` | Regenerate `apps/web/.nuxt` | `pnpm --filter @wallwriting/web exec nuxt prepare` |
 | `make clean` | Delete build output and generated files | |
 | `make clean-all` | Also delete `node_modules` | |
 
@@ -82,7 +82,7 @@ Later phases add `apps/desktop` and the Android project ([framework.md](tech/fra
 - core's TypeScript settings have no browser types, so `window`, `document` or `localStorage` fail to compile;
 - ESLint stops core importing Vue, Nuxt, Pinia, `node:` modules or app code.
 
-Core is used straight from its TypeScript source (`@rock-and-scroll/core`); there's no separate build step.
+Core is used straight from its TypeScript source (`@wallwriting/core`); there's no separate build step.
 
 **Screen text goes in [en.json](../apps/web/i18n/locales/en.json)**, never written directly in a component, and is shown with `t('key')`. Adding a language later is then only translation work ([ui.md](tech/ui.md#screen-language)). The only exception is temporary test pages under `/dev`.
 
@@ -92,7 +92,7 @@ Core is used straight from its TypeScript source (`@rock-and-scroll/core`); ther
 
 - **Core:** a Vitest test file in `packages/core/test/` for each area. Most tests live here; any new logic in core comes with tests.
 - **Web:** component tests only where a component has real logic.
-- **End-to-end:** Playwright tests in `apps/web/e2e/`, run against the built site in Chromium at a desktop size (`*-desktop.spec.ts`) and a phone size (`*-phone.spec.ts`). CI runs them on pull requests. The first time, install the browser: `pnpm --filter @rock-and-scroll/web exec playwright install chromium`. Slide screenshots come with the slide renderer ([code-quality.md](tech/code-quality.md)).
+- **End-to-end:** Playwright tests in `apps/web/e2e/`, run against the built site in Chromium at a desktop size (`*-desktop.spec.ts`) and a phone size (`*-phone.spec.ts`). CI runs them on pull requests. The first time, install the browser: `pnpm --filter @wallwriting/web exec playwright install chromium`. Slide screenshots come with the slide renderer ([code-quality.md](tech/code-quality.md)).
 - Test with **Kannada and Devanagari text**, not only English. Many bugs only show up with Indic scripts (joined letters, vowel signs, offsets that aren't one per letter).
 
 ## Code style
@@ -104,9 +104,9 @@ Core is used straight from its TypeScript source (`@rock-and-scroll/core`); ther
 ## Dependencies
 
 ```sh
-pnpm --filter @rock-and-scroll/web add <package>        # used by the website
-pnpm --filter @rock-and-scroll/core add <package>       # used by core (no browser code!)
-pnpm --filter @rock-and-scroll/web add -D <package>     # only for development
+pnpm --filter @wallwriting/web add <package>        # used by the website
+pnpm --filter @wallwriting/core add <package>       # used by core (no browser code!)
+pnpm --filter @wallwriting/web add -D <package>     # only for development
 ```
 
 - **Commit `pnpm-lock.yaml`** with the change. CI installs exactly what it lists.

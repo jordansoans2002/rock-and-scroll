@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SlideBox, SlideLayout } from '@rock-and-scroll/core'
+import type { SlideBox, SlideLayout } from '@wallwriting/core'
 
 // One slide, drawn from the layout core worked out (docs/tech/slide-rendering.md):
 // at its size in points, one CSS pixel per point, then scaled to the width given.

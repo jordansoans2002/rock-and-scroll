@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SongDetails } from '@rock-and-scroll/core'
+import type { SongDetails } from '@wallwriting/core'
 import { useEditorStore } from '~/stores/editor'
 
 // Song details (docs/features/songs.md#details): songbooks, titles, credits and

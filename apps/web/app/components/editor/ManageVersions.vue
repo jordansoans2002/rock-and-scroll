@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SongItem, SongVersion, VersionType } from '@rock-and-scroll/core'
+import type { SongItem, SongVersion, VersionType } from '@wallwriting/core'
 import { useEditorStore } from '~/stores/editor'
 
 // Manage versions (docs/features/song-editor.md#adding-and-managing-versions):

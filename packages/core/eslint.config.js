@@ -30,7 +30,7 @@ export default tseslint.config(
               message: 'Core must not import Vue, Nuxt or app code.',
             },
             {
-              group: ['@rock-and-scroll/web', '@rock-and-scroll/web/*', '**/apps/**'],
+              group: ['@wallwriting/web', '@wallwriting/web/*', '**/apps/**'],
               message: 'Core must not import app code.',
             },
             {

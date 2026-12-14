@@ -16,7 +16,7 @@ import {
   type SongVersion,
   type VersionNameSuggestion,
   type VersionType,
-} from '@rock-and-scroll/core'
+} from '@wallwriting/core'
 import { newId } from '~/lib/id'
 import { browserMeasurer, fontsVersion } from '~/lib/measure'
 import { previewSong } from '~/lib/preview/slides'

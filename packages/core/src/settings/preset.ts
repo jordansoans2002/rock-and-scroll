@@ -15,7 +15,7 @@ export interface Preset {
   formatVersion: number
 }
 
-const FILE_KIND = 'rock-and-scroll-preset'
+const FILE_KIND = 'wallwriting-preset'
 
 /** The preset as a file: readable JSON, without its device id. */
 export function presetToFile(preset: Preset): string {

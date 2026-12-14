@@ -7,7 +7,7 @@ import {
   FONT_TEST_FAMILY,
   FONT_TEST_LINES,
   type FontTestFile,
-} from '@rock-and-scroll/core'
+} from '@wallwriting/core'
 
 useHead({ title: 'PPT font test, round 3' })
 

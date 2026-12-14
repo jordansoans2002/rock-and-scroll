@@ -1,9 +1,9 @@
-# Rock and Scroll: common commands. Run `make` or `make help` to list them.
+# Wall Writing: common commands. Run `make` or `make help` to list them.
 # Each target is a thin wrapper around pnpm; see docs/development.md.
 
 PNPM ?= pnpm
-WEB  := $(PNPM) --filter @rock-and-scroll/web
-CORE := $(PNPM) --filter @rock-and-scroll/core
+WEB  := $(PNPM) --filter @wallwriting/web
+CORE := $(PNPM) --filter @wallwriting/core
 NODE_MAJOR := $(shell cat .nvmrc)
 PORT ?= 3000
 

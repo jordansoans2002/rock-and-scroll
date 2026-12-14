@@ -30,7 +30,7 @@ Tested in PowerPoint on Windows (Microsoft 365) with Noto Sans Kannada over thre
 | Plain font file | Fallback (Nirmala UI) | Fallback; "installing embedded fonts" box | Fallback | Error: "embedded fonts cannot be installed … General failure" |
 | Nothing (control) | Fallback | Fallback | Fallback | Fallback |
 
-- **Round 2 renamed the font** to "RnS Test Kannada", a name no PC or Office font service has, so a right result could only come from the embedded copy. PowerPoint listed the font by that name.
+- **Round 2 renamed the font** to "RnS Test Kannada" (now "WW Test Kannada" in the code), a name no PC or Office font service has, so a right result could only come from the embedded copy. PowerPoint listed the font by that name.
 - **Round 1 used the real name**, "Noto Sans Kannada". There the EOT file at first showed marks out of place and only looked right after reopening, and one file showed a "downloading fonts" box: Microsoft 365 can download some fonts from its servers. The cause isn't known; it didn't happen again in round 3.
 - **Round 3 compared EOT under the real name with EOT renamed:** both showed the font, with no boxes or errors, and the round 1 trouble didn't come back. But the control (no font embedded) also showed Noto Sans Kannada, though it isn't in the PC's font list: Office downloaded it as a cloud font in round 1 and keeps it in its own cache. So on that PC the real-name file doesn't prove the embedded copy was used.
 - **Decision: exported fonts keep their real names**, so people editing the PPT see the familiar name. Renaming (the test files' `renameFont`) stays available if churches report trouble.

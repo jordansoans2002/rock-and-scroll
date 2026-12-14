@@ -7,7 +7,7 @@
 1. **S3 + CloudFront** in the existing AWS account (`ap-south-1`). Phase 1 is static files built by Nuxt.
 2. **Branches and environments:**
    - The rebuild lives on **`main`**. The old app is frozen: tagged `legacy-v1`, no further updates.
-   - **Staging:** every push to `main` deploys automatically to a staging address (reusing `rock-and-scroll-staging` or a fresh bucket).
+   - **Staging:** every push to `main` deploys automatically to a staging address (reusing the existing `rock-and-scroll-staging` bucket, or a fresh `wallwriting-staging` one).
    - **Production:** deploys when a **GitHub release** is published (tag `vX.Y.Z`). Publishing the release is the approval. The old app stays in production until the first release, `v2.0.0`, when Phase 1 is at least as good.
 3. **EC2 is stopped at the switch.** The old app needed it only to generate PPTs; the new app does that in the browser. Server hosting returns in Phase 3.
 4. **Deploys run in GitHub Actions on GitHub's own machines**, with AWS access through **OIDC** (no AWS keys stored in GitHub). Staging deploys on push to `main`; production on a published release.
@@ -16,5 +16,5 @@
 
 ## Domain
 
-- Today: `church.man-behind.com`.
-- Planned: **`worship.man-behind.com`**, to be confirmed **before share links (Phase 3)**. Share links and app links (QR codes opening the phone app) are tied to the domain, so it shouldn't change after links are shared.
+- Today (old app): `church.man-behind.com`.
+- **`wallwriting.app`** (decided 2026-12-14) for the rebuild. Share links and app links (QR codes opening the phone app) are tied to the domain, so it shouldn't change after links are shared.

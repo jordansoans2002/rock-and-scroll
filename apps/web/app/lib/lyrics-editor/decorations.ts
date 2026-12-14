@@ -1,4 +1,4 @@
-import { classifyLine, DEFAULT_BREAK_MARKER, findChords } from '@rock-and-scroll/core'
+import { classifyLine, DEFAULT_BREAK_MARKER, findChords } from '@wallwriting/core'
 import type { Extension, Range } from '@codemirror/state'
 import {
   Decoration,

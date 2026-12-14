@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded pull request runs, but never a push to main: it may be deploying.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -30,6 +31,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+
+      # The version shown in the app: the commit, for staging (docs/tech/hosting.md).
+      - run: echo "NUXT_PUBLIC_APP_VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - run: pnpm build
 
       # End-to-end smoke tests on pull requests (docs/tech/code-quality.md#ci-github-actions).
@@ -45,3 +49,42 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report/
           retention-days: 7
+
+      # The built site, for the staging deploy below.
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: site
+          path: apps/web/.output/public/
+          retention-days: 7
+
+  # Every push to main that passes the checks goes to https://staging.wallwriting.app
+  # (docs/deployment.md).
+  deploy-staging:
+    name: Deploy staging
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.SITE_URL }}
+    # One staging deploy at a time, in order; a newer push never cancels one halfway.
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # sign in to AWS (OIDC)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+      - run: scripts/deploy.sh site "${{ vars.S3_BUCKET }}"

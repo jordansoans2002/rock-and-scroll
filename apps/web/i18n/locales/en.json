@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "Wall Writing"
+    "name": "Wall Writing",
+    "version": "Version {version}"
   },
   "common": {
     "comingLater": "Coming in a later version",

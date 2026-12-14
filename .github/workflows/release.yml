@@ -1,0 +1,106 @@
+name: Release
+
+# Publishing a GitHub release (tag vX.Y.Z) deploys it to https://wallwriting.app.
+# Running this workflow by hand from a release tag puts that release back
+# (a rollback), using the files attached to it. See docs/deployment.md.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# One production deploy at a time, in order; never cancelled halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Every check, Playwright included, then the build, from the release tag.
+  build:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # attach the built site to the release
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      # The version shown in the app: the release tag.
+      - run: echo "NUXT_PUBLIC_APP_VERSION=$TAG" >> "$GITHUB_ENV"
+      - run: pnpm build
+
+      - run: pnpm --filter @wallwriting/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @wallwriting/web test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7
+
+      # Attached to the release, so a rollback can deploy exactly these files.
+      - name: Attach the built site to the release
+        working-directory: apps/web/.output/public
+        run: |
+          zip -qr "$RUNNER_TEMP/wallwriting-$TAG.zip" .
+          gh release upload "$TAG" "$RUNNER_TEMP/wallwriting-$TAG.zip" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    name: Deploy production
+    needs: build
+    # Runs after a successful build, or on its own for a rollback.
+    if: ${{ !cancelled() && (needs.build.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: read
+      id-token: write # sign in to AWS (OIDC)
+    env:
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+    steps:
+      - name: Check this is a release tag
+        if: github.ref_type != 'tag'
+        run: |
+          echo "Run this workflow from a release tag (Use workflow from → Tags), not a branch." >&2
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          sparse-checkout: scripts
+
+      - name: Download the release's built site
+        run: |
+          gh release download "$TAG" --pattern "wallwriting-$TAG.zip" --dir "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP/wallwriting-$TAG.zip" -d site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - run: scripts/deploy.sh site "${{ vars.S3_BUCKET }}"

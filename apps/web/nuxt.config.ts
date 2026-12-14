@@ -7,6 +7,14 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  runtimeConfig: {
+    public: {
+      // Shown in the top bar. Deploys set NUXT_PUBLIC_APP_VERSION to the release
+      // tag or the commit (docs/tech/hosting.md, decision 10).
+      appVersion: 'dev',
+    },
+  },
+
   app: {
     head: {
       // Android: the on-screen keyboard shrinks the page instead of covering its

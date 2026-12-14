@@ -2,7 +2,7 @@
 // rule 5): measures with the loaded fonts on a canvas, at one pixel per point,
 // as slides are drawn. Measurements change once fonts finish loading, so
 // `fontsVersion` changes then, and the checks run again.
-import type { MeasureFont, TextMeasurer } from '@rock-and-scroll/core'
+import type { MeasureFont, TextMeasurer } from '@wallwriting/core'
 
 export const fontsVersion = ref(0)
 

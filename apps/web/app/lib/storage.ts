@@ -1,7 +1,7 @@
 // What the website keeps on the device (docs/tech/device-storage.md): IndexedDB
 // through `idb`. My presets and the last used settings so far; recovery copies
 // of presentations come later.
-import type { PartialSettings, Preset } from '@rock-and-scroll/core'
+import type { PartialSettings, Preset } from '@wallwriting/core'
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 
 /** The last used settings: the chosen preset plus this presentation's changes (decision 7). */
@@ -18,7 +18,7 @@ interface Schema extends DBSchema {
 let db: Promise<IDBPDatabase<Schema>> | null = null
 
 function open() {
-  db ??= openDB<Schema>('rock-and-scroll', 1, {
+  db ??= openDB<Schema>('wallwriting', 1, {
     upgrade(database) {
       database.createObjectStore('presets', { keyPath: 'id' })
       database.createObjectStore('state')

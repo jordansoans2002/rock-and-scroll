@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
-import type { SongItem } from '@rock-and-scroll/core'
+import type { SongItem } from '@wallwriting/core'
 import { useEditorStore } from '~/stores/editor'
 
 const { t } = useI18n()

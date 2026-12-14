@@ -360,7 +360,7 @@ test.describe('My presets', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(
         JSON.stringify({
-          kind: 'rock-and-scroll-preset',
+          kind: 'wallwriting-preset',
           formatVersion: 1,
           name: 'Youth',
           settings: { background: 'FFFFFF', layout: 'stacked' },

@@ -7,7 +7,7 @@ import {
   versionStyleOf,
   type SongSettings,
   type VersionTextSettings,
-} from '@rock-and-scroll/core'
+} from '@wallwriting/core'
 import { asCentimetres, asHexColour, useSetting } from '~/composables/useSetting'
 import { useEditorStore } from '~/stores/editor'
 

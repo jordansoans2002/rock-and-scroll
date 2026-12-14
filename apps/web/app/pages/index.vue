@@ -61,7 +61,7 @@ const rightTabs = computed(() => [
 
 // The left panel's width, in px, remembered. It never squeezes the lyrics below
 // one box: the room left for it depends on whether the right panel is open.
-const leftWidth = useLocalStorage('rock-and-scroll:left-panel-width', EDITOR_WIDTHS.leftPanel)
+const leftWidth = useLocalStorage('wallwriting:left-panel-width', EDITOR_WIDTHS.leftPanel)
 const columnsRow = useTemplateRef<HTMLElement>('columnsRow')
 const { width: rowWidth } = useElementSize(columnsRow)
 const leftMax = computed(() =>
@@ -173,7 +173,7 @@ const slides = computed(() => editor.preview.slides)
           id="editor-rows"
           orientation="vertical"
           :items="rows"
-          auto-save-id="rock-and-scroll:editor-rows"
+          auto-save-id="wallwriting:editor-rows"
           class="min-h-0 flex-1"
           :ui="{
             handle:

@@ -37,12 +37,12 @@ export function themeXml(fontFace: string): string {
   const effect = '<a:effectStyle><a:effectLst/></a:effectStyle>'
   return (
     XML_HEADER +
-    `<a:theme xmlns:a="${NS.a}" name="Rock and Scroll"><a:themeElements>` +
-    '<a:clrScheme name="Rock and Scroll">' +
+    `<a:theme xmlns:a="${NS.a}" name="Wall Writing"><a:themeElements>` +
+    '<a:clrScheme name="Wall Writing">' +
     COLOURS.map(([n, v]) => `<a:${n}><a:srgbClr val="${v}"/></a:${n}>`).join('') +
     '</a:clrScheme>' +
-    `<a:fontScheme name="Rock and Scroll"><a:majorFont>${font}</a:majorFont><a:minorFont>${font}</a:minorFont></a:fontScheme>` +
-    '<a:fmtScheme name="Rock and Scroll">' +
+    `<a:fontScheme name="Wall Writing"><a:majorFont>${font}</a:majorFont><a:minorFont>${font}</a:minorFont></a:fontScheme>` +
+    '<a:fmtScheme name="Wall Writing">' +
     `<a:fillStyleLst>${fill}${fill}${fill}</a:fillStyleLst>` +
     `<a:lnStyleLst>${line}${line}${line}</a:lnStyleLst>` +
     `<a:effectStyleLst>${effect}${effect}${effect}</a:effectStyleLst>` +

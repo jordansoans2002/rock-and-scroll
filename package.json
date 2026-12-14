@@ -1,5 +1,5 @@
 {
-  "name": "rock-and-scroll",
+  "name": "wallwriting",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.3.0",
@@ -8,7 +8,7 @@
     "pnpm": ">=12.3 <13"
   },
   "scripts": {
-    "dev": "pnpm --filter @rock-and-scroll/web dev",
+    "dev": "pnpm --filter @wallwriting/web dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint && prettier --check .",
     "format": "prettier --write .",

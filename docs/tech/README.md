@@ -1,6 +1,6 @@
 # Tech decisions
 
-These files describe **how** the rebuilt Rock and Scroll is built, one topic per file. **What** it does is in [../features/](../features/README.md), and the build order is in [../roadmap.md](../roadmap.md).
+These files describe **how** the rebuilt Wall Writing is built, one topic per file. **What** it does is in [../features/](../features/README.md), and the build order is in [../roadmap.md](../roadmap.md).
 
 Statuses match the feature files: **Decided**, **Later**, **To discuss**, **Dropped**.
 
@@ -25,7 +25,7 @@ Statuses match the feature files: **Decided**, **Later**, **To discuss**, **Drop
 
 **Later phases**
 - Phase 2: display windows on chosen screens; reload safety (offline app files)
-- Phase 3: database, sign-in provider, server hosting, API design, search across scripts, email sending, error reporting, PPT import, domain (worship.man-behind.com to confirm)
+- Phase 3: database, sign-in provider, server hosting, API design, search across scripts, email sending, error reporting, PPT import
 - Phase 6: Capacitor setup, sync protocol for offline songbooks
 - Phase 7: live sessions over WebSocket
 - Phase 8: Electron or Tauri, PowerPoint helper, local Wi-Fi server and pairing

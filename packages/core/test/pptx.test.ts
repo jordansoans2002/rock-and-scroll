@@ -83,7 +83,7 @@ describe('readFontInfo', () => {
 })
 
 describe('renameFont', () => {
-  const renamed = renameFont(FONT, 'RnS Test Kannada')
+  const renamed = renameFont(FONT, 'WW Test Kannada')
 
   /** Sum of big-endian 32-bit words over the bytes, zero-padded. */
   function sum(bytes: Uint8Array): number {
@@ -98,8 +98,8 @@ describe('renameFont', () => {
   it('changes the family, full and PostScript names and nothing else', () => {
     const before = readFontInfo(FONT)
     const after = readFontInfo(renamed)
-    expect(after.family).toBe('RnS Test Kannada')
-    expect(after.fullName).toBe(before.fullName.replace('Noto Sans Kannada', 'RnS Test Kannada'))
+    expect(after.family).toBe('WW Test Kannada')
+    expect(after.fullName).toBe(before.fullName.replace('Noto Sans Kannada', 'WW Test Kannada'))
     expect(after.style).toBe(before.style)
     expect(after.fsType).toBe(before.fsType)
     expect(after.panose).toEqual(before.panose)

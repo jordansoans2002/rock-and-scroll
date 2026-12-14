@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Temporary page for the Phase 1 typing test (docs/tech/lyrics-editor.md).
 // Remove once the test is done. Its text is not translated, unlike real screens.
-import { classifyLine } from '@rock-and-scroll/core'
+import { classifyLine } from '@wallwriting/core'
 import type { CursorPosition } from '~/components/LyricsEditor.vue'
 import type { LineWarning } from '~/lib/lyrics-editor/decorations'
 

@@ -1,4 +1,4 @@
-import { FORMAT_VERSION, type PartialSettings, type Preset } from '@rock-and-scroll/core'
+import { FORMAT_VERSION, type PartialSettings, type Preset } from '@wallwriting/core'
 import { defineStore } from 'pinia'
 import { newId } from '~/lib/id'
 import { storage } from '~/lib/storage'

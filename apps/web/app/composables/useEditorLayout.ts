@@ -31,7 +31,7 @@ export function useEditorLayout() {
   const left = useState<LeftPanel | null>('editor-left-panel', () => 'songs')
   const right = useState<RightPanel | null>('editor-right-panel', () => null)
   const drawer = useState<'left' | 'right' | null>('editor-drawer', () => null)
-  const previewOpen = useLocalStorage('rock-and-scroll:preview-open', true)
+  const previewOpen = useLocalStorage('wallwriting:preview-open', true)
 
   // Phone layout (drawers): screens under 1024 px, where edge panels would leave
   // too little room even for one lyrics box, and phones turned sideways.

@@ -25,7 +25,7 @@ describe('preset files', () => {
 
   it('leaves out bad values and settings a preset may not set', () => {
     const text = JSON.stringify({
-      kind: 'rock-and-scroll-preset',
+      kind: 'wallwriting-preset',
       formatVersion: 1,
       name: '  ',
       settings: { background: 'red', layout: 'stacked', gap: 20 },

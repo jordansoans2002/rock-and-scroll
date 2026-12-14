@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { presetFromFile, presetToFile, type Preset } from '@rock-and-scroll/core'
+import { presetFromFile, presetToFile, type Preset } from '@wallwriting/core'
 import { useEditorStore } from '~/stores/editor'
 import { usePresetsStore } from '~/stores/presets'
 

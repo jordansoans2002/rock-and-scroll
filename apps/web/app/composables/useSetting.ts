@@ -1,9 +1,4 @@
-import {
-  resolveSettings,
-  settingsForItem,
-  type SettingKey,
-  type Settings,
-} from '@rock-and-scroll/core'
+import { resolveSettings, settingsForItem, type SettingKey, type Settings } from '@wallwriting/core'
 import { useEditorStore } from '~/stores/editor'
 
 /** How a setting is shown in its control, when that differs from how it's stored. */

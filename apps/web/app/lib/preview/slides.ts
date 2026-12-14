@@ -12,7 +12,7 @@ import {
   type SettingsContext,
   type SongWarning,
   type TextMeasurer,
-} from '@rock-and-scroll/core'
+} from '@wallwriting/core'
 
 export type PreviewWarning = SongSlideWarning | LayoutWarning | FitWarning
 

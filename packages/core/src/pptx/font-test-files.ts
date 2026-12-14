@@ -10,7 +10,7 @@ import { readFontInfo, renameFont } from './font'
 import { writePptx, type FontEmbedding, type PptxSlide } from './writer'
 
 /** The test copy's family name. Noto's licence (OFL) has no reserved names, so renaming is allowed. */
-export const FONT_TEST_FAMILY = 'RnS Test Kannada'
+export const FONT_TEST_FAMILY = 'WW Test Kannada'
 
 export const FONT_TEST_LINES = ['ಯೇಸು ನನ್ನ ರಕ್ಷಕ', 'ಸ್ತೋತ್ರ ಹಾಡುವೆನು', 'ಕ್ಷ ತ್ರ ಜ್ಞ ಶ್ರೀ ರ್ಯ ಕೃ']
 
@@ -92,7 +92,7 @@ export function buildFontTestFiles(font: Uint8Array, created?: Date): FontTestFi
     bytes: writePptx({
       width: 960,
       height: 540,
-      title: `Rock and Scroll font test – ${label}`,
+      title: `Wall Writing font test – ${label}`,
       slides: [slide(renamed ? FONT_TEST_FAMILY : realFamily, label)],
       ...(embedding === 'none'
         ? {}

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Rock and Scroll"
+    "name": "Wall Writing"
   },
   "common": {
     "comingLater": "Coming in a later version",
@@ -36,7 +36,7 @@
     "importedSome": "Imported “{name}”. Left out settings it couldn't use: {dropped}.",
     "importError": {
       "not-json": "That file isn't a preset file.",
-      "not-a-preset": "That file isn't a Rock and Scroll preset."
+      "not-a-preset": "That file isn't a Wall Writing preset."
     },
     "problem": {
       "empty": "A preset needs a name.",

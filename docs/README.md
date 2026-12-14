@@ -1,6 +1,6 @@
-# Rock and Scroll documentation
+# Wall Writing documentation
 
-Rock and Scroll is being rebuilt from scratch, designed from the requirements and features below.
+Wall Writing is being rebuilt from scratch, designed from the requirements and features below.
 
 | Doc | What it covers |
 | --- | --- |

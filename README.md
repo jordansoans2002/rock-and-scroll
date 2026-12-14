@@ -1,4 +1,4 @@
-# Rock and Scroll
+# Wall Writing
 
 A lyrics app for churches: read song lyrics, and build presentations that are shown from the app or exported to PowerPoint.
 

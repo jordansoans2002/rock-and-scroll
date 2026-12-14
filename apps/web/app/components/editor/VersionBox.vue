@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SelectItem } from '@nuxt/ui'
-import { detectSections, type SongItem } from '@rock-and-scroll/core'
+import { detectSections, type SongItem } from '@wallwriting/core'
 import { lyricLineFits } from '~/lib/preview/slides'
 import { useEditorStore } from '~/stores/editor'
 

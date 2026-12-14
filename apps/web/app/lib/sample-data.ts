@@ -2,7 +2,7 @@
 // typed in and kept. The Kannada and Hindi lyrics are simple placeholder text
 // written for this; the English hymns are in the public domain. Amazing Grace is
 // numbered the way lyrics copied from websites usually are, to try Detect sections.
-import type { Presentation, Song, SongItem } from '@rock-and-scroll/core'
+import type { Presentation, Song, SongItem } from '@wallwriting/core'
 import { newId } from '~/lib/id'
 
 function song(

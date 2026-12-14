@@ -102,5 +102,7 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ap-south-1
+          # Fail at once: a refused sign-in is a setup mistake, not a passing glitch.
+          retry-max-attempts: 1
 
       - run: scripts/deploy.sh site "${{ vars.S3_BUCKET }}"

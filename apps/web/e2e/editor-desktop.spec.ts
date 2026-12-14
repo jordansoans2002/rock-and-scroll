@@ -373,3 +373,25 @@ test.describe('My presets', () => {
     await expect(dialog.getByRole('textbox', { name: 'Preset name' })).toHaveCount(2)
   })
 })
+
+test('title slide, footer and section label options change the slides', async ({ page }) => {
+  await page
+    .getByRole('navigation', { name: 'Right panels' })
+    .getByRole('button', { name: 'Presentation settings' })
+    .click()
+  const panel = page.locator('#panel-presentation-settings')
+  const slides = page.getByRole('region', { name: 'Preview' }).locator('.slide')
+
+  // The title slide shows the songbook number under the title.
+  await expect(slides.first()).toContainText('KH 112')
+  await expect(slides).toHaveCount(8)
+  await panel.getByRole('switch', { name: 'Show a title slide' }).click()
+  await expect(slides).toHaveCount(7)
+
+  await panel.getByRole('switch', { name: 'Show a footer' }).click()
+  await panel.getByRole('switch', { name: 'Footer: Slide number (3 / 8)' }).click()
+  await expect(slides.first()).toContainText('KH 112 · 1 / 7')
+
+  await panel.getByRole('switch', { name: 'Section label on slides' }).click()
+  await expect(slides.nth(1)).toContainText('Chorus')
+})

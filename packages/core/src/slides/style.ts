@@ -9,7 +9,7 @@ import type { SlideStyle, TitleStyle, VersionStyle } from './layout'
 
 /** Line spacing, as a multiple of the font size, for English letters and for Indian scripts. */
 export const DEFAULT_LINE_SPACING = 1.2
-const INDIC_LINE_SPACING = 1.5
+const INDIC_LINE_SPACING = 1.3
 
 /** Points in a centimetre. */
 export const PT_PER_CM = 72 / 2.54
@@ -46,22 +46,33 @@ export function slideStyleFrom(values: Settings): SlideStyle {
     ],
     maxLines: values.maxLines,
     smallestSize: values.smallestSize,
+    footerSpace: values.footer ? footerHeight(values) + FOOTER_GAP : 0,
   }
 }
 
-/** The title slide's text from settings values. */
-export function titleStyleFrom(values: Settings): TitleStyle {
+/** Space between the footer and the lyrics above it, in points. */
+const FOOTER_GAP = 8
+
+/** The footer's height: one line at its size. */
+export function footerHeight(values: Pick<Settings, 'footerSize'>): number {
+  return Math.round(values.footerSize * 1.3 * 10) / 10
+}
+
+/** The default font and language tag for some text, from its script. */
+export function fontForText(text: string): { font: string; lang: string } {
+  const { font, lang } = SCRIPT_DEFAULTS[detectScript(text) ?? 'latin']
+  return { font, lang }
+}
+
+/** The title slide's text from settings values, with a font for the title's script. */
+export function titleStyleFrom(values: Settings, title = ''): TitleStyle {
   return {
-    font: 'Noto Sans',
+    ...fontForText(title),
     size: values.titleSize,
     colour: values.titleColour,
     bold: true,
-    lang: 'en-US',
   }
 }
-
-export const DEFAULT_SLIDE_STYLE: SlideStyle = slideStyleFrom(appDefaults())
-export const DEFAULT_TITLE_STYLE: TitleStyle = titleStyleFrom(appDefaults())
 
 /**
  * Default font, language tag and line spacing for each script: Noto fonts,
@@ -80,6 +91,9 @@ const SCRIPT_DEFAULTS: Record<Script, { font: string; lang: string; lineSpacing?
   gurmukhi: { font: 'Noto Sans Gurmukhi', lang: 'pa-IN', lineSpacing: INDIC_LINE_SPACING },
   odia: { font: 'Noto Sans Oriya', lang: 'or-IN', lineSpacing: INDIC_LINE_SPACING },
 }
+
+export const DEFAULT_SLIDE_STYLE: SlideStyle = slideStyleFrom(appDefaults())
+export const DEFAULT_TITLE_STYLE: TitleStyle = titleStyleFrom(appDefaults())
 
 /** Language tags for languages that share a script with others. */
 const LANGUAGE_TAGS: Record<string, string> = {

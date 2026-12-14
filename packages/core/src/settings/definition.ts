@@ -53,10 +53,31 @@ export const SETTINGS = {
   maxLines: setting(z.number().int().min(1).max(50).nullable(), null, LOOK),
   smallestSize: setting(points(400), 24, LOOK),
 
-  // Extra slides
+  // Title slide (docs/features/slides.md#styling)
   titleSlide: setting(z.boolean(), true, LOOK),
   titleSize: setting(points(400), 54, LOOK),
   titleColour: setting(colour, 'FFFFFF', LOOK),
+  titleShowSongbook: setting(z.boolean(), true, LOOK),
+  /** Lyricist and composer. */
+  titleShowCredits: setting(z.boolean(), true, LOOK),
+  titleShowCopyright: setting(z.boolean(), false, LOOK),
+
+  // Footer: small text at the bottom of lyrics slides
+  footer: setting(z.boolean(), false, LOOK),
+  footerSize: setting(points(100), 14, LOOK),
+  footerColour: setting(colour, 'A1A1AA', LOOK),
+  footerShowTitle: setting(z.boolean(), true, LOOK),
+  footerShowSongbook: setting(z.boolean(), true, LOOK),
+  /** Copyright, or the CCLI number when there's no copyright. */
+  footerShowCopyright: setting(z.boolean(), false, LOOK),
+  footerShowSlideNumber: setting(z.boolean(), false, LOOK),
+
+  /** The section label (e.g. "Chorus") in a corner of each slide. */
+  sectionLabel: setting(z.boolean(), false, LOOK),
+
+  // The whole presentation (used by the export and the live display)
+  blankBetweenSongs: setting(z.boolean(), true, LOOK),
+  fade: setting(z.boolean(), true, LOOK),
 
   // How lyrics fit (saved on the song; docs/features/slides.md)
   layout: setting(z.enum(['stacked', 'sideBySide', 'lineByLine']), 'stacked', FIT),

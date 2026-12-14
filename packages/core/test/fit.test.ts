@@ -6,6 +6,7 @@ const measurer: TextMeasurer = { width: (text, font) => [...text].length * font.
 
 function layout(paragraphs: string[], width = 200, height = 100): SlideLayout {
   const box: SlideBox = {
+    role: 'lyrics',
     version: 0,
     x: 0,
     y: 0,

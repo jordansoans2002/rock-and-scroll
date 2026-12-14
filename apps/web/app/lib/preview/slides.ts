@@ -82,7 +82,7 @@ export function lyricLineFits(preview: PreviewSong, position: 0 | 1): LyricLineF
     if (!source) continue
     for (const fit of slide.lineFits) {
       const box = slide.layout.boxes[fit.box]
-      if (!box || box.version !== position) continue
+      if (!box || box.role !== 'lyrics' || box.version !== position) continue
       const line = source.fromLine + box.lineOffset + fit.paragraph
       if (found.get(line) !== 'wraps') found.set(line, fit.warning)
     }

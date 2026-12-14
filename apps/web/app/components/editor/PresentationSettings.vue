@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { SelectItem } from '@nuxt/ui'
 import { asCentimetres, asHexColour, useSetting } from '~/composables/useSetting'
-import { sampleSetting } from '~/lib/sample-setting'
 import { useEditorStore } from '~/stores/editor'
 import { usePresetsStore } from '~/stores/presets'
 
@@ -70,8 +69,7 @@ const alignments = computed(() => [
 ])
 
 // This presentation's changes for all songs, over the preset
-// (docs/features/settings.md#settings-levels). Footer, blank slide between songs
-// and fade come with the preset slide options.
+// (docs/features/settings.md#settings-levels).
 const s = {
   aspect: useSetting('aspectRatio', 'presentation'),
   background: useSetting('background', 'presentation', asHexColour),
@@ -93,10 +91,34 @@ const s = {
   smallest: useSetting('smallestSize', 'presentation'),
   maxLines: useSetting('maxLines', 'presentation'),
   titleSlide: useSetting('titleSlide', 'presentation'),
-  footer: sampleSetting(false),
-  blankBetween: sampleSetting(true),
-  fade: sampleSetting(true),
+  titleSize: useSetting('titleSize', 'presentation'),
+  titleColour: useSetting('titleColour', 'presentation', asHexColour),
+  footer: useSetting('footer', 'presentation'),
+  footerSize: useSetting('footerSize', 'presentation'),
+  footerColour: useSetting('footerColour', 'presentation', asHexColour),
+  sectionLabel: useSetting('sectionLabel', 'presentation'),
+  blankBetween: useSetting('blankBetweenSongs', 'presentation'),
+  fade: useSetting('fade', 'presentation'),
 }
+
+// What the title slide and the footer show, each on or off.
+const titleParts = [
+  { key: 'titleShowSongbook', label: 'songbook' },
+  { key: 'titleShowCredits', label: 'credits' },
+  { key: 'titleShowCopyright', label: 'copyright' },
+] as const
+const footerParts = [
+  { key: 'footerShowTitle', label: 'songTitle' },
+  { key: 'footerShowSongbook', label: 'songbook' },
+  { key: 'footerShowCopyright', label: 'copyright' },
+  { key: 'footerShowSlideNumber', label: 'slideNumber' },
+] as const
+const parts = Object.fromEntries(
+  [...titleParts, ...footerParts].map((p) => [p.key, useSetting(p.key, 'presentation')]),
+) as Record<
+  (typeof titleParts)[number]['key'] | (typeof footerParts)[number]['key'],
+  ReturnType<typeof useSetting<'footer'>>
+>
 const verticals = computed(() => [
   { label: t('settings.top'), value: 'top' },
   { label: t('settings.middle'), value: 'middle' },
@@ -275,23 +297,113 @@ const versions = computed(() => [
         </EditorSettingsRow>
       </EditorSettingsGroup>
 
-      <EditorSettingsGroup :title="t('presentationSettings.extraSlides')">
+      <EditorSettingsGroup :title="t('presentationSettings.titleSlide')">
         <EditorSettingsRow
-          :label="t('presentationSettings.titleSlide')"
+          :label="t('presentationSettings.showTitleSlide')"
           :changed="s.titleSlide.changed"
           @reset="s.titleSlide.reset"
         >
           <USwitch
             v-model="s.titleSlide.value"
-            :aria-label="t('presentationSettings.titleSlide')"
+            :aria-label="t('presentationSettings.showTitleSlide')"
           />
         </EditorSettingsRow>
+        <template v-if="s.titleSlide.value">
+          <EditorSettingsRow
+            :label="t('presentationSettings.fontSize')"
+            :changed="s.titleSize.changed"
+            @reset="s.titleSize.reset"
+          >
+            <UInputNumber
+              v-model="s.titleSize.value"
+              :min="8"
+              size="sm"
+              class="w-28"
+              :aria-label="`${t('presentationSettings.titleSlide')}: ${t('presentationSettings.fontSize')}`"
+            />
+          </EditorSettingsRow>
+          <EditorSettingsRow
+            :label="t('presentationSettings.textColour')"
+            :changed="s.titleColour.changed"
+            @reset="s.titleColour.reset"
+          >
+            <EditorSettingsColor
+              v-model="s.titleColour.value"
+              :label="`${t('presentationSettings.titleSlide')}: ${t('presentationSettings.textColour')}`"
+            />
+          </EditorSettingsRow>
+          <EditorSettingsRow
+            v-for="p in titleParts"
+            :key="p.key"
+            :label="t(`presentationSettings.part.${p.label}`)"
+            :changed="parts[p.key].changed"
+            @reset="parts[p.key].reset"
+          >
+            <USwitch
+              v-model="parts[p.key].value"
+              :aria-label="`${t('presentationSettings.titleSlide')}: ${t(`presentationSettings.part.${p.label}`)}`"
+            />
+          </EditorSettingsRow>
+        </template>
+      </EditorSettingsGroup>
+
+      <EditorSettingsGroup :title="t('presentationSettings.footer')">
         <EditorSettingsRow
-          :label="t('presentationSettings.footer')"
+          :label="t('presentationSettings.showFooter')"
           :changed="s.footer.changed"
           @reset="s.footer.reset"
         >
-          <USwitch v-model="s.footer.value" :aria-label="t('presentationSettings.footer')" />
+          <USwitch v-model="s.footer.value" :aria-label="t('presentationSettings.showFooter')" />
+        </EditorSettingsRow>
+        <template v-if="s.footer.value">
+          <EditorSettingsRow
+            :label="t('presentationSettings.fontSize')"
+            :changed="s.footerSize.changed"
+            @reset="s.footerSize.reset"
+          >
+            <UInputNumber
+              v-model="s.footerSize.value"
+              :min="6"
+              size="sm"
+              class="w-28"
+              :aria-label="`${t('presentationSettings.footer')}: ${t('presentationSettings.fontSize')}`"
+            />
+          </EditorSettingsRow>
+          <EditorSettingsRow
+            :label="t('presentationSettings.textColour')"
+            :changed="s.footerColour.changed"
+            @reset="s.footerColour.reset"
+          >
+            <EditorSettingsColor
+              v-model="s.footerColour.value"
+              :label="`${t('presentationSettings.footer')}: ${t('presentationSettings.textColour')}`"
+            />
+          </EditorSettingsRow>
+          <EditorSettingsRow
+            v-for="p in footerParts"
+            :key="p.key"
+            :label="t(`presentationSettings.part.${p.label}`)"
+            :changed="parts[p.key].changed"
+            @reset="parts[p.key].reset"
+          >
+            <USwitch
+              v-model="parts[p.key].value"
+              :aria-label="`${t('presentationSettings.footer')}: ${t(`presentationSettings.part.${p.label}`)}`"
+            />
+          </EditorSettingsRow>
+        </template>
+      </EditorSettingsGroup>
+
+      <EditorSettingsGroup :title="t('presentationSettings.extraSlides')">
+        <EditorSettingsRow
+          :label="t('presentationSettings.sectionLabel')"
+          :changed="s.sectionLabel.changed"
+          @reset="s.sectionLabel.reset"
+        >
+          <USwitch
+            v-model="s.sectionLabel.value"
+            :aria-label="t('presentationSettings.sectionLabel')"
+          />
         </EditorSettingsRow>
         <EditorSettingsRow
           :label="t('presentationSettings.blankBetween')"
@@ -303,9 +415,6 @@ const versions = computed(() => [
             :aria-label="t('presentationSettings.blankBetween')"
           />
         </EditorSettingsRow>
-      </EditorSettingsGroup>
-
-      <EditorSettingsGroup :title="t('presentationSettings.display')">
         <EditorSettingsRow
           :label="t('presentationSettings.fade')"
           :changed="s.fade.changed"

@@ -188,11 +188,20 @@
     "smallestSize": "Smallest size",
     "maxLines": "Most lines on a slide",
     "noLimit": "No limit",
-    "extraSlides": "Extra slides",
+    "extraSlides": "More",
     "titleSlide": "Title slide",
+    "showTitleSlide": "Show a title slide",
     "footer": "Footer",
+    "showFooter": "Show a footer",
+    "part": {
+      "songbook": "Songbook and number",
+      "credits": "Lyricist and composer",
+      "copyright": "Copyright or CCLI",
+      "songTitle": "Song title",
+      "slideNumber": "Slide number (3 / 8)"
+    },
+    "sectionLabel": "Section label on slides",
     "blankBetween": "Blank slide between songs",
-    "display": "Display",
     "fade": "Fade between slides"
   },
   "songSettings": {

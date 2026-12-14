@@ -155,8 +155,10 @@ describe('song styles', () => {
     expect(versionStyleOf(item.song, 'kn')).toMatchObject({
       font: 'Noto Sans Kannada',
       lang: 'kn-IN',
+      lineSpacing: 1.3,
     })
     expect(versionStyleOf(item.song, 'en')).toMatchObject({
+      lineSpacing: 1.2,
       font: 'Noto Sans',
       size: 30,
       bold: true,

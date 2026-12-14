@@ -53,10 +53,16 @@ export interface SlideStyle {
   maxLines: number | null
   /** Smallest font size; songs below it get a warning. */
   smallestSize: number
+  /** Space kept free at the bottom of the content area, for the footer, in points. */
+  footerSpace: number
 }
 
+/** What a text box holds. */
+export type BoxRole = 'lyrics' | 'title' | 'details' | 'footer' | 'label'
+
 export interface SlideBox {
-  /** Which shown version the text is from. */
+  role: BoxRole
+  /** Which shown version the text is from (lyrics boxes; 0 for the others). */
   version: 0 | 1
   /** Position and size in points, from the slide's top left. */
   x: number
@@ -134,7 +140,7 @@ export function layoutSlide(
     x: style.margin,
     y: style.margin,
     width: style.width - 2 * style.margin,
-    height: style.height - 2 * style.margin,
+    height: style.height - 2 * style.margin - style.footerSpace,
   }
   const shown = ([0, 1] as const).filter((i) => versions[i] !== null)
   const warnings = new Set<LayoutWarning>()
@@ -154,6 +160,7 @@ export function layoutSlide(
     if (size < style.smallestSize) warnings.add('below-smallest')
     if (paragraphs.length * lineSpacing > rect.height + 0.5) warnings.add('too-tall')
     return {
+      role: 'lyrics',
       version: index,
       ...rect,
       paragraphs,
@@ -270,38 +277,81 @@ export interface TitleStyle {
   lang: string
 }
 
-/** Lays out a song's title slide: the title, centred in the content area. */
+/** Smaller lines under the title: songbook, credits, copyright. */
+export interface TitleDetails {
+  lines: string[]
+  font: string
+  lang: string
+}
+
+/** Detail lines are this share of the title's size. */
+const DETAIL_SCALE = 0.45
+
+/**
+ * Lays out a song's title slide: the title, and any detail lines below it,
+ * centred together in the content area.
+ */
 export function layoutTitleSlide(
   title: string,
   titleStyle: TitleStyle,
   style: SlideStyle,
+  details?: TitleDetails,
 ): SlideLayout {
-  const size = titleStyle.size
+  const width = style.width - 2 * style.margin
+  const height = style.height - 2 * style.margin
+  const titleSpacing = Math.round(titleStyle.size * 1.15 * 10) / 10
+  const detailSize = Math.round(titleStyle.size * DETAIL_SCALE)
+  const detailSpacing = Math.round(detailSize * 1.3 * 10) / 10
+  const detailLines = details?.lines ?? []
+  const gap = detailLines.length > 0 ? Math.round(titleStyle.size * 0.4) : 0
+  const block = titleSpacing + gap + detailLines.length * detailSpacing
+  const top = style.margin + Math.max(0, (height - block) / 2)
+
+  const base = {
+    version: 0 as const,
+    x: style.margin,
+    width,
+    lineOffset: 0,
+    colour: titleStyle.colour,
+    background: null,
+    align: 'center' as const,
+    italic: false,
+  }
+  const boxes: SlideBox[] = [
+    {
+      ...base,
+      role: 'title',
+      y: top,
+      height: titleSpacing,
+      paragraphs: [title],
+      font: titleStyle.font,
+      size: titleStyle.size,
+      lineSpacing: titleSpacing,
+      lang: titleStyle.lang,
+      anchor: 'middle',
+      bold: titleStyle.bold,
+    },
+  ]
+  if (details && detailLines.length > 0) {
+    boxes.push({
+      ...base,
+      role: 'details',
+      y: top + titleSpacing + gap,
+      height: detailLines.length * detailSpacing,
+      paragraphs: detailLines,
+      font: details.font,
+      size: detailSize,
+      lineSpacing: detailSpacing,
+      lang: details.lang,
+      anchor: 'top',
+      bold: false,
+    })
+  }
   return {
     width: style.width,
     height: style.height,
     background: style.background,
-    boxes: [
-      {
-        version: 0,
-        x: style.margin,
-        y: style.margin,
-        width: style.width - 2 * style.margin,
-        height: style.height - 2 * style.margin,
-        paragraphs: [title],
-        lineOffset: 0,
-        font: titleStyle.font,
-        size,
-        lineSpacing: Math.round(size * 1.15 * 10) / 10,
-        colour: titleStyle.colour,
-        background: null,
-        lang: titleStyle.lang,
-        align: 'center',
-        anchor: 'middle',
-        bold: titleStyle.bold,
-        italic: false,
-      },
-    ],
+    boxes,
     warnings: [],
   }
 }

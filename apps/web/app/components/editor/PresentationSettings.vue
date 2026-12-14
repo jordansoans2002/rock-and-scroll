@@ -1,20 +1,68 @@
 <script setup lang="ts">
+import type { SelectItem } from '@nuxt/ui'
 import { asCentimetres, asHexColour, useSetting } from '~/composables/useSetting'
 import { sampleSetting } from '~/lib/sample-setting'
+import { useEditorStore } from '~/stores/editor'
+import { usePresetsStore } from '~/stores/presets'
 
 // Presentation settings: the preset and how every slide looks
-// (docs/tech/ui.md#screen-layout, docs/features/settings.md). The preset
-// picker is a sample until My presets.
+// (docs/tech/ui.md#screen-layout, docs/features/settings.md).
 const { t } = useI18n()
 
-type PresetId = 'appDefault' | 'sundayDark' | 'youthLight'
-const preset = ref<PresetId>('sundayDark')
-const presets = computed(() =>
-  (['appDefault', 'sundayDark', 'youthLight'] satisfies PresetId[]).map((id) => ({
-    label: t(`presentationSettings.presets.${id}`),
-    value: id,
-  })),
-)
+const toast = useToast()
+const editor = useEditorStore()
+const presetsStore = usePresetsStore()
+
+// The preset picker: the app defaults, My presets, then the preset actions
+// (docs/features/settings.md#presets).
+const APP = '__app__'
+const SAVE_NEW = '__save_new__'
+const UPDATE = '__update__'
+const MANAGE = '__manage__'
+
+const saveOpen = ref(false)
+const manageOpen = ref(false)
+
+const presetItems = computed<SelectItem[]>(() => [
+  { label: t('presets.appDefaults'), value: APP },
+  ...presetsStore.sorted.map((p) => ({ label: p.name, value: p.id })),
+  { type: 'separator' },
+  { label: t('presets.saveAsNew'), value: SAVE_NEW, icon: 'i-lucide-plus' },
+  ...(editor.preset && editor.hasChanges
+    ? [
+        {
+          label: t('presets.update', { name: editor.preset.name }),
+          value: UPDATE,
+          icon: 'i-lucide-save',
+        },
+      ]
+    : []),
+  { label: t('presets.manage'), value: MANAGE, icon: 'i-lucide-settings-2' },
+])
+
+async function pickPreset(value: string) {
+  if (value === SAVE_NEW) saveOpen.value = true
+  else if (value === MANAGE) manageOpen.value = true
+  else if (value === UPDATE) {
+    const name = editor.preset?.name ?? ''
+    await editor.updatePreset()
+    toast.add({ title: t('presets.updated', { name }), icon: 'i-lucide-save' })
+  } else {
+    const id = value === APP ? null : value
+    if (id === editor.presentationSettings.presetId) return
+    // Choosing a preset drops this presentation's changes, with Undo.
+    const hadChanges = editor.hasChanges
+    const undo = editor.choosePreset(id)
+    if (hadChanges) {
+      toast.add({
+        title: t('presets.changesDropped'),
+        duration: 8000,
+        actions: [{ label: t('common.undo'), color: 'neutral', variant: 'outline', onClick: undo }],
+      })
+    }
+  }
+}
+
 const alignments = computed(() => [
   { label: t('settings.left'), value: 'left' },
   { label: t('settings.centre'), value: 'center' },
@@ -68,19 +116,16 @@ const versions = computed(() => [
     />
     <div class="flex shrink-0 gap-2 border-b border-default px-4 py-3">
       <USelect
-        v-model="preset"
-        :items="presets"
+        :model-value="editor.presentationSettings.presetId ?? APP"
+        :items="presetItems"
         class="flex-1"
+        :ui="{ content: 'min-w-fit' }"
         :aria-label="t('presentationSettings.preset')"
+        @update:model-value="pickPreset($event as string)"
       />
-      <UTooltip :text="t('common.comingLater')">
-        <span>
-          <UButton color="neutral" variant="outline" disabled>
-            {{ t('presentationSettings.savePreset') }}
-          </UButton>
-        </span>
-      </UTooltip>
     </div>
+    <EditorSavePreset v-model:open="saveOpen" />
+    <EditorManagePresets v-model:open="manageOpen" />
 
     <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
       <EditorSettingsGroup :title="t('presentationSettings.slide')">

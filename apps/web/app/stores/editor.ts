@@ -20,6 +20,8 @@ import {
 import { newId } from '~/lib/id'
 import { browserMeasurer, fontsVersion } from '~/lib/measure'
 import { previewSong } from '~/lib/preview/slides'
+import { storage } from '~/lib/storage'
+import { usePresetsStore } from '~/stores/presets'
 import { defineStore } from 'pinia'
 import { sampleRecent, samplePresentation, type RecentPresentation } from '~/lib/sample-data'
 
@@ -67,8 +69,89 @@ export const useEditorStore = defineStore('editor', () => {
   const presentationSettings = computed(
     () => (presentation.value.settings ??= { presetId: null, changes: {} }),
   )
-  /** The chosen preset's settings; the app defaults until presets exist (step 3). */
-  const presetSettings = computed<PartialSettings>(() => ({}))
+  const presets = usePresetsStore()
+  /** The chosen preset; null for the app defaults. */
+  const preset = computed(() => presets.byId(presentationSettings.value.presetId) ?? null)
+  const presetSettings = computed<PartialSettings>(() => preset.value?.settings ?? {})
+  const hasChanges = computed(() => Object.keys(presentationSettings.value.changes).length > 0)
+
+  /**
+   * Chooses a preset (null for the app defaults). This presentation's changes
+   * are dropped; returns a function that puts back what was there (for Undo).
+   */
+  function choosePreset(id: string | null): () => void {
+    const before = structuredClone(toRaw(presentationSettings.value))
+    presentation.value.settings = { presetId: id, changes: {} }
+    return () => {
+      presentation.value.settings = before
+    }
+  }
+
+  /** Saves the preset and this presentation's changes as a new preset, and chooses it. */
+  async function saveAsNewPreset(name: string) {
+    const created = await presets.create(name, {
+      ...presetSettings.value,
+      ...presentationSettings.value.changes,
+    })
+    presentation.value.settings = { presetId: created.id, changes: {} }
+  }
+
+  /** Moves this presentation's changes into the chosen preset. */
+  async function updatePreset() {
+    const chosen = preset.value
+    if (!chosen) return
+    await presets.update(chosen.id, {
+      settings: { ...chosen.settings, ...presentationSettings.value.changes },
+    })
+    presentationSettings.value.changes = {}
+  }
+
+  /**
+   * Deletes a preset. If it's the chosen one, its settings become this
+   * presentation's changes, so the slides stay as they were.
+   */
+  async function deletePreset(id: string): Promise<() => Promise<void>> {
+    const before = structuredClone(toRaw(presentationSettings.value))
+    if (before.presetId === id) {
+      presentation.value.settings = {
+        presetId: null,
+        changes: { ...presetSettings.value, ...before.changes },
+      }
+    }
+    const undo = await presets.remove(id)
+    return async () => {
+      await undo()
+      presentation.value.settings = before
+    }
+  }
+
+  // Last used settings (docs/tech/settings-model.md, decision 7): restored on
+  // opening, then kept as they change.
+  const restored = ref(false)
+  async function restoreSettings() {
+    if (restored.value) return
+    await presets.load()
+    const last = await storage.lastUsedSettings()
+    if (last) {
+      presentation.value.settings = {
+        presetId: presets.byId(last.presetId) ? last.presetId : null,
+        changes: last.changes,
+      }
+    }
+    restored.value = true
+  }
+  watch(
+    () => presentation.value.settings,
+    (settings) => {
+      if (restored.value && settings) {
+        void storage.saveLastUsedSettings({
+          presetId: settings.presetId,
+          changes: settings.changes,
+        })
+      }
+    },
+    { deep: true },
+  )
   const context = computed<SettingsContext>(() => ({
     preset: presetSettings.value,
     presentation: presentationSettings.value.changes,
@@ -326,7 +409,14 @@ export const useEditorStore = defineStore('editor', () => {
     selectedId,
     selected,
     presentationSettings,
+    preset,
     presetSettings,
+    hasChanges,
+    choosePreset,
+    saveAsNewPreset,
+    updatePreset,
+    deletePreset,
+    restoreSettings,
     context,
     breakMarkerOf,
     setPresentationSetting,

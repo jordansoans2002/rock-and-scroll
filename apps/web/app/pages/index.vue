@@ -15,6 +15,8 @@ useHead({
 })
 
 const editor = useEditorStore()
+// My presets and the last used settings, from this device.
+onMounted(() => void editor.restoreSettings())
 const { left, right, drawer, previewOpen, isPhone, openDrawer } = useEditorLayout()
 
 // Phones: the preview minimises itself while the on-screen keyboard is open,

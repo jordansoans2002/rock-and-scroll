@@ -284,3 +284,92 @@ test('presentation settings change every song; Style for this song changes one',
   await expect(firstSlide).toHaveCSS('width', '720px')
   await expect(song.getByRole('button', { name: 'Reset: Margins' })).toHaveCount(0)
 })
+
+test.describe('My presets', () => {
+  test.beforeEach(async ({ page }) => {
+    await page
+      .getByRole('navigation', { name: 'Right panels' })
+      .getByRole('button', { name: 'Presentation settings' })
+      .click()
+  })
+
+  const picker = (page: import('@playwright/test').Page) =>
+    page.locator('#panel-presentation-settings').getByRole('combobox', { name: 'Preset' })
+
+  async function pick(page: import('@playwright/test').Page, option: string | RegExp) {
+    await picker(page).click()
+    await page.getByRole('option', { name: option }).click()
+  }
+
+  test('save as new, reopen with it, switch back, and drop changes with Undo', async ({ page }) => {
+    const panel = page.locator('#panel-presentation-settings')
+    const firstSlide = page.getByRole('region', { name: 'Preview' }).locator('.slide').nth(1)
+
+    await panel.getByRole('combobox', { name: 'Aspect ratio' }).click()
+    await page.getByRole('option', { name: '4:3' }).click()
+    await pick(page, 'Save as new preset…')
+    await page.getByRole('textbox', { name: 'Preset name' }).fill('Square')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+
+    await expect(picker(page)).toContainText('Square')
+    await expect(panel.getByRole('button', { name: 'Reset: Aspect ratio' })).toHaveCount(0)
+    await expect(firstSlide).toHaveCSS('width', '720px')
+
+    // The last used settings come back after a reload.
+    await page.reload()
+    await page
+      .getByRole('navigation', { name: 'Right panels' })
+      .getByRole('button', { name: 'Presentation settings' })
+      .click()
+    await expect(picker(page)).toContainText('Square')
+    await expect(firstSlide).toHaveCSS('width', '720px')
+
+    // A change, then another preset: the change is dropped, and Undo brings it back.
+    await panel.getByRole('spinbutton', { name: 'Smallest size' }).fill('20')
+    await panel.getByRole('spinbutton', { name: 'Smallest size' }).blur()
+    await pick(page, 'App defaults')
+    await expect(firstSlide).toHaveCSS('width', '960px')
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(picker(page)).toContainText('Square')
+    await expect(panel.getByRole('spinbutton', { name: 'Smallest size' })).toHaveValue('20')
+  })
+
+  test('manage: rename, delete with Undo, export and import', async ({ page }) => {
+    await pick(page, 'Save as new preset…')
+    await page.getByRole('textbox', { name: 'Preset name' }).fill('Dark')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+
+    await pick(page, 'Manage presets…')
+    const dialog = page.getByRole('dialog', { name: 'My presets' })
+    const name = dialog.getByRole('textbox', { name: 'Preset name' })
+    await name.fill('Sunday')
+    await name.press('Enter')
+
+    const download = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Export Sunday' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe('Sunday.json')
+
+    await dialog.getByRole('button', { name: 'Delete Sunday' }).click()
+    await expect(dialog.getByText('Deleted Sunday')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Undo' }).click()
+    await expect(name).toHaveValue('Sunday')
+
+    await dialog.locator('input[type=file]').setInputFiles({
+      name: 'youth.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          kind: 'rock-and-scroll-preset',
+          formatVersion: 1,
+          name: 'Youth',
+          settings: { background: 'FFFFFF', layout: 'stacked' },
+        }),
+      ),
+    })
+    await expect(
+      dialog.getByText(/Imported “Youth”. Left out settings it couldn't use: layout/),
+    ).toBeVisible()
+    await expect(dialog.getByRole('textbox', { name: 'Preset name' })).toHaveCount(2)
+  })
+})

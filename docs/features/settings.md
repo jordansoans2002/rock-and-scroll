@@ -40,6 +40,9 @@ Presets are needed early, so presentations stay consistent across a church's ope
 - A presentation uses **one preset**. Presets don't stack.
 - The app ships with **no presets**, only its **app defaults** as the starting point. Users change them and save the result as their own preset or a library preset. *(Changed 2026-12-12: there were built-in presets.)*
 - If no preset has been saved or chosen, the app reopens with the **last used settings**.
+- **Choosing a preset drops this presentation's changes** for all songs, so it starts clean from that preset, with an **Undo** notice. *(Decided 2026-12-13.)*
+- **The preset picker holds the actions** *(decided 2026-12-13)*: after the presets come **Save as new preset…**, **Update "…"** (when the chosen preset has changes on top) and **Manage presets…**, a dialog to rename, delete (with Undo in the dialog), export a preset to a file, and import one. Saving or updating moves this presentation's changes into the preset.
+- **Deleting the chosen preset** keeps the slides as they were: its settings become this presentation's changes, on top of the app defaults.
 
 ## Stage presets
 

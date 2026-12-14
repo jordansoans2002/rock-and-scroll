@@ -8,7 +8,40 @@
     "undo": "Undo",
     "none": "None",
     "close": "Close",
-    "done": "Done"
+    "done": "Done",
+    "cancel": "Cancel"
+  },
+  "presets": {
+    "appDefaults": "App defaults",
+    "saveAsNew": "Save as new preset…",
+    "update": "Update “{name}”",
+    "manage": "Manage presets…",
+    "updated": "Updated “{name}”",
+    "saved": "Saved preset “{name}”",
+    "changesDropped": "Your changes to this presentation's settings were dropped.",
+    "saveAsNewTitle": "Save as new preset",
+    "saveAsNewHint": "Keeps how every slide looks now, to use again. Saved on this device.",
+    "copyName": "{name} (copy)",
+    "name": "Preset name",
+    "save": "Save",
+    "manageTitle": "My presets",
+    "manageHint": "Saved on this device. Export a preset to keep a copy or share it.",
+    "none": "No presets yet. Change Presentation settings, then choose Save as new preset.",
+    "export": "Export to a file",
+    "exportName": "Export {name}",
+    "import": "Import file…",
+    "delete": "Delete {name}",
+    "deleted": "Deleted {name}",
+    "imported": "Imported “{name}”.",
+    "importedSome": "Imported “{name}”. Left out settings it couldn't use: {dropped}.",
+    "importError": {
+      "not-json": "That file isn't a preset file.",
+      "not-a-preset": "That file isn't a Rock and Scroll preset."
+    },
+    "problem": {
+      "empty": "A preset needs a name.",
+      "taken": "Another preset already has this name."
+    }
   },
   "versions": {
     "title": "Versions",
@@ -131,22 +164,20 @@
     "cm": "cm",
     "left": "Left",
     "centre": "Centre",
-    "right": "Right"
+    "right": "Right",
+    "top": "Top",
+    "middle": "Middle",
+    "bottom": "Bottom"
   },
   "presentationSettings": {
     "subtitle": "How every slide looks",
     "preset": "Preset",
-    "savePreset": "Save…",
-    "presets": {
-      "appDefault": "App default",
-      "sundayDark": "Sunday – dark",
-      "youthLight": "Youth – light"
-    },
     "slide": "Slide",
     "aspectRatio": "Aspect ratio",
     "background": "Background",
     "margins": "Margins",
     "alignment": "Alignment",
+    "verticalAlignment": "Vertical alignment",
     "firstVersion": "First version (left or top)",
     "secondVersion": "Second version (right or bottom)",
     "fontSize": "Font size",
@@ -156,11 +187,21 @@
     "limits": "Limits",
     "smallestSize": "Smallest size",
     "maxLines": "Most lines on a slide",
-    "extraSlides": "Extra slides",
+    "noLimit": "No limit",
+    "extraSlides": "More",
     "titleSlide": "Title slide",
+    "showTitleSlide": "Show a title slide",
     "footer": "Footer",
+    "showFooter": "Show a footer",
+    "part": {
+      "songbook": "Songbook and number",
+      "credits": "Lyricist and composer",
+      "copyright": "Copyright or CCLI",
+      "songTitle": "Song title",
+      "slideNumber": "Slide number (3 / 8)"
+    },
+    "sectionLabel": "Section label on slides",
     "blankBetween": "Blank slide between songs",
-    "display": "Display",
     "fade": "Fade between slides"
   },
   "songSettings": {

@@ -3,8 +3,9 @@
 // #chorus-repeat, docs/features/presentations.md#building-the-presentation).
 
 import type { SongItem } from '../model/presentation'
+import { settingsForItem, type SettingsContext } from '../settings/resolve'
 import {
-  breakRulesOf,
+  breakRulesFrom,
   splitLyrics,
   type BreakRules,
   type LyricsSection,
@@ -264,13 +265,14 @@ export function songSlides(input: SongSlidesInput): SongSlides {
 }
 
 /** The slides of a song in a presentation, with its versions, settings and stanza selection. */
-export function songSlidesOf(item: SongItem): SongSlides {
+export function songSlidesOf(item: SongItem, context: SettingsContext = {}): SongSlides {
+  const { values } = settingsForItem(item, context)
   const lyricsOf = (id: string | null) =>
     id === null ? null : (item.song.versions.find((v) => v.id === id)?.lyrics ?? null)
   return songSlides({
     lyrics: [lyricsOf(item.shownVersions[0]), lyricsOf(item.shownVersions[1])],
-    rules: breakRulesOf(item.song.settings),
-    repeatChorus: item.song.settings.repeatChorus ?? false,
+    rules: breakRulesFrom(values),
+    repeatChorus: values.repeatChorus,
     stanzas: item.stanzas,
   })
 }

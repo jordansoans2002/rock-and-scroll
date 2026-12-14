@@ -44,7 +44,7 @@ Where each setting is saved (song, preset, or this presentation) is in [settings
 |---|---|
 | **Stacked** | First version on top, second below; **equal halves** |
 | **Side by side** | First version left, second right; **equal columns** |
-| **Line by line** | The versions alternate in groups of lines. The **group size is set on the song**: with 3, the slide shows 3 lines of version 1, then those 3 lines in version 2, and so on. With 1, single lines alternate. |
+| **Line by line** | The versions alternate in groups of lines. The **group size is set on the song**: with 3, the slide shows 3 lines of version 1, then those 3 lines in version 2, and so on. With 1, single lines alternate. Each pair of groups stays together: lines inside a pair are set a little closer (85% of each version's line spacing), with **a gap before the next pair** (¾ of the first version's font size), so a line reads with its translation, not the next line. *(Decided 2026-12-14.)* |
 | *(single version)* | Fills the whole content area |
 
 - The **first selected version** always goes on the left or top ([presentations.md](presentations.md#versions-shown)).

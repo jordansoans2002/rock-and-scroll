@@ -249,3 +249,149 @@ test('lines too wide for the slide are flagged on the slide and in the lyrics', 
   const english = page.getByRole('textbox', { name: 'English (meaning) lyrics' })
   await expect(english.locator('.cm-lyrics-warning', { hasText: 'Showing the way' })).toBeVisible()
 })
+
+test('presentation settings change every song; Style for this song changes one', async ({
+  page,
+}) => {
+  const right = page.getByRole('navigation', { name: 'Right panels' })
+  const firstSlide = page.getByRole('region', { name: 'Preview' }).locator('.slide').nth(1)
+  const black = 'rgb(0, 0, 0)'
+  await expect(firstSlide).toHaveCSS('background-color', black)
+
+  // 4:3 for all songs: the slide is narrower.
+  await right.getByRole('button', { name: 'Presentation settings' }).click()
+  const panel = page.locator('#panel-presentation-settings')
+  await panel.getByRole('combobox', { name: 'Aspect ratio' }).click()
+  await page.getByRole('option', { name: '4:3' }).click()
+  await expect(firstSlide).toHaveCSS('width', '720px')
+  await expect(panel.getByRole('button', { name: 'Reset: Aspect ratio' })).toBeVisible()
+
+  // Style for this song: a margin for this song only.
+  await right.getByRole('button', { name: 'Song settings' }).click()
+  const song = page.locator('#panel-song-settings')
+  await song.getByRole('button', { name: /Style for this song/ }).click()
+  await expect(song.getByRole('button', { name: 'Reset: Margins' })).toHaveCount(0)
+  const margin = song.getByRole('spinbutton', { name: 'Margins' })
+  await margin.fill('3')
+  await margin.blur()
+  await expect(song.getByRole('button', { name: 'Reset: Margins' })).toBeVisible()
+
+  // Another song keeps 4:3 but not the margin.
+  await page
+    .locator('#panel-songs')
+    .getByRole('button', { name: /Amazing Grace/ })
+    .click()
+  await expect(firstSlide).toHaveCSS('width', '720px')
+  await expect(song.getByRole('button', { name: 'Reset: Margins' })).toHaveCount(0)
+})
+
+test.describe('My presets', () => {
+  test.beforeEach(async ({ page }) => {
+    await page
+      .getByRole('navigation', { name: 'Right panels' })
+      .getByRole('button', { name: 'Presentation settings' })
+      .click()
+  })
+
+  const picker = (page: import('@playwright/test').Page) =>
+    page.locator('#panel-presentation-settings').getByRole('combobox', { name: 'Preset' })
+
+  async function pick(page: import('@playwright/test').Page, option: string | RegExp) {
+    await picker(page).click()
+    await page.getByRole('option', { name: option }).click()
+  }
+
+  test('save as new, reopen with it, switch back, and drop changes with Undo', async ({ page }) => {
+    const panel = page.locator('#panel-presentation-settings')
+    const firstSlide = page.getByRole('region', { name: 'Preview' }).locator('.slide').nth(1)
+
+    await panel.getByRole('combobox', { name: 'Aspect ratio' }).click()
+    await page.getByRole('option', { name: '4:3' }).click()
+    await pick(page, 'Save as new preset…')
+    await page.getByRole('textbox', { name: 'Preset name' }).fill('Square')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+
+    await expect(picker(page)).toContainText('Square')
+    await expect(panel.getByRole('button', { name: 'Reset: Aspect ratio' })).toHaveCount(0)
+    await expect(firstSlide).toHaveCSS('width', '720px')
+
+    // The last used settings come back after a reload.
+    await page.reload()
+    await page
+      .getByRole('navigation', { name: 'Right panels' })
+      .getByRole('button', { name: 'Presentation settings' })
+      .click()
+    await expect(picker(page)).toContainText('Square')
+    await expect(firstSlide).toHaveCSS('width', '720px')
+
+    // A change, then another preset: the change is dropped, and Undo brings it back.
+    await panel.getByRole('spinbutton', { name: 'Smallest size' }).fill('20')
+    await panel.getByRole('spinbutton', { name: 'Smallest size' }).blur()
+    await pick(page, 'App defaults')
+    await expect(firstSlide).toHaveCSS('width', '960px')
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(picker(page)).toContainText('Square')
+    await expect(panel.getByRole('spinbutton', { name: 'Smallest size' })).toHaveValue('20')
+  })
+
+  test('manage: rename, delete with Undo, export and import', async ({ page }) => {
+    await pick(page, 'Save as new preset…')
+    await page.getByRole('textbox', { name: 'Preset name' }).fill('Dark')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+
+    await pick(page, 'Manage presets…')
+    const dialog = page.getByRole('dialog', { name: 'My presets' })
+    const name = dialog.getByRole('textbox', { name: 'Preset name' })
+    await name.fill('Sunday')
+    await name.press('Enter')
+
+    const download = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Export Sunday' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe('Sunday.json')
+
+    await dialog.getByRole('button', { name: 'Delete Sunday' }).click()
+    await expect(dialog.getByText('Deleted Sunday')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Undo' }).click()
+    await expect(name).toHaveValue('Sunday')
+
+    await dialog.locator('input[type=file]').setInputFiles({
+      name: 'youth.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          kind: 'rock-and-scroll-preset',
+          formatVersion: 1,
+          name: 'Youth',
+          settings: { background: 'FFFFFF', layout: 'stacked' },
+        }),
+      ),
+    })
+    await expect(
+      dialog.getByText(/Imported “Youth”. Left out settings it couldn't use: layout/),
+    ).toBeVisible()
+    await expect(dialog.getByRole('textbox', { name: 'Preset name' })).toHaveCount(2)
+  })
+})
+
+test('title slide, footer and section label options change the slides', async ({ page }) => {
+  await page
+    .getByRole('navigation', { name: 'Right panels' })
+    .getByRole('button', { name: 'Presentation settings' })
+    .click()
+  const panel = page.locator('#panel-presentation-settings')
+  const slides = page.getByRole('region', { name: 'Preview' }).locator('.slide')
+
+  // The title slide shows the songbook number under the title.
+  await expect(slides.first()).toContainText('KH 112')
+  await expect(slides).toHaveCount(8)
+  await panel.getByRole('switch', { name: 'Show a title slide' }).click()
+  await expect(slides).toHaveCount(7)
+
+  await panel.getByRole('switch', { name: 'Show a footer' }).click()
+  await panel.getByRole('switch', { name: 'Footer: Slide number (3 / 8)' }).click()
+  await expect(slides.first()).toContainText('KH 112 · 1 / 7')
+
+  await panel.getByRole('switch', { name: 'Section label on slides' }).click()
+  await expect(slides.nth(1)).toContainText('Chorus')
+})

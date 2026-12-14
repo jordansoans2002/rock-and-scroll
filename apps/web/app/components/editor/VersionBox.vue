@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SelectItem } from '@nuxt/ui'
-import { breakRulesOf, detectSections, type SongItem } from '@rock-and-scroll/core'
+import { detectSections, type SongItem } from '@rock-and-scroll/core'
 import { lyricLineFits } from '~/lib/preview/slides'
 import { useEditorStore } from '~/stores/editor'
 
@@ -37,7 +37,7 @@ const lineWarnings = computed(() =>
     : [],
 )
 
-const breakMarker = computed(() => breakRulesOf(props.item.song.settings).breakMarker)
+const breakMarker = computed(() => editor.breakMarkerOf(props.item))
 
 const canDetect = computed(() => {
   const lyrics = version.value?.lyrics

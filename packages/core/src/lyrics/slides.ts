@@ -3,7 +3,9 @@
 // combine: a section label, a break marker, or enough blank lines in a row each
 // start a new slide. The app never splits on its own.
 
-import type { SongSettings } from '../model/song'
+import type { Song, SongSettings } from '../model/song'
+import { appDefaults, type PartialSettings, type Settings } from '../settings/definition'
+import { resolveSettings, songLayer } from '../settings/resolve'
 import { classifyLine, DEFAULT_BREAK_MARKER, removeChords } from './lines'
 
 export interface BreakRules {
@@ -13,17 +15,25 @@ export interface BreakRules {
   blankLines: number | null
 }
 
-/** App defaults, until presets hold the default break rules (Settings feature). */
-export const DEFAULT_BREAK_RULES: BreakRules = { breakMarker: DEFAULT_BREAK_MARKER, blankLines: 1 }
+/** The app default break rules. */
+export const DEFAULT_BREAK_RULES: BreakRules = breakRulesFrom(appDefaults())
 
-/** A song's break rules: what it sets, with the defaults for the rest. */
-export function breakRulesOf(settings: SongSettings): BreakRules {
-  const marker = settings.breakMarker?.trim() || DEFAULT_BREAK_RULES.breakMarker
-  const blankLines = Math.max(1, Math.round(settings.blankLines ?? DEFAULT_BREAK_RULES.blankLines!))
+/** Break rules from settings values. An empty marker counts as the default. */
+export function breakRulesFrom(
+  values: Pick<Settings, 'useBreakMarker' | 'breakMarker' | 'splitOnBlankLines' | 'blankLines'>,
+): BreakRules {
+  const marker = values.breakMarker.trim() || DEFAULT_BREAK_MARKER
   return {
-    breakMarker: settings.useBreakMarker === false ? null : marker,
-    blankLines: settings.splitOnBlankLines === false ? null : blankLines,
+    breakMarker: values.useBreakMarker ? marker : null,
+    blankLines: values.splitOnBlankLines ? Math.max(1, Math.round(values.blankLines)) : null,
   }
+}
+
+/** A song's break rules: what it sets, over the preset's defaults and the app's. */
+export function breakRulesOf(settings: SongSettings, preset?: PartialSettings): BreakRules {
+  return breakRulesFrom(
+    resolveSettings({ ...(preset && { preset }), song: songLayer({ settings } as Song) }).values,
+  )
 }
 
 export interface LyricsSlide {

@@ -37,7 +37,7 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 - Settings: four levels (with where each value comes from, and reset), app defaults, the user's own presets, text settings by position, last-used settings ([settings.md](features/settings.md))
 - Preview: strip, cursor following, click to scroll, warnings ([preview.md](features/preview.md))
 - Audience PPT export with export summary and speaker notes ([export.md](features/export.md))
-- Last 5 unsaved presentations kept on the device for recovery, under Recent on this device; clear songs
+- Last 5 unsaved presentations kept on the device for recovery, under Recent on this device; presentation name in the top bar; clear songs ([presentations.md](features/presentations.md#kept-on-this-device))
 
 **Result:** a better version of today's app.
 
@@ -46,7 +46,7 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 - Operator view; presenting from the editor
 - Controls, black screen, clear text, jump to section
 - Add a song while presenting; fade option
-- Reload safety: the installed website reopens without internet and restores the current presentation
+- Reload safety: the installed website reopens without internet; a reload restores the current presentation
 
 **Result:** usable for a full Sunday service, from the app or from a PPT.
 

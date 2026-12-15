@@ -6,12 +6,30 @@
 
 - A presentation is built in the app from songs in the selected library, or typed or pasted in directly.
 - It can be **saved** to prepare in advance (see *Saved presentations*). Without saving, the user shows an exported PPT, or builds the presentation in church.
-- The **last 5 unsaved presentations are kept on the device temporarily**, so an accidental refresh, crash, closed tab or "New presentation" doesn't lose work. The most recent is restored on opening; the others are under **Recent on this device** ([list](#presentations-list)). Each browser tab keeps its own.
+- The **last 5 unsaved presentations are kept on the device temporarily** ([below](#kept-on-this-device)), so a refresh, crash or navigating away doesn't lose work. This is a safety net, not saving.
+- A presentation has a **name**, shown in the top bar ([below](#name)).
 - Anyone can **edit lyrics and titles** in a presentation. Edits apply only to that presentation unless the user saves them to a song ([song-editor.md](song-editor.md)).
 - The presentation builder works on **phones too**, on the website and in the phone app, even though a small screen makes it harder to use.
 - Output: **display** from the app ([live-display.md](live-display.md)) or **export** to PPT ([export.md](export.md)).
 
-## Saved presentations
+## Name
+
+*(Decided 2026-12-15.)*
+- The **name is in the top bar**, after the Library button. Clicking it edits it in place; **Rename** in the presentation's ⋯ menu does the same.
+- Until it's named, it shows its **first song titles** in grey, e.g. "Amazing Grace, 10,000 Reasons +3". The Recent list and the browser tab use the same label.
+- When saving comes (Phase 7), the name is filled in as the saved presentation's name. It will also name the exported PPT file.
+
+## Kept on this device
+
+*(Decided 2026-12-15.)* The copy on the device is there so **a refresh or navigating away doesn't lose the presentation**. Keeping older presentations is a side benefit.
+- **Opening the app gives a blank presentation**: one empty song, ready to type in, with the last used settings.
+- **A refresh, a crash or reopening a closed tab** (Ctrl+Shift+T) brings back that tab's presentation, with the song that was selected.
+- If a presentation was changed **in the last 12 hours**, the blank presentation shows a one-line **Continue** link to it, e.g. "Continue Amazing Grace, 10,000 Reasons… (edited 10:15)". It goes away once something is typed. This covers a tab closed by mistake and the site opened again.
+- A presentation is **only kept once something is typed** (a name, a title or lyrics). Blank presentations never take a place in the list.
+- **5 are kept in total**, including the open one. When a 6th is kept, the one changed longest ago drops off; a presentation open in a tab never does.
+- **Each tab has its own presentation.** A new tab always starts blank, so two tabs never edit the same copy. A presentation open in another tab says so in the list, and can't be opened again there (it can be duplicated).
+- **Opening a recent presentation** just switches to it. The one that was open is already kept, so it moves into the list.
+
 
 **Purpose:** prepare a presentation in advance (e.g. at home) and present it later (e.g. in church). Remote control and collaboration are added benefits.
 
@@ -50,8 +68,12 @@
 
 The **Presentations** panel has two sections:
 - **Saved in [library]:** the selected library's saved presentations, with who saved them and when. Shown for church libraries the user is a member of, and the device library in the apps. Hidden when the selected library can't hold presentations (the app library, or not signed in).
-- **Recent on this device:** up to 5 **unsaved** presentations, for recovery. A saved presentation with unsaved changes shows here as e.g. "Sunday morning – unsaved changes"; saving moves it back to its library.
+- **Recent on this device:** up to 5 **unsaved** presentations, for recovery ([kept on this device](#kept-on-this-device)). The open presentation is shown first. A saved presentation with unsaved changes shows here as e.g. "Sunday morning – unsaved changes"; saving moves it back to its library.
 - Saved presentations **don't** appear under Recent, so nothing is listed twice. Another library's presentations are seen by switching library, as for songs and presets.
+- **New presentation** at the top of the panel opens a blank one.
+- Each presentation has a **⋯ menu**: open, export PPT, duplicate, delete. The **open presentation's** menu also has **Rename** and **Clear songs** (removes every song, keeps the name and settings), and no Open. *(Decided 2026-12-15.)*
+  - **Deleting the open presentation** switches to a blank one. Like every delete, it acts at once with **Undo** in the notice.
+  - **Duplicate** puts the copy in the list without opening it.
 
 ## Items
 

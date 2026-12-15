@@ -1,5 +1,5 @@
-// Sample songs for building and reviewing the editor frame, until songs can be
-// typed in and kept. The Kannada and Hindi lyrics are simple placeholder text
+// Sample songs for the end-to-end tests and for trying the editor: opening the
+// app with `?sample` starts with them instead of a blank presentation. The Kannada and Hindi lyrics are simple placeholder text
 // written for this; the English hymns are in the public domain. Amazing Grace is
 // numbered the way lyrics copied from websites usually are, to try Detect sections.
 import type { Presentation, Song, SongItem } from '@wallwriting/core'
@@ -205,21 +205,4 @@ export function samplePresentation(): Presentation {
       item(holyHolyHoly(), [0, null]),
     ],
   }
-}
-
-/** A presentation in the Recent list: shown with its song count and when it was last changed. */
-export interface RecentPresentation {
-  id: string
-  name: string
-  songCount: number
-  changed: Date
-}
-
-export function sampleRecent(): RecentPresentation[] {
-  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000)
-  return [
-    { id: newId(), name: '', songCount: 6, changed: daysAgo(5) },
-    { id: newId(), name: 'Youth night', songCount: 5, changed: daysAgo(7) },
-    { id: newId(), name: '', songCount: 3, changed: daysAgo(12) },
-  ]
 }

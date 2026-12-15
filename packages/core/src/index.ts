@@ -15,6 +15,16 @@ export type {
   SongItem,
 } from './model/presentation'
 export {
+  CONTINUE_WITHIN_MS,
+  RECENT_KEPT,
+  continueCandidate,
+  copiesToDrop,
+  isBlankPresentation,
+  presentationTitles,
+  readRecoveryCopy,
+  type RecoveryCopy,
+} from './model/recovery'
+export {
   appDefaults,
   canSet,
   LEVELS,

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Smoke tests for the editor on a phone: the side panels live in drawers
 // (docs/tech/ui.md#phone-and-small-tablet).
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?sample')
   await expect(page.getByRole('textbox', { name: 'Song' })).toBeVisible()
 })
 
@@ -52,4 +52,17 @@ test('the preview minimises and comes back', async ({ page }) => {
   await expect(page.locator('figure')).toHaveCount(0)
   await preview.getByRole('button', { name: 'Audience' }).tap()
   await expect(preview.locator('figure').first()).toBeVisible()
+})
+
+test('the top bar shows the presentation name; Library is in the ☰ drawer', async ({ page }) => {
+  const name = page.getByRole('textbox', { name: 'Presentation name' })
+  await expect(name).toHaveAttribute('placeholder', /ಯೇಸು ನನ್ನ ಬೆಳಕು/)
+  await name.fill('Youth night')
+  await expect(page).toHaveTitle(/^Youth night/)
+
+  await page.getByRole('button', { name: 'Presentations and songs' }).tap()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByRole('button', { name: /App library/ })).toBeVisible()
+  await drawer.getByRole('tab', { name: 'Presentations' }).tap()
+  await expect(drawer.getByText('Youth night')).toBeVisible()
 })

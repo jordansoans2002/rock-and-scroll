@@ -41,10 +41,13 @@ export const SETTINGS = {
   // Text settings by position (docs/features/settings.md#text-settings-by-position)
   firstSize: setting(points(400), 40, LOOK),
   firstLargest: setting(points(400), 54, LOOK),
+  /** Songs below it get a warning. */
+  firstSmallest: setting(points(400), 24, LOOK),
   firstColour: setting(colour, 'FFFFFF', LOOK),
   firstBoxBackground: setting(colour.nullable(), null, LOOK),
   secondSize: setting(points(400), 36, LOOK),
   secondLargest: setting(points(400), 48, LOOK),
+  secondSmallest: setting(points(400), 24, LOOK),
   secondColour: setting(colour, 'FDE047', LOOK),
   secondBoxBackground: setting(colour.nullable(), null, LOOK),
 
@@ -65,7 +68,6 @@ export const SETTINGS = {
   // Limits
   /** Most lines on a slide, per version; null for no limit. */
   maxLines: setting(z.number().int().min(1).max(50).nullable(), null, LOOK),
-  smallestSize: setting(points(400), 24, LOOK),
 
   // Title slide (docs/features/slides.md#styling)
   titleSlide: setting(z.boolean(), true, LOOK),
@@ -140,7 +142,13 @@ export function readSettings(data: unknown, level: Level): ReadSettings {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
     return { settings: {}, dropped: [], unknown: {} }
   }
-  for (const [key, value] of Object.entries(data)) {
+  // One smallest size for both versions, before it was set by position (2026-12-15).
+  const legacy = data as Record<string, unknown>
+  if ('smallestSize' in legacy) {
+    const { smallestSize, ...rest } = legacy
+    data = { firstSmallest: smallestSize, secondSmallest: smallestSize, ...rest }
+  }
+  for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
     if (!(key in SETTINGS)) {
       unknown[key] = value
       continue

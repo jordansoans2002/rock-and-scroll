@@ -85,7 +85,7 @@ Where each setting is saved (song, preset, or this presentation) is in [settings
   - Blank slides and title slides have no band or box.
   - **Solid only** for now; see-through backgrounds come with live transparency (Later).
   - **Typical lower third:** green background, lines per slide 2, stacked together, bottom alignment, Band; export the PPT and key out the green in the livestream software. One look per presentation: full screen and lower third can't come from the same presentation at once.
-- The preset holds a **default font and size** for songs with none saved, and a **minimum font size**. Songs below the minimum get a warning.
+- The preset holds a **default font and size** for songs with none saved, and a **smallest size for each position** (first and second version). Songs below it get a warning.
 - **Fonts must exist on the computer showing the PPT.** If they don't, PowerPoint substitutes another font, and Indian scripts may break.
   - The app **suggests fonts that support each script** and are widely available (e.g. the Noto families).
   - Custom fonts are allowed, with a warning.

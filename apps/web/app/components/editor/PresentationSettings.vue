@@ -67,9 +67,9 @@ const aspectRatios = [
   { label: '4:3', value: '4:3' as const },
 ]
 const alignments = computed(() => [
-  { label: t('settings.left'), value: 'left' as const },
-  { label: t('settings.centre'), value: 'center' as const },
-  { label: t('settings.right'), value: 'right' as const },
+  { label: t('settings.left'), value: 'left' as const, icon: 'i-lucide-align-left' },
+  { label: t('settings.centre'), value: 'center' as const, icon: 'i-lucide-align-center' },
+  { label: t('settings.right'), value: 'right' as const, icon: 'i-lucide-align-right' },
 ])
 
 /** Lines per slide and most lines: 0 (− pressed at 1, or typed) turns it off. */
@@ -89,16 +89,17 @@ const s = {
   first: {
     size: useSetting('firstSize', 'presentation'),
     largest: useSetting('firstLargest', 'presentation'),
+    smallest: useSetting('firstSmallest', 'presentation'),
     colour: useSetting('firstColour', 'presentation', asHexColour),
     box: useSetting('firstBoxBackground', 'presentation', asHexColour),
   },
   second: {
     size: useSetting('secondSize', 'presentation'),
     largest: useSetting('secondLargest', 'presentation'),
+    smallest: useSetting('secondSmallest', 'presentation'),
     colour: useSetting('secondColour', 'presentation', asHexColour),
     box: useSetting('secondBoxBackground', 'presentation', asHexColour),
   },
-  smallest: useSetting('smallestSize', 'presentation'),
   maxLines: useSetting('maxLines', 'presentation', linesOrOff),
   linesPerSlide: useSetting('linesPerSlide', 'presentation', linesOrOff),
   gap: useSetting('gap', 'presentation', asCentimetres),
@@ -136,9 +137,21 @@ const parts = Object.fromEntries(
   ReturnType<typeof useSetting<'footer'>>
 >
 const verticals = computed(() => [
-  { label: t('settings.top'), value: 'top' as const },
-  { label: t('settings.middle'), value: 'middle' as const },
-  { label: t('settings.bottom'), value: 'bottom' as const },
+  {
+    label: t('settings.top'),
+    value: 'top' as const,
+    icon: 'i-lucide-align-vertical-justify-start',
+  },
+  {
+    label: t('settings.middle'),
+    value: 'middle' as const,
+    icon: 'i-lucide-align-vertical-justify-center',
+  },
+  {
+    label: t('settings.bottom'),
+    value: 'bottom' as const,
+    icon: 'i-lucide-align-vertical-justify-end',
+  },
 ])
 // Lower thirds (docs/features/slides.md#styling): band and box need the
 // stacked layout's "together".
@@ -186,10 +199,97 @@ function setStacking(value: Stacking) {
   })
 }
 
-const versions = computed(() => [
-  { key: 'first' as const, title: t('presentationSettings.firstVersion') },
-  { key: 'second' as const, title: t('presentationSettings.secondVersion') },
+// The two versions' text settings, side by side: one row per setting, a
+// column per version. Reset drops whichever of the two was changed.
+type PositionKey = 'size' | 'largest' | 'smallest' | 'colour' | 'box'
+function pair(key: PositionKey) {
+  const both = [s.first[key], s.second[key]]
+  return reactive({
+    changed: computed(() => both.some((x) => x.changed)),
+    reset: () => both.filter((x) => x.changed).forEach((x) => x.reset()),
+  })
+}
+const pairs = {
+  size: pair('size'),
+  smallest: pair('smallest'),
+  largest: pair('largest'),
+  colour: pair('colour'),
+  box: pair('box'),
+}
+const positions = computed(() => [
+  {
+    key: 'first' as const,
+    short: t('presentationSettings.first'),
+    title: t('presentationSettings.firstVersion'),
+  },
+  {
+    key: 'second' as const,
+    short: t('presentationSettings.second'),
+    title: t('presentationSettings.secondVersion'),
+  },
 ])
+
+// What a closed group shows, and whether anything in it was changed.
+const cm = (n: number) => t('presentationSettings.cmValue', { n })
+const anyChanged = (...settings: { changed: boolean }[]) => settings.some((x) => x.changed)
+const groups = computed(() => ({
+  twoVersions: {
+    summary: `${t(`presentationSettings.${s.stacking.value}`)} · ${t('presentationSettings.gapSummary', { gap: cm(s.gap.value) })}`,
+    changed: anyChanged(s.stacking, s.gap),
+  },
+  lines: {
+    summary: [
+      s.linesPerSlide.value === null
+        ? t('presentationSettings.notByLines')
+        : t('presentationSettings.perSlide', { n: s.linesPerSlide.value }),
+      s.maxLines.value !== null && t('presentationSettings.mostSummary', { n: s.maxLines.value }),
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    changed: anyChanged(s.linesPerSlide, s.maxLines),
+  },
+  titleSlide: {
+    summary: s.titleSlide.value ? t('common.on') : t('common.off'),
+    changed: anyChanged(
+      s.titleSlide,
+      s.titleSize,
+      s.titleColour,
+      ...titleParts.map((p) => parts[p.key]),
+    ),
+  },
+  footer: {
+    summary: s.footer.value ? t('common.on') : t('common.off'),
+    changed: anyChanged(
+      s.footer,
+      s.footerSize,
+      s.footerColour,
+      ...footerParts.map((p) => parts[p.key]),
+    ),
+  },
+  textBackground: {
+    summary:
+      shapeInUse.value === 'area'
+        ? t('presentationSettings.shape.area')
+        : `${t(`presentationSettings.shape.${shapeInUse.value}`)} · ${s.textBackgroundColour.value ?? ''}`,
+    changed: anyChanged(
+      s.textBackground,
+      s.textBackgroundColour,
+      s.textBackgroundPadding,
+      pairs.box,
+    ),
+  },
+  more: {
+    summary:
+      [
+        s.sectionLabel.value && t('presentationSettings.sectionLabel'),
+        s.blankBetween.value && t('presentationSettings.blankBetween'),
+        s.fade.value && t('presentationSettings.fade'),
+      ]
+        .filter(Boolean)
+        .join(' · ') || t('common.none'),
+    changed: anyChanged(s.sectionLabel, s.blankBetween, s.fade),
+  },
+}))
 </script>
 
 <template>
@@ -249,6 +349,86 @@ const versions = computed(() => [
             :format-options="{ style: 'unit', unit: 'centimeter' }"
           />
         </EditorSettingsRow>
+      </EditorSettingsGroup>
+
+      <EditorSettingsGroup :title="t('presentationSettings.text')">
+        <div class="flex items-center gap-2 pt-1 text-xs text-muted" aria-hidden="true">
+          <span class="size-2 shrink-0" />
+          <span class="flex-1" />
+          <span v-for="p in positions" :key="p.key" class="w-16 text-center" :title="p.title">
+            {{ p.short }}
+          </span>
+          <span class="w-6 shrink-0" />
+        </div>
+        <EditorSettingsRow
+          :label="t('presentationSettings.fontSize')"
+          :changed="pairs.size.changed"
+          @reset="pairs.size.reset"
+        >
+          <UInputNumber
+            v-for="p in positions"
+            :key="p.key"
+            v-model="s[p.key].size.value"
+            :min="8"
+            :increment="false"
+            :decrement="false"
+            size="sm"
+            class="w-16"
+            :class="s[p.key].size.changed && 'rounded-md ring-1 ring-primary'"
+            :aria-label="`${p.title}: ${t('presentationSettings.fontSize')}`"
+          />
+        </EditorSettingsRow>
+        <EditorSettingsRow
+          :label="t('presentationSettings.largestSize')"
+          :changed="pairs.largest.changed"
+          :hint="t('presentationSettings.largestHint')"
+          @reset="pairs.largest.reset"
+        >
+          <UInputNumber
+            v-for="p in positions"
+            :key="p.key"
+            v-model="s[p.key].largest.value"
+            :min="8"
+            :increment="false"
+            :decrement="false"
+            size="sm"
+            class="w-16"
+            :class="s[p.key].largest.changed && 'rounded-md ring-1 ring-primary'"
+            :aria-label="`${p.title}: ${t('presentationSettings.largestSize')}`"
+          />
+        </EditorSettingsRow>
+        <EditorSettingsRow
+          :label="t('presentationSettings.smallestSize')"
+          :changed="pairs.smallest.changed"
+          :hint="t('presentationSettings.smallestHint')"
+          @reset="pairs.smallest.reset"
+        >
+          <UInputNumber
+            v-for="p in positions"
+            :key="p.key"
+            v-model="s[p.key].smallest.value"
+            :min="8"
+            :increment="false"
+            :decrement="false"
+            size="sm"
+            class="w-16"
+            :class="s[p.key].smallest.changed && 'rounded-md ring-1 ring-primary'"
+            :aria-label="`${p.title}: ${t('presentationSettings.smallestSize')}`"
+          />
+        </EditorSettingsRow>
+        <EditorSettingsRow
+          :label="t('presentationSettings.textColour')"
+          :changed="pairs.colour.changed"
+          @reset="pairs.colour.reset"
+        >
+          <EditorSettingsColor
+            v-for="p in positions"
+            :key="p.key"
+            v-model="s[p.key].colour.value"
+            compact
+            :label="`${p.title}: ${t('presentationSettings.textColour')}`"
+          />
+        </EditorSettingsRow>
         <EditorSettingsRow
           :label="t('presentationSettings.alignment')"
           :changed="s.alignment.changed"
@@ -273,49 +453,16 @@ const versions = computed(() => [
         </EditorSettingsRow>
       </EditorSettingsGroup>
 
-      <EditorSettingsGroup :title="t('presentationSettings.splitting')">
-        <EditorSettingsRow
-          :label="t('presentationSettings.linesPerSlide')"
-          :changed="s.linesPerSlide.changed"
-          @reset="s.linesPerSlide.reset"
-        >
-          <UInputNumber
-            v-model="s.linesPerSlide.value"
-            :aria-label="t('presentationSettings.linesPerSlide')"
-            :min="0"
-            :starting-value="1"
-            :decrement-disabled="s.linesPerSlide.value === null"
-            size="sm"
-            class="w-28"
-            :placeholder="t('presentationSettings.off')"
-          />
-        </EditorSettingsRow>
-        <p class="pb-1 pl-4 text-xs text-muted">
-          {{ t('presentationSettings.linesPerSlideHint') }}
-        </p>
-        <EditorSettingsRow
-          :label="t('presentationSettings.maxLines')"
-          :changed="s.maxLines.changed"
-          @reset="s.maxLines.reset"
-        >
-          <UInputNumber
-            v-model="s.maxLines.value"
-            :aria-label="t('presentationSettings.maxLines')"
-            :min="0"
-            :starting-value="1"
-            :decrement-disabled="s.maxLines.value === null"
-            size="sm"
-            class="w-28"
-            :placeholder="t('presentationSettings.noLimit')"
-          />
-        </EditorSettingsRow>
-        <p class="pb-1 pl-4 text-xs text-muted">{{ t('presentationSettings.maxLinesHint') }}</p>
-      </EditorSettingsGroup>
-
-      <EditorSettingsGroup :title="t('presentationSettings.twoVersions')">
+      <EditorSettingsGroup
+        id="two-versions"
+        :title="t('presentationSettings.twoVersions')"
+        :summary="groups.twoVersions.summary"
+        :changed="groups.twoVersions.changed"
+      >
         <EditorSettingsRow
           :label="t('presentationSettings.stackedLayout')"
           :changed="s.stacking.changed"
+          :hint="t('presentationSettings.stackingHint')"
           @reset="s.stacking.reset"
         >
           <EditorSettingsSegmented
@@ -325,7 +472,6 @@ const versions = computed(() => [
             @update:model-value="setStacking"
           />
         </EditorSettingsRow>
-        <p class="pb-1 pl-4 text-xs text-muted">{{ t('presentationSettings.stackingHint') }}</p>
         <EditorSettingsRow
           :label="t('presentationSettings.gap')"
           :changed="s.gap.changed"
@@ -343,8 +489,13 @@ const versions = computed(() => [
         </EditorSettingsRow>
       </EditorSettingsGroup>
 
-      <EditorSettingsGroup :title="t('presentationSettings.textBackground')">
-        <div class="flex items-center gap-2">
+      <EditorSettingsGroup
+        id="text-background"
+        :title="t('presentationSettings.textBackground')"
+        :summary="groups.textBackground.summary"
+        :changed="groups.textBackground.changed"
+      >
+        <div class="flex items-center gap-2 py-1">
           <span
             class="size-2 shrink-0 rounded-full"
             :class="s.textBackground.changed ? 'bg-primary' : 'bg-transparent'"
@@ -357,8 +508,11 @@ const versions = computed(() => [
             <UTooltip
               v-for="shape in shapes"
               :key="shape"
-              :text="t('presentationSettings.needsTogether')"
-              :disabled="shape === 'area' || s.stacking.value === 'together'"
+              :text="
+                shape !== 'area' && s.stacking.value !== 'together'
+                  ? t('presentationSettings.needsTogether')
+                  : t(`presentationSettings.shapeHint.${shape}`)
+              "
             >
               <button
                 type="button"
@@ -407,9 +561,33 @@ const versions = computed(() => [
           </UTooltip>
           <span v-else class="w-6 shrink-0" />
         </div>
-        <p v-if="s.stacking.value !== 'together'" class="pt-1 pl-4 text-xs text-muted">
+        <p v-if="s.stacking.value !== 'together'" class="pb-1 pl-4 text-xs text-muted">
           {{ t('presentationSettings.needsTogether') }}
         </p>
+        <template v-if="shapeInUse === 'area'">
+          <div class="flex items-center gap-2 pt-1 text-xs text-muted" aria-hidden="true">
+            <span class="size-2 shrink-0" />
+            <span class="flex-1" />
+            <span v-for="p in positions" :key="p.key" class="w-16 text-center" :title="p.title">
+              {{ p.short }}
+            </span>
+            <span class="w-6 shrink-0" />
+          </div>
+          <EditorSettingsRow
+            :label="t('presentationSettings.boxBackground')"
+            :changed="pairs.box.changed"
+            @reset="pairs.box.reset"
+          >
+            <EditorSettingsColor
+              v-for="p in positions"
+              :key="p.key"
+              v-model="s[p.key].box.value"
+              compact
+              allow-none
+              :label="`${p.title}: ${t('presentationSettings.boxBackground')}`"
+            />
+          </EditorSettingsRow>
+        </template>
         <template v-if="shapeInUse !== 'area'">
           <EditorSettingsRow
             :label="t('presentationSettings.colour')"
@@ -424,6 +602,7 @@ const versions = computed(() => [
           <EditorSettingsRow
             :label="t('presentationSettings.padding')"
             :changed="s.textBackgroundPadding.changed"
+            :hint="t('presentationSettings.textBackgroundHint')"
             @reset="s.textBackgroundPadding.reset"
           >
             <UInputNumber
@@ -436,83 +615,57 @@ const versions = computed(() => [
               :format-options="{ style: 'unit', unit: 'centimeter' }"
             />
           </EditorSettingsRow>
-          <p class="pb-1 pl-4 text-xs text-muted">
-            {{ t('presentationSettings.textBackgroundHint') }}
-          </p>
         </template>
       </EditorSettingsGroup>
 
-      <EditorSettingsGroup v-for="v in versions" :key="v.key" :title="v.title">
+      <EditorSettingsGroup
+        id="lines"
+        :title="t('presentationSettings.lines')"
+        :summary="groups.lines.summary"
+        :changed="groups.lines.changed"
+      >
         <EditorSettingsRow
-          :label="t('presentationSettings.fontSize')"
-          :changed="s[v.key].size.changed"
-          @reset="s[v.key].size.reset"
+          :label="t('presentationSettings.linesPerSlide')"
+          :changed="s.linesPerSlide.changed"
+          :hint="t('presentationSettings.linesPerSlideHint')"
+          @reset="s.linesPerSlide.reset"
         >
           <UInputNumber
-            v-model="s[v.key].size.value"
-            :min="8"
+            v-model="s.linesPerSlide.value"
+            :aria-label="t('presentationSettings.linesPerSlide')"
+            :min="0"
+            :starting-value="1"
+            :decrement-disabled="s.linesPerSlide.value === null"
             size="sm"
             class="w-28"
-            :aria-label="`${v.title}: ${t('presentationSettings.fontSize')}`"
+            :placeholder="t('presentationSettings.off')"
           />
         </EditorSettingsRow>
         <EditorSettingsRow
-          :label="t('presentationSettings.largestSize')"
-          :changed="s[v.key].largest.changed"
-          @reset="s[v.key].largest.reset"
+          :label="t('presentationSettings.maxLines')"
+          :changed="s.maxLines.changed"
+          :hint="t('presentationSettings.maxLinesHint')"
+          @reset="s.maxLines.reset"
         >
           <UInputNumber
-            v-model="s[v.key].largest.value"
-            :min="8"
+            v-model="s.maxLines.value"
+            :aria-label="t('presentationSettings.maxLines')"
+            :min="0"
+            :starting-value="1"
+            :decrement-disabled="s.maxLines.value === null"
             size="sm"
             class="w-28"
-            :aria-label="`${v.title}: ${t('presentationSettings.largestSize')}`"
-          />
-        </EditorSettingsRow>
-        <EditorSettingsRow
-          :label="t('presentationSettings.textColour')"
-          :changed="s[v.key].colour.changed"
-          @reset="s[v.key].colour.reset"
-        >
-          <EditorSettingsColor
-            v-model="s[v.key].colour.value"
-            :label="t('presentationSettings.textColour')"
-          />
-        </EditorSettingsRow>
-        <EditorSettingsRow
-          v-if="shapeInUse === 'area'"
-          :label="t('presentationSettings.boxBackground')"
-          :changed="s[v.key].box.changed"
-          @reset="s[v.key].box.reset"
-        >
-          <EditorSettingsColor
-            v-model="s[v.key].box.value"
-            allow-none
-            :label="t('presentationSettings.boxBackground')"
-          />
-        </EditorSettingsRow>
-        <p v-else class="py-2 pl-4 text-xs text-muted">
-          {{ t('presentationSettings.boxBackground') }}: {{ t('presentationSettings.areaOnly') }}
-        </p>
-      </EditorSettingsGroup>
-
-      <EditorSettingsGroup :title="t('presentationSettings.limits')">
-        <EditorSettingsRow
-          :label="t('presentationSettings.smallestSize')"
-          :changed="s.smallest.changed"
-          @reset="s.smallest.reset"
-        >
-          <UInputNumber
-            v-model="s.smallest.value"
-            :min="8"
-            size="sm"
-            class="w-28"
-            :aria-label="t('presentationSettings.smallestSize')"
+            :placeholder="t('presentationSettings.noLimit')"
           />
         </EditorSettingsRow>
       </EditorSettingsGroup>
 
-      <EditorSettingsGroup :title="t('presentationSettings.titleSlide')">
+      <EditorSettingsGroup
+        id="title-slide"
+        :title="t('presentationSettings.titleSlide')"
+        :summary="groups.titleSlide.summary"
+        :changed="groups.titleSlide.changed"
+      >
         <EditorSettingsRow
           :label="t('presentationSettings.showTitleSlide')"
           :changed="s.titleSlide.changed"
@@ -523,46 +676,55 @@ const versions = computed(() => [
             :aria-label="t('presentationSettings.showTitleSlide')"
           />
         </EditorSettingsRow>
-        <template v-if="s.titleSlide.value">
-          <EditorSettingsRow
-            :label="t('presentationSettings.fontSize')"
-            :changed="s.titleSize.changed"
-            @reset="s.titleSize.reset"
-          >
-            <UInputNumber
-              v-model="s.titleSize.value"
-              :min="8"
-              size="sm"
-              class="w-28"
-              :aria-label="`${t('presentationSettings.titleSlide')}: ${t('presentationSettings.fontSize')}`"
-            />
-          </EditorSettingsRow>
-          <EditorSettingsRow
-            :label="t('presentationSettings.textColour')"
-            :changed="s.titleColour.changed"
-            @reset="s.titleColour.reset"
-          >
-            <EditorSettingsColor
-              v-model="s.titleColour.value"
-              :label="`${t('presentationSettings.titleSlide')}: ${t('presentationSettings.textColour')}`"
-            />
-          </EditorSettingsRow>
-          <EditorSettingsRow
-            v-for="p in titleParts"
-            :key="p.key"
-            :label="t(`presentationSettings.part.${p.label}`)"
-            :changed="parts[p.key].changed"
-            @reset="parts[p.key].reset"
-          >
-            <USwitch
-              v-model="parts[p.key].value"
-              :aria-label="`${t('presentationSettings.titleSlide')}: ${t(`presentationSettings.part.${p.label}`)}`"
-            />
-          </EditorSettingsRow>
-        </template>
+        <EditorSettingsRow
+          :disabled="!s.titleSlide.value"
+          :label="t('presentationSettings.fontSize')"
+          :changed="s.titleSize.changed"
+          @reset="s.titleSize.reset"
+        >
+          <UInputNumber
+            v-model="s.titleSize.value"
+            :disabled="!s.titleSlide.value"
+            :min="8"
+            size="sm"
+            class="w-28"
+            :aria-label="`${t('presentationSettings.titleSlide')}: ${t('presentationSettings.fontSize')}`"
+          />
+        </EditorSettingsRow>
+        <EditorSettingsRow
+          :disabled="!s.titleSlide.value"
+          :label="t('presentationSettings.textColour')"
+          :changed="s.titleColour.changed"
+          @reset="s.titleColour.reset"
+        >
+          <EditorSettingsColor
+            v-model="s.titleColour.value"
+            :disabled="!s.titleSlide.value"
+            :label="`${t('presentationSettings.titleSlide')}: ${t('presentationSettings.textColour')}`"
+          />
+        </EditorSettingsRow>
+        <EditorSettingsRow
+          v-for="p in titleParts"
+          :key="p.key"
+          :disabled="!s.titleSlide.value"
+          :label="t(`presentationSettings.part.${p.label}`)"
+          :changed="parts[p.key].changed"
+          @reset="parts[p.key].reset"
+        >
+          <USwitch
+            v-model="parts[p.key].value"
+            :disabled="!s.titleSlide.value"
+            :aria-label="`${t('presentationSettings.titleSlide')}: ${t(`presentationSettings.part.${p.label}`)}`"
+          />
+        </EditorSettingsRow>
       </EditorSettingsGroup>
 
-      <EditorSettingsGroup :title="t('presentationSettings.footer')">
+      <EditorSettingsGroup
+        id="footer"
+        :title="t('presentationSettings.footer')"
+        :summary="groups.footer.summary"
+        :changed="groups.footer.changed"
+      >
         <EditorSettingsRow
           :label="t('presentationSettings.showFooter')"
           :changed="s.footer.changed"
@@ -570,46 +732,55 @@ const versions = computed(() => [
         >
           <USwitch v-model="s.footer.value" :aria-label="t('presentationSettings.showFooter')" />
         </EditorSettingsRow>
-        <template v-if="s.footer.value">
-          <EditorSettingsRow
-            :label="t('presentationSettings.fontSize')"
-            :changed="s.footerSize.changed"
-            @reset="s.footerSize.reset"
-          >
-            <UInputNumber
-              v-model="s.footerSize.value"
-              :min="6"
-              size="sm"
-              class="w-28"
-              :aria-label="`${t('presentationSettings.footer')}: ${t('presentationSettings.fontSize')}`"
-            />
-          </EditorSettingsRow>
-          <EditorSettingsRow
-            :label="t('presentationSettings.textColour')"
-            :changed="s.footerColour.changed"
-            @reset="s.footerColour.reset"
-          >
-            <EditorSettingsColor
-              v-model="s.footerColour.value"
-              :label="`${t('presentationSettings.footer')}: ${t('presentationSettings.textColour')}`"
-            />
-          </EditorSettingsRow>
-          <EditorSettingsRow
-            v-for="p in footerParts"
-            :key="p.key"
-            :label="t(`presentationSettings.part.${p.label}`)"
-            :changed="parts[p.key].changed"
-            @reset="parts[p.key].reset"
-          >
-            <USwitch
-              v-model="parts[p.key].value"
-              :aria-label="`${t('presentationSettings.footer')}: ${t(`presentationSettings.part.${p.label}`)}`"
-            />
-          </EditorSettingsRow>
-        </template>
+        <EditorSettingsRow
+          :disabled="!s.footer.value"
+          :label="t('presentationSettings.fontSize')"
+          :changed="s.footerSize.changed"
+          @reset="s.footerSize.reset"
+        >
+          <UInputNumber
+            v-model="s.footerSize.value"
+            :disabled="!s.footer.value"
+            :min="6"
+            size="sm"
+            class="w-28"
+            :aria-label="`${t('presentationSettings.footer')}: ${t('presentationSettings.fontSize')}`"
+          />
+        </EditorSettingsRow>
+        <EditorSettingsRow
+          :disabled="!s.footer.value"
+          :label="t('presentationSettings.textColour')"
+          :changed="s.footerColour.changed"
+          @reset="s.footerColour.reset"
+        >
+          <EditorSettingsColor
+            v-model="s.footerColour.value"
+            :disabled="!s.footer.value"
+            :label="`${t('presentationSettings.footer')}: ${t('presentationSettings.textColour')}`"
+          />
+        </EditorSettingsRow>
+        <EditorSettingsRow
+          v-for="p in footerParts"
+          :key="p.key"
+          :disabled="!s.footer.value"
+          :label="t(`presentationSettings.part.${p.label}`)"
+          :changed="parts[p.key].changed"
+          @reset="parts[p.key].reset"
+        >
+          <USwitch
+            v-model="parts[p.key].value"
+            :disabled="!s.footer.value"
+            :aria-label="`${t('presentationSettings.footer')}: ${t(`presentationSettings.part.${p.label}`)}`"
+          />
+        </EditorSettingsRow>
       </EditorSettingsGroup>
 
-      <EditorSettingsGroup :title="t('presentationSettings.extraSlides')">
+      <EditorSettingsGroup
+        id="more"
+        :title="t('presentationSettings.extraSlides')"
+        :summary="groups.more.summary"
+        :changed="groups.more.changed"
+      >
         <EditorSettingsRow
           :label="t('presentationSettings.sectionLabel')"
           :changed="s.sectionLabel.changed"

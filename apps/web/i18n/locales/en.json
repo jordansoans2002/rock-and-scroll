@@ -10,7 +10,9 @@
     "none": "None",
     "close": "Close",
     "done": "Done",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "on": "On",
+    "off": "Off"
   },
   "presets": {
     "appDefaults": "App defaults",
@@ -170,7 +172,8 @@
     "right": "Right",
     "top": "Top",
     "middle": "Middle",
-    "bottom": "Bottom"
+    "bottom": "Bottom",
+    "about": "About {label}"
   },
   "presentationSettings": {
     "subtitle": "How every slide looks",
@@ -187,7 +190,7 @@
     "off": "Off",
     "maxLinesHint": "Warning only: slides are never blocked.",
     "twoVersions": "Two versions",
-    "stackedLayout": "Stacked layout",
+    "stackedLayout": "Stacked",
     "halves": "Equal halves",
     "together": "Together",
     "stackingHint": "Together: both versions as one block, placed by the vertical alignment. Songs using side by side or line by line aren't affected.",
@@ -228,7 +231,23 @@
     },
     "sectionLabel": "Section label on slides",
     "blankBetween": "Blank slide between songs",
-    "fade": "Fade between slides"
+    "fade": "Fade between slides",
+    "text": "Text",
+    "first": "1st",
+    "second": "2nd",
+    "lines": "Lines",
+    "cmValue": "{n} cm",
+    "gapSummary": "gap {gap}",
+    "notByLines": "Not split by lines",
+    "perSlide": "{n} per slide",
+    "mostSummary": "at most {n}",
+    "largestHint": "A cap: a song whose own size is bigger is shown at this size.",
+    "smallestHint": "Songs with a smaller size get a warning.",
+    "shapeHint": {
+      "area": "Each version's own background, filling its area",
+      "band": "One band, the full width of the slide",
+      "box": "One box that fits the text"
+    }
   },
   "songSettings": {
     "subtitle": "How {title} fits on slides",

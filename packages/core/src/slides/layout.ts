@@ -20,6 +20,8 @@ export interface PositionStyle {
   size: number
   /** A cap: a song's own size above it is shown at this size. */
   largest: number
+  /** Songs below it get a warning. */
+  smallest: number
   colour: Colour
   /** Background behind this version's area (text background "area" only); null for none. */
   boxBackground: Colour | null
@@ -65,8 +67,6 @@ export interface SlideStyle {
   positions: [PositionStyle, PositionStyle]
   /** Most lines on a slide, per version; null for no limit. */
   maxLines: number | null
-  /** Smallest font size; songs below it get a warning. */
-  smallestSize: number
   /** Space kept free at the bottom of the content area, for the footer, in points. */
   footerSpace: number
 }
@@ -200,7 +200,7 @@ export function layoutSlide(
     const position = style.positions[shown.length === 1 ? 0 : index]
     const size = fontSizeFor(version, position)
     const lineSpacing = lineSpacingFor(version, size)
-    if (size < style.smallestSize) warnings.add('below-smallest')
+    if (size < position.smallest) warnings.add('below-smallest')
     if (paragraphs.length * lineSpacing > rect.height + 0.5) warnings.add('too-tall')
     return {
       role: 'lyrics',

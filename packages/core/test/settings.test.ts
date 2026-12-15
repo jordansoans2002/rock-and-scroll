@@ -39,6 +39,16 @@ describe('settings definition', () => {
     expect(read.unknown).toEqual({ futureSetting: 1 })
     expect(readSettings('nonsense', 'preset').settings).toEqual({})
   })
+
+  it('reads the old single smallest size into both versions', () => {
+    expect(readSettings({ smallestSize: 20 }, 'preset').settings).toEqual({
+      firstSmallest: 20,
+      secondSmallest: 20,
+    })
+    expect(
+      readSettings({ smallestSize: 20, secondSmallest: 30 }, 'preset').settings.secondSmallest,
+    ).toBe(30)
+  })
 })
 
 describe('resolveSettings', () => {

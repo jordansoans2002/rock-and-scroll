@@ -22,7 +22,7 @@ Later levels override earlier ones:
 
 | Home | Settings |
 |---|---|
-| **Preset** (how it looks) | Aspect ratio, background, text settings by position (below), margins, gap, alignment, **lines per slide**, **stacked layout (equal halves or together)**, **text background shape (area, band or box) with its colour and padding**, title slide, footer, section-label option, max lines per slide, minimum font size, default font, blank slide between songs, fade between slides |
+| **Preset** (how it looks) | Aspect ratio, background, text settings by position (below), margins, gap, alignment, **lines per slide**, **stacked layout (equal halves or together)**, **text background shape (area, band or box) with its colour and padding**, title slide, footer, section-label option, max lines per slide, default font, blank slide between songs, fade between slides |
 | **Song** (how it fits) | Break rules (incl. break marker; the default is the app's, not the preset's), chorus repeat, layout (+ line-by-line group size), and per version: font family, font size, line spacing, bold, italic |
 | **This presentation** | Versions shown and their order, stanza selection, lyric and title edits, temporary changes to any setting |
 
@@ -57,6 +57,7 @@ A presentation usually has the same two languages in the same order in every son
 - **First version** (left or top) and **second version** (right or bottom) each have:
   - **font size**, used for songs with no size of their own;
   - **largest size**: a cap. A song whose own size is bigger is shown at the largest size, so songs keep sizes tuned to fit but nothing gets huge;
+  - **smallest size**: songs with a smaller size get a warning. Set for each position, since scripts read differently at the same size *(changed 2026-12-15: was one minimum for both)*;
   - **text colour**;
   - **area background**: none, or a colour behind that version's area. Used only when the text background shape is Area ([slides.md](slides.md#styling)).
 - A song with **one version** uses the first-version settings.

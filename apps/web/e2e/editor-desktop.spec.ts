@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
 
 // Smoke tests for the editor frame on a desktop screen (docs/tech/ui.md#screen-layout).
+/** Opens a closed group in a settings panel (its header starts with the title). */
+async function openGroup(panel: import('@playwright/test').Locator, title: string) {
+  await panel.getByRole('button', { name: new RegExp(`^${title}`), expanded: false }).click()
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('textbox', { name: 'Song' })).toBeVisible()
@@ -261,8 +266,10 @@ test('presentation settings change every song; Style for this song changes one',
   // 4:3 for all songs: the slide is narrower.
   await right.getByRole('button', { name: 'Presentation settings' }).click()
   const panel = page.locator('#panel-presentation-settings')
-  await panel.getByRole('combobox', { name: 'Aspect ratio' }).click()
-  await page.getByRole('option', { name: '4:3' }).click()
+  await panel
+    .getByRole('radiogroup', { name: 'Aspect ratio' })
+    .getByRole('radio', { name: '4:3' })
+    .click()
   await expect(firstSlide).toHaveCSS('width', '720px')
   await expect(panel.getByRole('button', { name: 'Reset: Aspect ratio' })).toBeVisible()
 
@@ -305,8 +312,10 @@ test.describe('My presets', () => {
     const panel = page.locator('#panel-presentation-settings')
     const firstSlide = page.getByRole('region', { name: 'Preview' }).locator('.slide').nth(1)
 
-    await panel.getByRole('combobox', { name: 'Aspect ratio' }).click()
-    await page.getByRole('option', { name: '4:3' }).click()
+    await panel
+      .getByRole('radiogroup', { name: 'Aspect ratio' })
+      .getByRole('radio', { name: '4:3' })
+      .click()
     await pick(page, 'Save as new preset…')
     await page.getByRole('textbox', { name: 'Preset name' }).fill('Square')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -325,13 +334,15 @@ test.describe('My presets', () => {
     await expect(firstSlide).toHaveCSS('width', '720px')
 
     // A change, then another preset: the change is dropped, and Undo brings it back.
-    await panel.getByRole('spinbutton', { name: 'Smallest size' }).fill('20')
-    await panel.getByRole('spinbutton', { name: 'Smallest size' }).blur()
+    const smallest = panel.getByRole('spinbutton', { name: /^First version.*Smallest size/ })
+    await smallest.fill('20')
+    await smallest.blur()
+    await expect(panel.getByRole('button', { name: 'Reset: Smallest size' })).toBeVisible()
     await pick(page, 'App defaults')
     await expect(firstSlide).toHaveCSS('width', '960px')
     await page.getByRole('button', { name: 'Undo' }).click()
     await expect(picker(page)).toContainText('Square')
-    await expect(panel.getByRole('spinbutton', { name: 'Smallest size' })).toHaveValue('20')
+    await expect(smallest).toHaveValue('20')
   })
 
   test('manage: rename, delete with Undo, export and import', async ({ page }) => {
@@ -385,8 +396,15 @@ test('title slide, footer and section label options change the slides', async ({
   // The title slide shows the songbook number under the title.
   await expect(slides.first()).toContainText('KH 112')
   await expect(slides).toHaveCount(8)
+  await openGroup(panel, 'Title slide')
+  await openGroup(panel, 'Footer')
+  await openGroup(panel, 'More')
   await panel.getByRole('switch', { name: 'Show a title slide' }).click()
   await expect(slides).toHaveCount(7)
+  // Switched off, its options stay in view, greyed out.
+  await expect(
+    panel.getByRole('switch', { name: 'Title slide: Songbook and number' }),
+  ).toBeDisabled()
 
   await panel.getByRole('switch', { name: 'Show a footer' }).click()
   await panel.getByRole('switch', { name: 'Footer: Slide number (3 / 8)' }).click()
@@ -394,4 +412,58 @@ test('title slide, footer and section label options change the slides', async ({
 
   await panel.getByRole('switch', { name: 'Section label on slides' }).click()
   await expect(slides.nth(1)).toContainText('Chorus')
+})
+
+test('lower thirds: lines per slide, stacked together and a band', async ({ page }) => {
+  const right = page.getByRole('navigation', { name: 'Right panels' })
+  const preview = page.getByRole('region', { name: 'Preview' })
+  const slides = preview.locator('.slide')
+  const before = await slides.count()
+
+  await right.getByRole('button', { name: 'Presentation settings' }).click()
+  const panel = page.locator('#panel-presentation-settings')
+  await openGroup(panel, 'Lines')
+  await openGroup(panel, 'Two versions')
+  await openGroup(panel, 'Text background')
+  const lines = panel.getByRole('spinbutton', { name: 'Lines per slide' })
+  await lines.fill('1')
+  await lines.blur()
+  await expect.poll(() => slides.count()).toBeGreaterThan(before)
+
+  // − at 1 turns it off; + turns it back on at 1.
+  await lines.locator('xpath=..').getByRole('button', { name: 'Decrement' }).click()
+  await expect(lines).toHaveValue('')
+  await expect.poll(() => slides.count()).toBe(before)
+  await lines.fill('1')
+  await lines.blur()
+  await expect.poll(() => slides.count()).toBeGreaterThan(before)
+
+  // Most lines on a slide works the same way: − at 1 means no limit.
+  const most = panel.getByRole('spinbutton', { name: 'Most lines on a slide' })
+  await most.fill('1')
+  await most.blur()
+  await most.locator('xpath=..').getByRole('button', { name: 'Decrement' }).click()
+  await expect(most).toHaveValue('')
+
+  // Band and Box need Together.
+  const band = panel.getByRole('radio', { name: 'Band' })
+  await expect(band).toBeDisabled()
+  await panel.getByRole('radio', { name: 'Together' }).click()
+  await band.click()
+  await expect(band).toHaveAttribute('aria-checked', 'true')
+  await expect(panel.getByRole('button', { name: 'Text background: Colour' })).toBeVisible()
+
+  // Back to equal halves: the background goes back to Area, with Undo.
+  await panel.getByRole('radio', { name: 'Equal halves' }).click()
+  await expect(panel.getByRole('radio', { name: 'Area' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(band).toHaveAttribute('aria-checked', 'true')
+
+  // Song settings show the rule, and can turn it off for this song.
+  await right.getByRole('button', { name: 'Song settings' }).click()
+  const song = page.locator('#panel-song-settings')
+  const every = song.getByRole('checkbox', { name: 'Every' })
+  await expect(every).toBeChecked()
+  await every.click()
+  await expect(song.getByRole('button', { name: 'Reset: Lines per slide' })).toBeVisible()
 })

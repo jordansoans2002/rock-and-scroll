@@ -4,8 +4,13 @@
 
 import type { SongSlide } from '../lyrics/sequence'
 import type { Colour } from '../pptx/writer'
+import type { TextMeasurer } from './fit'
 
 export type VersionLayout = 'stacked' | 'sideBySide' | 'lineByLine'
+/** Stacked layout: two equal halves, or both versions together as one block. */
+export type Stacking = 'halves' | 'together'
+/** The shape behind the text (docs/features/slides.md#styling). */
+export type TextBackground = 'area' | 'band' | 'box'
 export type Align = 'left' | 'center' | 'right'
 export type Anchor = 'top' | 'middle' | 'bottom'
 
@@ -15,8 +20,10 @@ export interface PositionStyle {
   size: number
   /** A cap: a song's own size above it is shown at this size. */
   largest: number
+  /** Songs below it get a warning. */
+  smallest: number
   colour: Colour
-  /** Background behind this version's area; null for none. */
+  /** Background behind this version's area (text background "area" only); null for none. */
   boxBackground: Colour | null
 }
 
@@ -48,11 +55,18 @@ export interface SlideStyle {
   layout: VersionLayout
   /** Lines per group in the line-by-line layout. */
   groupSize: number
+  stacking: Stacking
+  /** Area: each version's own background. Band and box: one shared shape, which needs stacking "together". */
+  textBackground: TextBackground
+  /** The band or box colour. */
+  textBackgroundColour: Colour
+  /** Around the text inside the band or box, in points. */
+  textBackgroundPadding: number
+  /** Lines per slide, per version: the band or box is always tall enough for this many. */
+  linesPerSlide: number | null
   positions: [PositionStyle, PositionStyle]
   /** Most lines on a slide, per version; null for no limit. */
   maxLines: number | null
-  /** Smallest font size; songs below it get a warning. */
-  smallestSize: number
   /** Space kept free at the bottom of the content area, for the footer, in points. */
   footerSpace: number
 }
@@ -99,11 +113,24 @@ export type LayoutWarning =
   | 'below-smallest'
   /** Line by line, with different numbers of lines in the two versions. */
   | 'line-count'
+  /** Line by line, with lines per slide not a multiple of the group size. */
+  | 'group-size'
+
+/** A solid shape behind the text: the band or box. */
+export interface SlideShape {
+  x: number
+  y: number
+  width: number
+  height: number
+  colour: Colour
+}
 
 export interface SlideLayout {
   width: number
   height: number
   background: Colour
+  /** Drawn behind the text boxes. */
+  shapes: SlideShape[]
   boxes: SlideBox[]
   warnings: LayoutWarning[]
 }
@@ -125,16 +152,30 @@ function lineSpacingFor(version: VersionStyle, size: number): number {
   return Math.round(size * version.lineSpacing * 10) / 10
 }
 
+/** Where a block of this height starts in an area, by the vertical alignment. */
+function placed(area: Rect, height: number, anchor: Anchor): number {
+  const free = area.height - height
+  const offset = anchor === 'top' ? 0 : anchor === 'bottom' ? free : free / 2
+  return area.y + Math.max(0, offset)
+}
+
+/** The text background in use: band and box need the stacked layout's "together". */
+export function textBackgroundOf(style: SlideStyle): TextBackground {
+  return style.stacking === 'together' ? style.textBackground : 'area'
+}
+
 /**
  * Lays out one lyrics slide. `versions` are the styles of the versions shown
  * (null where none is shown): with one, it fills the content area; with two,
  * they share it by the style's layout. A version with no slide here keeps its
- * place, left empty.
+ * place, left empty. With a band or box, the text is one block with the shape
+ * behind it; a measurer, when given, fits the box to the widest line.
  */
 export function layoutSlide(
   slide: SongSlide,
   versions: [VersionStyle | null, VersionStyle | null],
   style: SlideStyle,
+  measurer?: TextMeasurer,
 ): SlideLayout {
   const content: Rect = {
     x: style.margin,
@@ -144,6 +185,8 @@ export function layoutSlide(
   }
   const shown = ([0, 1] as const).filter((i) => versions[i] !== null)
   const warnings = new Set<LayoutWarning>()
+  const background = textBackgroundOf(style)
+  const shared = background !== 'area'
 
   const box = (
     index: 0 | 1,
@@ -157,7 +200,7 @@ export function layoutSlide(
     const position = style.positions[shown.length === 1 ? 0 : index]
     const size = fontSizeFor(version, position)
     const lineSpacing = lineSpacingFor(version, size)
-    if (size < style.smallestSize) warnings.add('below-smallest')
+    if (size < position.smallest) warnings.add('below-smallest')
     if (paragraphs.length * lineSpacing > rect.height + 0.5) warnings.add('too-tall')
     return {
       role: 'lyrics',
@@ -169,7 +212,7 @@ export function layoutSlide(
       size,
       lineSpacing,
       colour: position.colour,
-      background: position.boxBackground,
+      background: shared ? null : position.boxBackground,
       lang: version.lang,
       align: style.align,
       anchor,
@@ -183,28 +226,110 @@ export function layoutSlide(
     if (style.maxLines !== null && lines(i).length > style.maxLines) warnings.add('too-many-lines')
   }
 
+  const reserve = style.linesPerSlide ?? 0
+  /** Lines a version's part of the block is tall enough for: lines per slide at least. */
+  const reserved = (i: 0 | 1) => Math.max(lines(i).length, reserve)
+  const spacing = (i: 0 | 1) => box(i, content, [], 'top').lineSpacing
+
   let boxes: SlideBox[]
-  if (shown.length === 1) {
-    boxes = [box(shown[0]!, content, lines(shown[0]!), style.anchor)]
-  } else if (shown.length === 2 && style.layout === 'lineByLine') {
-    const placed = lineByLine(slide, content, style, box)
-    boxes = placed.boxes
-    if (placed.overflow) warnings.add('too-tall')
+  /** The block the band or box goes behind, as tall as lines per slide needs. */
+  let block: Rect | null = null
+  if (shown.length === 2 && style.layout === 'lineByLine') {
+    const laid = lineByLine(slide, content, style, box)
+    boxes = laid.boxes
+    if (laid.overflow) warnings.add('too-tall')
     if (lines(0).length !== lines(1).length) warnings.add('line-count')
+    const n = style.linesPerSlide
+    if (n !== null && n > 1 && n % Math.max(1, Math.round(style.groupSize)) !== 0) {
+      warnings.add('group-size')
+    }
+    if (boxes.length > 0) {
+      const height = Math.max(laid.reservedHeight, laid.height)
+      block = { ...content, y: placed(content, height, style.anchor), height }
+    }
+  } else if (shown.length === 2 && style.layout === 'sideBySide') {
+    const columns = split(content, 'columns', style.gap)
+    if (shared) {
+      // One block: both columns as tall as the taller one.
+      const height = Math.max(...shown.map((i) => lines(i).length * spacing(i)))
+      const full = Math.max(height, ...shown.map((i) => reserved(i) * spacing(i)))
+      const y = placed(content, height, style.anchor)
+      boxes = shown.map((i) => box(i, { ...columns[i], y, height }, lines(i), style.anchor))
+      if (height > content.height + 0.5) warnings.add('too-tall')
+      block = { ...content, y: placed(content, full, style.anchor), height: full }
+    } else {
+      boxes = shown.map((i) => box(i, columns[i], lines(i), style.anchor))
+    }
+  } else if (
+    shown.length > 0 &&
+    (shared || (shown.length === 2 && style.stacking === 'together'))
+  ) {
+    // Stacked together, or one version with a band or box: one block of rows,
+    // each version as tall as its lines, with the gap between.
+    const gap = shown.length === 2 ? style.gap : 0
+    const height = shown.reduce((sum, i) => sum + lines(i).length * spacing(i), gap)
+    const full = shown.reduce((sum, i) => sum + reserved(i) * spacing(i), gap)
+    let y = placed(content, height, style.anchor)
+    boxes = shown.map((i) => {
+      const rows = lines(i).length * spacing(i)
+      const b = box(i, { ...content, y, height: rows }, lines(i), 'top')
+      y += rows + gap
+      return b
+    })
+    if (height > content.height + 0.5) warnings.add('too-tall')
+    const tallest = Math.max(height, full)
+    block = { ...content, y: placed(content, tallest, style.anchor), height: tallest }
+  } else if (shown.length === 1) {
+    boxes = [box(shown[0]!, content, lines(shown[0]!), style.anchor)]
   } else if (shown.length === 2) {
-    const halves = split(content, style.layout === 'sideBySide' ? 'columns' : 'rows', style.gap)
+    const halves = split(content, 'rows', style.gap)
     boxes = [box(0, halves[0], lines(0), style.anchor), box(1, halves[1], lines(1), style.anchor)]
   } else {
     boxes = []
+  }
+
+  const shapes: SlideShape[] = []
+  if (shared && block) {
+    const pad = style.textBackgroundPadding
+    const y = block.y - pad
+    const height = block.height + 2 * pad
+    if (background === 'band') {
+      shapes.push({ x: 0, y, width: style.width, height, colour: style.textBackgroundColour })
+    } else {
+      // The box fits the widest line when text can be measured; else the content width.
+      const widest =
+        measurer && style.layout !== 'sideBySide'
+          ? Math.max(0, ...boxes.flatMap((b) => b.paragraphs.map((p) => widthOf(p, b, measurer))))
+          : content.width
+      const width = Math.min(widest, content.width) + 2 * pad
+      const x =
+        style.align === 'left'
+          ? content.x - pad
+          : style.align === 'right'
+            ? content.x + content.width + pad - width
+            : content.x + (content.width - width) / 2
+      shapes.push({ x, y, width, height, colour: style.textBackgroundColour })
+    }
   }
 
   return {
     width: style.width,
     height: style.height,
     background: style.background,
+    shapes,
     boxes,
     warnings: [...warnings],
   }
+}
+
+function widthOf(text: string, box: SlideBox, measurer: TextMeasurer): number {
+  if (text.trim() === '') return 0
+  return measurer.width(text, {
+    family: box.font,
+    size: box.size,
+    bold: box.bold,
+    italic: box.italic,
+  })
 }
 
 /**
@@ -235,6 +360,8 @@ function split(area: Rect, how: 'columns' | 'rows', gap: number): [Rect, Rect] {
  * Line by line: groups of lines alternate between the versions, each group a
  * full-width box at its own height. The whole block is placed by the vertical
  * alignment; extra lines of the longer version follow in their own groups.
+ * Also returns how tall the block would be with lines per slide in each
+ * version, for the band or box behind it.
  */
 function lineByLine(
   slide: SongSlide,
@@ -247,39 +374,48 @@ function lineByLine(
     anchor: Anchor,
     lineOffset?: number,
   ) => SlideBox,
-): { boxes: SlideBox[]; overflow: boolean } {
+): { boxes: SlideBox[]; overflow: boolean; height: number; reservedHeight: number } {
   const size = Math.max(1, Math.round(style.groupSize))
-  const groups: { version: 0 | 1; lines: string[]; offset: number }[] = []
-  const a = slide.versions[0]?.lines ?? []
-  const b = slide.versions[1]?.lines ?? []
-  for (let at = 0; at < Math.max(a.length, b.length); at += size) {
-    const first = a.slice(at, at + size)
-    const second = b.slice(at, at + size)
-    if (first.length) groups.push({ version: 0, lines: first, offset: at })
-    if (second.length) groups.push({ version: 1, lines: second, offset: at })
-  }
+  const pairGap = Math.round(style.positions[0].size * PAIR_GAP)
 
   // Each group is as tall as its lines at its own line spacing. A gap comes
   // before each new pair of groups, so a line stays close to its translation
   // rather than to the next pair.
-  const measured = groups.map((g) => {
-    const b = box(g.version, { ...content, height: Infinity }, g.lines, 'top', g.offset)
-    return { ...b, lineSpacing: Math.round(b.lineSpacing * PAIR_TIGHTENING * 10) / 10 }
-  })
-  const heights = measured.map((m) => m.paragraphs.length * m.lineSpacing)
-  const pairGap = Math.round(style.positions[0].size * PAIR_GAP)
-  const gaps = groups.map((g, i) => (i > 0 && g.version <= groups[i - 1]!.version ? pairGap : 0))
-  const total = heights.reduce((sum, h, i) => sum + h + gaps[i]!, 0)
-  const free = content.height - total
-  const offset = style.anchor === 'top' ? 0 : style.anchor === 'bottom' ? free : free / 2
-  let y = content.y + Math.max(0, offset)
+  const plan = (a: string[], b: string[]) => {
+    const groups: { version: 0 | 1; lines: string[]; offset: number }[] = []
+    for (let at = 0; at < Math.max(a.length, b.length); at += size) {
+      const first = a.slice(at, at + size)
+      const second = b.slice(at, at + size)
+      if (first.length) groups.push({ version: 0, lines: first, offset: at })
+      if (second.length) groups.push({ version: 1, lines: second, offset: at })
+    }
+    const measured = groups.map((g) => {
+      const b = box(g.version, { ...content, height: Infinity }, g.lines, 'top', g.offset)
+      return { ...b, lineSpacing: Math.round(b.lineSpacing * PAIR_TIGHTENING * 10) / 10 }
+    })
+    const heights = measured.map((m) => m.paragraphs.length * m.lineSpacing)
+    const gaps = groups.map((g, i) => (i > 0 && g.version <= groups[i - 1]!.version ? pairGap : 0))
+    const total = heights.reduce((sum, h, i) => sum + h + gaps[i]!, 0)
+    return { measured, heights, gaps, total }
+  }
+
+  const a = slide.versions[0]?.lines ?? []
+  const b = slide.versions[1]?.lines ?? []
+  const { measured, heights, gaps, total } = plan(a, b)
+  const pad = (lines: string[]) =>
+    lines.length >= (style.linesPerSlide ?? 0)
+      ? lines
+      : [...lines, ...Array<string>((style.linesPerSlide ?? 0) - lines.length).fill('')]
+  const reservedHeight = style.linesPerSlide ? plan(pad(a), pad(b)).total : total
+
+  let y = placed(content, total, style.anchor)
   const boxes = measured.map((m, i) => {
     y += gaps[i]!
-    const placed = { ...m, y, height: heights[i]! }
+    const at = { ...m, y, height: heights[i]! }
     y += heights[i]!
-    return placed
+    return at
   })
-  return { boxes, overflow: free < -0.5 }
+  return { boxes, overflow: total > content.height + 0.5, height: total, reservedHeight }
 }
 
 /** The title slide's text settings (a preset option; docs/features/slides.md#styling). */
@@ -365,6 +501,7 @@ export function layoutTitleSlide(
     width: style.width,
     height: style.height,
     background: style.background,
+    shapes: [],
     boxes,
     warnings: [],
   }

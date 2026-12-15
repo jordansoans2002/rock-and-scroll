@@ -30,22 +30,28 @@ export function slideStyleFrom(values: Settings): SlideStyle {
     anchor: values.anchor,
     layout: values.layout,
     groupSize: values.groupSize,
+    stacking: values.stacking,
+    textBackground: values.textBackground,
+    textBackgroundColour: values.textBackgroundColour,
+    textBackgroundPadding: values.textBackgroundPadding,
+    linesPerSlide: values.linesPerSlide,
     positions: [
       {
         size: values.firstSize,
         largest: values.firstLargest,
+        smallest: values.firstSmallest,
         colour: values.firstColour,
         boxBackground: values.firstBoxBackground,
       },
       {
         size: values.secondSize,
         largest: values.secondLargest,
+        smallest: values.secondSmallest,
         colour: values.secondColour,
         boxBackground: values.secondBoxBackground,
       },
     ],
     maxLines: values.maxLines,
-    smallestSize: values.smallestSize,
     footerSpace: values.footer ? footerHeight(values) + FOOTER_GAP : 0,
   }
 }

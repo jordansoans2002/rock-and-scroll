@@ -44,6 +44,18 @@ function boxStyle(box: SlideBox) {
       }"
     >
       <div
+        v-for="(shape, i) in layout.shapes"
+        :key="`shape-${i}`"
+        class="absolute"
+        :style="{
+          left: `${shape.x}px`,
+          top: `${shape.y}px`,
+          width: `${shape.width}px`,
+          height: `${shape.height}px`,
+          backgroundColor: `#${shape.colour}`,
+        }"
+      />
+      <div
         v-for="(box, i) in layout.boxes"
         :key="i"
         class="absolute flex flex-col"

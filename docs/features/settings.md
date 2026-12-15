@@ -22,8 +22,8 @@ Later levels override earlier ones:
 
 | Home | Settings |
 |---|---|
-| **Preset** (how it looks) | Aspect ratio, background, text settings by position (below), margins, gap, alignment, title slide, footer, section-label option, max lines per slide, minimum font size, default font, default break rules (incl. break marker), blank slide between songs, fade between slides |
-| **Song** (how it fits) | Break rules (incl. break marker), chorus repeat, layout (+ line-by-line group size), and per version: font family, font size, line spacing, bold, italic |
+| **Preset** (how it looks) | Aspect ratio, background, text settings by position (below), margins, gap, alignment, **lines per slide**, **stacked layout (equal halves or together)**, **text background shape (area, band or box) with its colour and padding**, title slide, footer, section-label option, max lines per slide, default font, blank slide between songs, fade between slides |
+| **Song** (how it fits) | Break rules (incl. break marker; the default is the app's, not the preset's), chorus repeat, layout (+ line-by-line group size), and per version: font family, font size, line spacing, bold, italic |
 | **This presentation** | Versions shown and their order, stanza selection, lyric and title edits, temporary changes to any setting |
 
 ## Presets
@@ -57,8 +57,9 @@ A presentation usually has the same two languages in the same order in every son
 - **First version** (left or top) and **second version** (right or bottom) each have:
   - **font size**, used for songs with no size of their own;
   - **largest size**: a cap. A song whose own size is bigger is shown at the largest size, so songs keep sizes tuned to fit but nothing gets huge;
+  - **smallest size**: songs with a smaller size get a warning. Set for each position, since scripts read differently at the same size *(changed 2026-12-15: was one minimum for both)*;
   - **text colour**;
-  - **text box background**: none, or a colour behind that version's text.
+  - **area background**: none, or a colour behind that version's area. Used only when the text background shape is Area ([slides.md](slides.md#styling)).
 - A song with **one version** uses the first-version settings.
 - **Font family stays per version on the song**, since a font only covers some scripts.
 - Changed in Presentation settings without saving the preset, these apply to all songs **in this presentation only**.
@@ -86,6 +87,8 @@ More are added as needed during building.
 Kept separate from presentation settings, and saved on the device: versions, font size, dark mode, show labels, show chords ([reader.md](reader.md)).
 
 ## Dropped
+
+- Default break rules in the preset (break rules are only on the song, with the app's default). *(Dropped 2026-12-15.)*
 
 - "Use this font for all songs" and "use this size for all songs" buttons (replaced by text settings by position).
 

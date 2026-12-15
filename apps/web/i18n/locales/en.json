@@ -10,7 +10,9 @@
     "none": "None",
     "close": "Close",
     "done": "Done",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "on": "On",
+    "off": "Off"
   },
   "presets": {
     "appDefaults": "App defaults",
@@ -154,7 +156,9 @@
       "below-smallest": "Text too small",
       "line-count": "Line counts differ",
       "missing-in-first": "Not in 1st version",
-      "missing-in-second": "Not in 2nd version"
+      "missing-in-second": "Not in 2nd version",
+      "lines-differ": "Line counts differ: not split",
+      "group-size": "Lines per slide not a multiple of the group"
     },
     "empty": "No slides yet"
   },
@@ -168,7 +172,8 @@
     "right": "Right",
     "top": "Top",
     "middle": "Middle",
-    "bottom": "Bottom"
+    "bottom": "Bottom",
+    "about": "About {label}"
   },
   "presentationSettings": {
     "subtitle": "How every slide looks",
@@ -179,12 +184,35 @@
     "margins": "Margins",
     "alignment": "Alignment",
     "verticalAlignment": "Vertical alignment",
+    "splitting": "Splitting into slides",
+    "linesPerSlide": "Lines per slide",
+    "linesPerSlideHint": "After the song's own breaks, each piece is cut into slides of this many lines from each version. Leftovers go on a shorter last slide.",
+    "off": "Off",
+    "maxLinesHint": "Warning only: slides are never blocked.",
+    "twoVersions": "Two versions",
+    "stackedLayout": "Stacked",
+    "halves": "Equal halves",
+    "together": "Together",
+    "stackingHint": "Together: both versions as one block, placed by the vertical alignment. Songs using side by side or line by line aren't affected.",
+    "gap": "Gap between versions",
+    "textBackground": "Text background",
+    "shape": {
+      "area": "Area",
+      "band": "Band",
+      "box": "Box"
+    },
+    "needsTogether": "Band and Box need Together",
+    "textBackgroundHint": "Band: the full slide width. Box: fits the text. One shape behind both versions, always tall enough for the lines per slide.",
+    "colour": "Colour",
+    "padding": "Padding",
+    "backgroundToArea": "Text background changed to Area: Band and Box need Together.",
     "firstVersion": "First version (left or top)",
     "secondVersion": "Second version (right or bottom)",
     "fontSize": "Font size",
     "largestSize": "Largest size",
     "textColour": "Text colour",
-    "boxBackground": "Box background",
+    "boxBackground": "Area background",
+    "areaOnly": "Used with the Area text background only.",
     "limits": "Limits",
     "smallestSize": "Smallest size",
     "maxLines": "Most lines on a slide",
@@ -203,7 +231,23 @@
     },
     "sectionLabel": "Section label on slides",
     "blankBetween": "Blank slide between songs",
-    "fade": "Fade between slides"
+    "fade": "Fade between slides",
+    "text": "Text",
+    "first": "1st",
+    "second": "2nd",
+    "lines": "Lines",
+    "cmValue": "{n} cm",
+    "gapSummary": "gap {gap}",
+    "notByLines": "Not split by lines",
+    "perSlide": "{n} per slide",
+    "mostSummary": "at most {n}",
+    "largestHint": "A cap: a song whose own size is bigger is shown at this size.",
+    "smallestHint": "Songs with a smaller size get a warning.",
+    "shapeHint": {
+      "area": "Each version's own background, filling its area",
+      "band": "One band, the full width of the slide",
+      "box": "One box that fits the text"
+    }
   },
   "songSettings": {
     "subtitle": "How {title} fits on slides",
@@ -224,6 +268,9 @@
     "blankLines": "Blank lines",
     "inARow": "in a row",
     "repeatChorus": "Repeat the chorus after each stanza",
+    "everyNLines": "Every",
+    "lines": "lines",
+    "linesPerSlideHint": "From Presentation settings. A change here is for this song in this presentation only.",
     "font": "Font",
     "size": "Size",
     "lineSpacing": "Line spacing",

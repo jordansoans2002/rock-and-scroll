@@ -150,6 +150,19 @@ const shown = computed(() => {
   })
 })
 
+// Lines per slide comes from Presentation settings; shown with the other rules
+// that split the song, and changed here for this song in this presentation only
+// (docs/features/slides.md#splitting-lyrics-into-slides).
+const linesPerSlide = useSetting('linesPerSlide', 'thisSong')
+/** What the presentation uses, for turning it back on for this song. */
+const presentationLines = useSetting('linesPerSlide', 'presentation')
+const everyLines = computed({
+  get: () => linesPerSlide.value !== null,
+  set: (on: boolean) => {
+    linesPerSlide.value = on ? (presentationLines.value ?? 2) : null
+  },
+})
+
 // Style for this song: changes for this song in this presentation only, not saved.
 const style = {
   slideBackground: useSetting('background', 'thisSong', asHexColour),
@@ -269,6 +282,41 @@ const style = {
             <span class="text-muted">{{ t('songSettings.inARow') }}</span>
           </div>
           <UCheckbox v-model="repeatChorus" :label="t('songSettings.repeatChorus')" />
+          <div class="border-t border-dashed border-default pt-2">
+            <div class="flex items-center gap-2">
+              <span
+                class="size-2 shrink-0 rounded-full"
+                :class="linesPerSlide.changed ? 'bg-primary' : 'bg-transparent'"
+                :title="linesPerSlide.changed ? t('settings.changed') : undefined"
+              />
+              <UCheckbox
+                v-model="everyLines"
+                :label="t('songSettings.everyNLines')"
+                :ui="{ label: linesPerSlide.changed ? 'font-semibold' : '' }"
+              />
+              <UInputNumber
+                v-model="linesPerSlide.value"
+                :min="1"
+                size="sm"
+                class="w-20"
+                :disabled="!everyLines"
+                :placeholder="t('presentationSettings.off')"
+                :aria-label="t('presentationSettings.linesPerSlide')"
+              />
+              <span class="flex-1 text-muted">{{ t('songSettings.lines') }}</span>
+              <UTooltip v-if="linesPerSlide.changed" :text="t('settings.reset')">
+                <UButton
+                  icon="i-lucide-rotate-ccw"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  :aria-label="`${t('settings.reset')}: ${t('presentationSettings.linesPerSlide')}`"
+                  @click="linesPerSlide.reset"
+                />
+              </UTooltip>
+            </div>
+            <p class="pl-4 text-xs text-muted">{{ t('songSettings.linesPerSlideHint') }}</p>
+          </div>
         </div>
       </EditorSettingsGroup>
 

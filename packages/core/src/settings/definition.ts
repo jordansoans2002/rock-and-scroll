@@ -17,11 +17,11 @@ const points = (max: number) => z.number().min(0).max(max)
 /**
  * Which levels may set a setting, besides the app defaults:
  * - look: the preset, and changes in this presentation (all songs or one song);
- * - fit: the song (break rules also have a default in the preset).
+ * - fit: the song. Break rules describe how the lyrics were typed, so the
+ *   preset never sets them (docs/features/slides.md#splitting-lyrics-into-slides).
  */
 const LOOK: Level[] = ['preset', 'presentation', 'thisSong']
 const FIT: Level[] = ['song']
-const FIT_WITH_PRESET_DEFAULT: Level[] = ['preset', 'song']
 
 function setting<T extends z.ZodType>(schema: T, defaultValue: z.infer<T>, levels: Level[]) {
   return { schema, default: defaultValue, levels }
@@ -41,17 +41,33 @@ export const SETTINGS = {
   // Text settings by position (docs/features/settings.md#text-settings-by-position)
   firstSize: setting(points(400), 40, LOOK),
   firstLargest: setting(points(400), 54, LOOK),
+  /** Songs below it get a warning. */
+  firstSmallest: setting(points(400), 24, LOOK),
   firstColour: setting(colour, 'FFFFFF', LOOK),
   firstBoxBackground: setting(colour.nullable(), null, LOOK),
   secondSize: setting(points(400), 36, LOOK),
   secondLargest: setting(points(400), 48, LOOK),
+  secondSmallest: setting(points(400), 24, LOOK),
   secondColour: setting(colour, 'FDE047', LOOK),
   secondBoxBackground: setting(colour.nullable(), null, LOOK),
+
+  // Lower thirds (docs/features/slides.md, decided 2026-12-15)
+  /** Cut each piece between breaks into slides of this many lines, per version; null for off. */
+  linesPerSlide: setting(z.number().int().min(1).max(50).nullable(), null, LOOK),
+  /** Stacked layout: two equal halves, or both versions together as one block. */
+  stacking: setting(z.enum(['halves', 'together']), 'halves', LOOK),
+  /**
+   * The shape behind the text: each version's own area, one full-width band,
+   * or one box around the text. Band and box need stacking "together".
+   */
+  textBackground: setting(z.enum(['area', 'band', 'box']), 'area', LOOK),
+  textBackgroundColour: setting(colour, '000000', LOOK),
+  /** Around the text inside the band or box, in points. */
+  textBackgroundPadding: setting(points(200), 11.3, LOOK),
 
   // Limits
   /** Most lines on a slide, per version; null for no limit. */
   maxLines: setting(z.number().int().min(1).max(50).nullable(), null, LOOK),
-  smallestSize: setting(points(400), 24, LOOK),
 
   // Title slide (docs/features/slides.md#styling)
   titleSlide: setting(z.boolean(), true, LOOK),
@@ -83,10 +99,10 @@ export const SETTINGS = {
   layout: setting(z.enum(['stacked', 'sideBySide', 'lineByLine']), 'stacked', FIT),
   groupSize: setting(z.number().int().min(1).max(8), 1, FIT),
   repeatChorus: setting(z.boolean(), false, FIT),
-  useBreakMarker: setting(z.boolean(), true, FIT_WITH_PRESET_DEFAULT),
-  breakMarker: setting(z.string().max(20), '---', FIT_WITH_PRESET_DEFAULT),
-  splitOnBlankLines: setting(z.boolean(), true, FIT_WITH_PRESET_DEFAULT),
-  blankLines: setting(z.number().int().min(1).max(10), 1, FIT_WITH_PRESET_DEFAULT),
+  useBreakMarker: setting(z.boolean(), true, FIT),
+  breakMarker: setting(z.string().max(20), '---', FIT),
+  splitOnBlankLines: setting(z.boolean(), true, FIT),
+  blankLines: setting(z.number().int().min(1).max(10), 1, FIT),
 } as const
 
 export type SettingKey = keyof typeof SETTINGS
@@ -126,7 +142,13 @@ export function readSettings(data: unknown, level: Level): ReadSettings {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
     return { settings: {}, dropped: [], unknown: {} }
   }
-  for (const [key, value] of Object.entries(data)) {
+  // One smallest size for both versions, before it was set by position (2026-12-15).
+  const legacy = data as Record<string, unknown>
+  if ('smallestSize' in legacy) {
+    const { smallestSize, ...rest } = legacy
+    data = { firstSmallest: smallestSize, secondSmallest: smallestSize, ...rest }
+  }
+  for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
     if (!(key in SETTINGS)) {
       unknown[key] = value
       continue

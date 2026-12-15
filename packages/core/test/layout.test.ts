@@ -129,6 +129,21 @@ describe('layoutSlide', () => {
     ).toEqual(['below-smallest'])
   })
 
+  it('checks each version against its own smallest size', () => {
+    const positions: SlideStyle['positions'] = [
+      { ...style.positions[0], smallest: 30 },
+      { ...style.positions[1], smallest: 38 },
+    ]
+    // The first version is 40 pt, the second 36 pt: only the second is too small.
+    expect(
+      layoutSlide(slide(['a'], ['b']), [kannada, english], { ...style, positions }).warnings,
+    ).toEqual(['below-smallest'])
+    positions[1] = { ...positions[1], smallest: 30 }
+    expect(
+      layoutSlide(slide(['a'], ['b']), [kannada, english], { ...style, positions }).warnings,
+    ).toEqual([])
+  })
+
   it('aligns the vertical block to the top or bottom', () => {
     const base = { ...style, layout: 'lineByLine' as const }
     const top = layoutSlide(slide(['a'], ['b']), [kannada, english], { ...base, anchor: 'top' })

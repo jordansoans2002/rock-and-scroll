@@ -2,21 +2,31 @@
 import type { SplitterItem } from '@nuxt/ui'
 import { useElementSize, useLocalStorage } from '@vueuse/core'
 import { useEditorStore } from '~/stores/editor'
+import { useRecentStore } from '~/stores/recent'
 import { EDITOR_WIDTHS, type LeftPanel, type RightPanel } from '~/composables/useEditorLayout'
 
 // The presentation editor's frame (docs/tech/ui.md#screen-layout): top bar,
 // edge tabs with their panels, the selected song's lyrics, and the preview.
 const { t } = useI18n()
+const editor = useEditorStore()
+const recent = useRecentStore()
+const { label } = usePresentationLabel()
 useHead({
-  title: () => t('app.name'),
+  // The presentation's name or song titles first, so tabs can be told apart.
+  title: () => {
+    const { text, named } = label(editor.presentation)
+    return named || editor.items.some((i) => i.title.trim())
+      ? `${text} · ${t('app.name')}`
+      : t('app.name')
+  },
   // The editor fits the window exactly; its panels scroll inside themselves.
   // Without this, overlays such as Nuxt DevTools make the page scroll.
   htmlAttrs: { class: 'h-full overflow-hidden' },
 })
 
-const editor = useEditorStore()
-// My presets and the last used settings, from this device.
-onMounted(() => void editor.restoreSettings())
+// This tab's presentation after a refresh, or a blank one; My presets and the
+// last used settings (docs/features/presentations.md#kept-on-this-device).
+onMounted(() => void recent.start())
 const { left, right, drawer, previewOpen, isPhone, openDrawer } = useEditorLayout()
 
 // Phones: the preview minimises itself while the on-screen keyboard is open,
@@ -100,11 +110,14 @@ const slides = computed(() => editor.preview.slides)
 </script>
 
 <template>
-  <div v-if="isPhone" class="flex h-dvh flex-col bg-default">
+  <div v-if="!recent.ready" class="h-dvh bg-default" />
+
+  <div v-else-if="isPhone" class="flex h-dvh flex-col bg-default">
     <!-- Phone: the same panels, in drawers over the editor. -->
     <EditorTopBar phone @open-left="openDrawer('left')" @open-right="openDrawer('right')" />
 
     <main class="flex min-h-0 flex-1 flex-col">
+      <EditorContinueBar />
       <EditorSongArea compact />
     </main>
     <div
@@ -127,7 +140,10 @@ const slides = computed(() => editor.preview.slides)
       :title="t('panels.leftDrawer')"
       :tabs="leftTabs"
     >
-      <EditorPresentationsPanel v-if="leftTab === 'presentations'" />
+      <template #top>
+        <EditorLibraryButton block />
+      </template>
+      <EditorPresentationsPanel v-if="leftTab === 'presentations'" @picked="drawer = null" />
       <EditorSongsPanel v-else @picked="drawer = null" />
     </EditorPhoneDrawer>
     <EditorPhoneDrawer
@@ -169,6 +185,7 @@ const slides = computed(() => editor.preview.slides)
       </template>
 
       <main class="flex min-w-0 flex-1 flex-col">
+        <EditorContinueBar />
         <USplitter
           id="editor-rows"
           orientation="vertical"

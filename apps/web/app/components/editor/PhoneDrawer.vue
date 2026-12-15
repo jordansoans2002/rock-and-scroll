@@ -24,6 +24,9 @@ provide(IN_DRAWER, true)
   >
     <template #content>
       <div class="flex h-full min-h-0 flex-col">
+        <div v-if="$slots.top" class="shrink-0 border-b border-default p-2">
+          <slot name="top" />
+        </div>
         <div class="flex shrink-0 items-stretch border-b border-default">
           <UTabs
             v-model="tab"

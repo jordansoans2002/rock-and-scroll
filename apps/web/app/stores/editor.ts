@@ -9,6 +9,8 @@ import {
   versionNameFor,
   type DetectResult,
   type PartialSettings,
+  type Presentation,
+  type PresentationSettings,
   type SettingKey,
   type Settings,
   type SettingsContext,
@@ -23,7 +25,6 @@ import { previewSong } from '~/lib/preview/slides'
 import { storage } from '~/lib/storage'
 import { usePresetsStore } from '~/stores/presets'
 import { defineStore } from 'pinia'
-import { sampleRecent, samplePresentation, type RecentPresentation } from '~/lib/sample-data'
 
 /** Copies an item with new ids, so the copy keeps its own versions and edits. */
 function copyItem(item: SongItem): SongItem {
@@ -54,10 +55,22 @@ function emptyItem(): SongItem {
   }
 }
 
-/** The presentation being edited. Sample songs until songs can be typed in and kept. */
+/** A blank presentation: one empty song, ready to type in. */
+export function blankPresentation(settings?: PresentationSettings): Presentation {
+  return {
+    id: newId(),
+    name: '',
+    items: [emptyItem()],
+    settings: settings ? structuredClone(toRaw(settings)) : { presetId: null, changes: {} },
+  }
+}
+
+/**
+ * The presentation being edited. Which one is open, and keeping it on the
+ * device, is the recent store's job (stores/recent.ts).
+ */
 export const useEditorStore = defineStore('editor', () => {
-  const presentation = ref(samplePresentation())
-  const recent = ref<RecentPresentation[]>(sampleRecent())
+  const presentation = ref(blankPresentation())
   const selectedId = ref<string | null>(presentation.value.items[0]?.id ?? null)
 
   const items = computed(() => presentation.value.items)
@@ -125,20 +138,49 @@ export const useEditorStore = defineStore('editor', () => {
     }
   }
 
-  // Last used settings (docs/tech/settings-model.md, decision 7): restored on
-  // opening, then kept as they change.
+  // Last used settings (docs/tech/settings-model.md, decision 7): given to new
+  // presentations, and kept as they change once the app has started.
   const restored = ref(false)
-  async function restoreSettings() {
-    if (restored.value) return
+  async function lastUsedSettings(): Promise<PresentationSettings> {
     await presets.load()
     const last = await storage.lastUsedSettings()
-    if (last) {
-      presentation.value.settings = {
-        presetId: presets.byId(last.presetId) ? last.presetId : null,
-        changes: last.changes,
-      }
+    return {
+      presetId: last && presets.byId(last.presetId) ? last.presetId : null,
+      changes: last?.changes ?? {},
     }
-    restored.value = true
+  }
+
+  /** Opens another presentation in the editor, with its selected song. */
+  function replacePresentation(
+    p: Presentation,
+    selected: string | null,
+    autoNamedIds: string[] = [],
+  ) {
+    p.settings ??= { presetId: null, changes: {} }
+    // A preset deleted since: back to the app defaults, keeping its own changes.
+    if (!presets.byId(p.settings.presetId)) p.settings.presetId = null
+    presentation.value = p
+    selectedId.value = p.items.some((i) => i.id === selected) ? selected : (p.items[0]?.id ?? null)
+    autoNamed.value = new Set(autoNamedIds)
+  }
+
+  /** Removes every song and keeps the name and settings; returns a function that puts them back. */
+  function clearSongs(): () => void {
+    const before = presentation.value.items
+    const wasSelected = selectedId.value
+    const item = emptyItem()
+    presentation.value.items = [item]
+    selectedId.value = item.id
+    return () => {
+      presentation.value.items = before
+      selectedId.value = wasSelected
+    }
+  }
+
+  /** Asks the top bar to put the cursor in the presentation's name. */
+  const renameRequests = ref(0)
+  function requestRename() {
+    renameRequests.value++
   }
   watch(
     () => presentation.value.settings,
@@ -388,23 +430,8 @@ export const useEditorStore = defineStore('editor', () => {
     }
   }
 
-  function duplicateRecent(id: string) {
-    const at = recent.value.findIndex((p) => p.id === id)
-    const original = recent.value[at]
-    if (!original) return
-    recent.value.splice(at + 1, 0, { ...original, id: newId(), changed: new Date() })
-  }
-
-  function deleteRecent(id: string): () => void {
-    const at = recent.value.findIndex((p) => p.id === id)
-    if (at < 0) return () => {}
-    const [removed] = recent.value.splice(at, 1)
-    return () => recent.value.splice(Math.min(at, recent.value.length), 0, removed!)
-  }
-
   return {
     presentation,
-    recent,
     items,
     selectedId,
     selected,
@@ -416,7 +443,13 @@ export const useEditorStore = defineStore('editor', () => {
     saveAsNewPreset,
     updatePreset,
     deletePreset,
-    restoreSettings,
+    restored,
+    lastUsedSettings,
+    replacePresentation,
+    clearSongs,
+    renameRequests,
+    requestRename,
+    autoNamed,
     context,
     breakMarkerOf,
     setPresentationSetting,
@@ -438,7 +471,5 @@ export const useEditorStore = defineStore('editor', () => {
     setVersionType,
     removeVersion,
     detectSections,
-    duplicateRecent,
-    deleteRecent,
   }
 })

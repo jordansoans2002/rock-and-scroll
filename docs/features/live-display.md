@@ -50,7 +50,7 @@ Presenting slides from the app itself. Controlling PowerPoint is a desktop-app f
 ## Not depending on the internet
 
 - Once a presentation is open, presenting **never needs the internet**: slides, fonts and backgrounds are all on the device.
-- **Reload safety:** the website can be installed, and then reopens **without internet** after a closed tab or reload, restoring the current presentation from the recovery copy. No songs or libraries are kept offline on the website; that's what the apps are for ([libraries.md](libraries.md#offline-use)).
+- **Reload safety:** the website can be installed, and then reopens **without internet** after a reload or crash, restoring the current presentation from the recovery copy ([presentations.md](presentations.md#kept-on-this-device)); after a closed tab, the **Continue** link brings it back. No songs or libraries are kept offline on the website; that's what the apps are for ([libraries.md](libraries.md#offline-use)).
 
 ## Avoiding accidental changes on screen
 

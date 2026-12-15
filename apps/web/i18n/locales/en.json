@@ -68,7 +68,8 @@
     "exportPpt": "Export PPT",
     "export": "Export",
     "menu": "Menu",
-    "darkMode": "Dark mode"
+    "darkMode": "Dark mode",
+    "presentationName": "Presentation name"
   },
   "panels": {
     "left": "Left panels",
@@ -97,7 +98,16 @@
     "exportPpt": "Export PPT",
     "duplicate": "Duplicate",
     "delete": "Delete",
-    "deleted": "Presentation deleted"
+    "deleted": "Presentation deleted",
+    "more": "+{n}",
+    "rename": "Rename",
+    "clearSongs": "Clear songs",
+    "cleared": "Songs cleared",
+    "actionsFor": "More actions for {name}",
+    "inAnotherTab": "open in another tab",
+    "openElsewhere": "That presentation is open in another tab.",
+    "continue": "Continue {name}",
+    "editedAt": "(edited {time})"
   },
   "songs": {
     "add": "Add song",

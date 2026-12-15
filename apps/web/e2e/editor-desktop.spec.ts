@@ -7,7 +7,7 @@ async function openGroup(panel: import('@playwright/test').Locator, title: strin
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?sample')
   await expect(page.getByRole('textbox', { name: 'Song' })).toBeVisible()
 })
 

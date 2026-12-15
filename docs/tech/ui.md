@@ -37,7 +37,7 @@ Decided 2026-12-13, reviewed live on the editor frame. Set in `app.config.ts` an
 
 Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQyhUfBQ5c8UEZSo2n5WVV)):
 
-- **Top bar:** a **Library** button picks the **active library** (default: the app library; any library the user can access, with search if the list is long). Song search, songbooks and presets come from it (Phase 3). New presentation and Recent move to the Presentations panel.
+- **Top bar:** the **Library** button, then the **presentation's name**, editable in place ([presentations.md](../features/presentations.md#name)); Present and Export on the right. No app name *(changed 2026-12-15)*; the app's version is at the bottom of the Presentations panel. The **Library** button picks the **active library** (default: the app library; any library the user can access, with search if the list is long). Song search, songbooks and presets come from it (Phase 3). New presentation and Recent move to the Presentations panel.
 - **Side panels open from vertical tabs on the screen edges:** **Presentations** (new presentation; from Phase 7, the selected library's saved presentations; and the unsaved recent ones on this device, [presentations.md](../features/presentations.md#presentations-list)) and **Songs** on the left; **Presentation settings**, **Song settings** and **Song details** on the right, in that order *(order changed 2026-12-12)*. Each tab opens and closes its panel, and the panels push the editor narrower rather than covering it. **Songs starts open; settings start closed.**
 - **Settings are two lists, not one:**
   - **Song settings:** in this order:
@@ -61,7 +61,7 @@ Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQy
 - **Desktop layout from 1024 px wide**; below that, and on phones turned sideways, the phone layout with drawers (below). The lyrics area always keeps room for one box, so the Songs panel can't be dragged wide enough to squeeze it.
 - **Preview** goes **below** the lyrics. A **minimise icon** on its right collapses it to a thin bar with the **Audience** and **Stage** buttons and the warning count; pressing either button opens the preview again. Open by default; the choice is remembered.
 - **Menus:** each presentation and each song in the side lists has a **⋯ menu**:
-  - presentation: open, export PPT, duplicate, delete;
+  - presentation: open, export PPT, duplicate, delete; the open one also has rename and clear songs;
   - song: duplicate, export this song, remove.
 - **Delete and remove** live only in the ⋯ menus, never as a separate button. They act at once and show an **Undo** notice for a few seconds, with no "Are you sure?" box.
 - **Phone and small tablet: the same screen, made responsive**, not a separate design:
@@ -69,7 +69,8 @@ Decided 2026-12-12, from the wireframes ([canvas](https://claude.ai/artifact/HQy
   - the drawers hold **the same panels** as the desktop, with rows at least 44 px tall for touch;
   - **one lyrics box at a time**, with a **1st / 2nd** switch that also picks the versions; side by side again when the phone is turned sideways;
   - the preview is the same strip with smaller slides; it **minimises itself while the on-screen keyboard is open**;
-  - dark mode and Present move into a menu in the top bar.
+  - dark mode and Present move into a menu in the top bar;
+  - the top bar shows the **presentation's name**; the **Library** button moves to the top of the ☰ drawer *(decided 2026-12-15)*.
 - **Live display (Phase 2):**
   - **▶ Present** opens a dialog: what to show (audience, audience + stage, stage only), a screen for each, or one screen only. It remembers the last choices.
   - While presenting, a **live bar** sits under the top bar in every view: LIVE and what's on screen, an **Editor | Operator view** switch, previous and next, **Black (B)**, **Clear text**, **Update display** (lit with a count when edits haven't reached the screen), **Stop**.

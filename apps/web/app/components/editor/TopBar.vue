@@ -1,14 +1,43 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
+import { useEditorStore } from '~/stores/editor'
 
-// On phones: ☰ and ⚙ open the drawers, and dark mode and Present move into a
-// menu (docs/tech/ui.md#screen-layout).
-defineProps<{ phone?: boolean }>()
+// Library, then the presentation's name, editable in place
+// (docs/features/presentations.md#name). On phones: ☰ and ⚙ open the drawers,
+// the Library button moves into the ☰ drawer, and dark mode and Present move
+// into a menu (docs/tech/ui.md#screen-layout).
+const props = defineProps<{ phone?: boolean }>()
 const emit = defineEmits<{ openLeft: []; openRight: [] }>()
 
 const { t } = useI18n()
 const colorMode = useColorMode()
 const version = t('app.version', { version: useRuntimeConfig().public.appVersion })
+const editor = useEditorStore()
+const { label } = usePresentationLabel()
+
+// Unnamed, the box shows the song titles in grey, as its placeholder.
+const placeholder = computed(() => label({ ...editor.presentation, name: '' }).text)
+
+// Rename in the Presentations panel: put the cursor in the name. On phones,
+// after the drawer has closed and handed focus back.
+const nameInput = useTemplateRef<{ inputRef?: HTMLInputElement }>('nameInput')
+watch(
+  () => editor.renameRequests,
+  () => {
+    setTimeout(
+      () => {
+        const input = nameInput.value?.inputRef
+        input?.focus()
+        input?.select()
+      },
+      props.phone ? 350 : 0,
+    )
+  },
+)
+
+function done(e: Event) {
+  ;(e.target as HTMLInputElement).blur()
+}
 
 const menu = computed<DropdownMenuItem[][]>(() => [
   [{ label: t('topBar.present'), icon: 'i-lucide-play', disabled: true }],
@@ -40,16 +69,18 @@ const menu = computed<DropdownMenuItem[][]>(() => [
       :aria-label="t('panels.leftDrawer')"
       @click="emit('openLeft')"
     />
-    <UButton
-      color="neutral"
-      variant="outline"
-      trailing-icon="i-lucide-chevron-down"
-      class="h-11 min-w-0 flex-1 sm:max-w-xs"
-      disabled
-    >
-      <span class="truncate">{{ t('topBar.appLibrary') }}</span>
-    </UButton>
-    <div class="hidden flex-1 sm:block" />
+    <UInput
+      ref="nameInput"
+      v-model="editor.presentation.name"
+      variant="ghost"
+      size="lg"
+      class="min-w-0 flex-1"
+      :ui="{ base: 'font-medium placeholder:text-muted' }"
+      :placeholder="placeholder"
+      :aria-label="t('topBar.presentationName')"
+      @keydown.enter="done"
+      @keydown.escape="done"
+    />
     <UButton icon="i-lucide-download" class="h-11" disabled>{{ t('topBar.export') }}</UButton>
     <UDropdownMenu :items="menu" :content="{ align: 'end' }">
       <UButton
@@ -76,19 +107,24 @@ const menu = computed<DropdownMenuItem[][]>(() => [
     v-else
     class="flex h-14 shrink-0 items-center gap-2 border-b border-default bg-default px-4"
   >
-    <UTooltip :text="version">
-      <span class="mr-4 font-semibold text-highlighted">{{ t('app.name') }}</span>
-    </UTooltip>
+    <EditorLibraryButton />
 
-    <!-- Library picker: Phase 3. Shown now so the layout can be reviewed. -->
-    <UTooltip :text="t('common.comingLater')">
-      <span>
-        <UButton color="neutral" variant="outline" trailing-icon="i-lucide-chevron-down" disabled>
-          <span class="text-muted">{{ t('topBar.library') }}</span>
-          {{ t('topBar.appLibrary') }}
-        </UButton>
-      </span>
-    </UTooltip>
+    <UInput
+      ref="nameInput"
+      v-model="editor.presentation.name"
+      variant="ghost"
+      size="lg"
+      class="w-full max-w-md min-w-0"
+      :ui="{ base: 'font-medium placeholder:text-muted' }"
+      :placeholder="placeholder"
+      :aria-label="t('topBar.presentationName')"
+      @keydown.enter="done"
+      @keydown.escape="done"
+    >
+      <template #trailing>
+        <UIcon name="i-lucide-pencil" class="size-4 text-dimmed" />
+      </template>
+    </UInput>
 
     <div class="flex-1" />
 

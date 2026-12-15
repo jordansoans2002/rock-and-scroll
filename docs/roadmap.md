@@ -33,6 +33,7 @@ Items 2 and 3 are the riskiest assumptions, so they come first.
 - Song editor: titles, versions, section labels with a Detect sections button, break rules, chorus repeat ([song-editor.md](features/song-editor.md), [songs.md](features/songs.md))
 - Presentation: song list, add, reorder, remove, duplicate, title bar (typing only, no search yet), version selection with neighbour matching, stanza selection ([presentations.md](features/presentations.md))
 - Slides: splitting rules, stacked / side-by-side / line-by-line layouts, styling ([slides.md](features/slides.md))
+- Lines per slide, stacked together, and band / box text backgrounds for lower thirds on a livestream ([slides.md](features/slides.md#splitting-lyrics-into-slides)) *(added 2026-12-15)*
 - Settings: four levels (with where each value comes from, and reset), app defaults, the user's own presets, text settings by position, last-used settings ([settings.md](features/settings.md))
 - Preview: strip, cursor following, click to scroll, warnings ([preview.md](features/preview.md))
 - Audience PPT export with export summary and speaker notes ([export.md](features/export.md))

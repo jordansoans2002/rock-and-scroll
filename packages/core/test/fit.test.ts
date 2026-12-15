@@ -25,7 +25,7 @@ function layout(paragraphs: string[], width = 200, height = 100): SlideLayout {
     bold: false,
     italic: false,
   }
-  return { width: 960, height: 540, background: '000000', boxes: [box], warnings: [] }
+  return { width: 960, height: 540, background: '000000', shapes: [], boxes: [box], warnings: [] }
 }
 
 describe('checkFit', () => {

@@ -40,8 +40,20 @@ export interface PptxTextBox {
   bold?: boolean
 }
 
+/** A solid rectangle with no text, e.g. a band behind lyrics. */
+export interface PptxShape {
+  /** Position and size in points, from the slide's top left. */
+  x: number
+  y: number
+  width: number
+  height: number
+  colour: Colour
+}
+
 export interface PptxSlide {
   background: Colour
+  /** Drawn first, behind the text boxes. */
+  shapes?: PptxShape[]
   boxes: PptxTextBox[]
 }
 
@@ -130,12 +142,28 @@ function textBoxXml(box: PptxTextBox, id: number): string {
   )
 }
 
+function shapeXml(shape: PptxShape, id: number): string {
+  return (
+    '<p:sp>' +
+    `<p:nvSpPr><p:cNvPr id="${id}" name="Background ${id - 1}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+    `<p:spPr><a:xfrm><a:off x="${emu(shape.x)}" y="${emu(shape.y)}"/>` +
+    `<a:ext cx="${emu(shape.width)}" cy="${emu(shape.height)}"/></a:xfrm>` +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' +
+    `<a:solidFill><a:srgbClr val="${shape.colour}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>` +
+    '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody></p:sp>'
+  )
+}
+
 function slideXml(slide: PptxSlide): string {
+  const shapes = slide.shapes ?? []
   return (
     XML_HEADER +
     `<p:sld ${PML_NAMESPACES}><p:cSld>` +
     `<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${slide.background}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>` +
-    spTree(slide.boxes.map((box, i) => textBoxXml(box, i + 2)).join('')) +
+    spTree(
+      shapes.map((shape, i) => shapeXml(shape, i + 2)).join('') +
+        slide.boxes.map((box, i) => textBoxXml(box, shapes.length + i + 2)).join(''),
+    ) +
     '</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>'
   )
 }
@@ -168,6 +196,7 @@ export function writePptx(doc: PptxDocument): Uint8Array {
   if (doc.slides.length === 0) throw new Error('A presentation needs at least one slide')
   for (const slide of doc.slides) {
     checkColour(slide.background)
+    slide.shapes?.forEach((s) => checkColour(s.colour))
     slide.boxes.forEach((b) => checkColour(b.colour))
   }
   const created = (doc.created ?? new Date()).toISOString().replace(/\.\d{3}Z$/, 'Z')

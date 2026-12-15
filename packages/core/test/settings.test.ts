@@ -25,7 +25,7 @@ describe('settings definition', () => {
     expect(canSet('background', 'song')).toBe(false)
     expect(canSet('layout', 'song')).toBe(true)
     expect(canSet('layout', 'preset')).toBe(false)
-    expect(canSet('breakMarker', 'preset')).toBe(true)
+    expect(canSet('breakMarker', 'preset')).toBe(false)
     expect(canSet('breakMarker', 'thisSong')).toBe(false)
   })
 
@@ -99,12 +99,13 @@ describe('settings for a song in a presentation', () => {
     expect(values.firstColour).toBe('FF0000')
   })
 
-  it('uses the preset default break rules when the song has none', () => {
-    expect(breakRulesOf({}, { breakMarker: '***', blankLines: 2 })).toEqual({
-      breakMarker: '***',
-      blankLines: 2,
-    })
-    expect(breakRulesOf({ breakMarker: '%%' }, { breakMarker: '***' }).breakMarker).toBe('%%')
+  it('never takes break rules from the preset', () => {
+    expect(canSet('breakMarker', 'preset')).toBe(false)
+    expect(canSet('blankLines', 'preset')).toBe(false)
+    const { values } = resolveSettings({ preset: { breakMarker: '***', blankLines: 2 } })
+    expect(values.breakMarker).toBe('---')
+    expect(values.blankLines).toBe(1)
+    expect(breakRulesOf({ breakMarker: '%%' }).breakMarker).toBe('%%')
   })
 
   it('lays out slides with the resolved settings', () => {

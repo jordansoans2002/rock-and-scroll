@@ -261,8 +261,10 @@ test('presentation settings change every song; Style for this song changes one',
   // 4:3 for all songs: the slide is narrower.
   await right.getByRole('button', { name: 'Presentation settings' }).click()
   const panel = page.locator('#panel-presentation-settings')
-  await panel.getByRole('combobox', { name: 'Aspect ratio' }).click()
-  await page.getByRole('option', { name: '4:3' }).click()
+  await panel
+    .getByRole('radiogroup', { name: 'Aspect ratio' })
+    .getByRole('radio', { name: '4:3' })
+    .click()
   await expect(firstSlide).toHaveCSS('width', '720px')
   await expect(panel.getByRole('button', { name: 'Reset: Aspect ratio' })).toBeVisible()
 
@@ -305,8 +307,10 @@ test.describe('My presets', () => {
     const panel = page.locator('#panel-presentation-settings')
     const firstSlide = page.getByRole('region', { name: 'Preview' }).locator('.slide').nth(1)
 
-    await panel.getByRole('combobox', { name: 'Aspect ratio' }).click()
-    await page.getByRole('option', { name: '4:3' }).click()
+    await panel
+      .getByRole('radiogroup', { name: 'Aspect ratio' })
+      .getByRole('radio', { name: '4:3' })
+      .click()
     await pick(page, 'Save as new preset…')
     await page.getByRole('textbox', { name: 'Preset name' }).fill('Square')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -394,4 +398,55 @@ test('title slide, footer and section label options change the slides', async ({
 
   await panel.getByRole('switch', { name: 'Section label on slides' }).click()
   await expect(slides.nth(1)).toContainText('Chorus')
+})
+
+test('lower thirds: lines per slide, stacked together and a band', async ({ page }) => {
+  const right = page.getByRole('navigation', { name: 'Right panels' })
+  const preview = page.getByRole('region', { name: 'Preview' })
+  const slides = preview.locator('.slide')
+  const before = await slides.count()
+
+  await right.getByRole('button', { name: 'Presentation settings' }).click()
+  const panel = page.locator('#panel-presentation-settings')
+  const lines = panel.getByRole('spinbutton', { name: 'Lines per slide' })
+  await lines.fill('1')
+  await lines.blur()
+  await expect.poll(() => slides.count()).toBeGreaterThan(before)
+
+  // − at 1 turns it off; + turns it back on at 1.
+  await lines.locator('xpath=..').getByRole('button', { name: 'Decrement' }).click()
+  await expect(lines).toHaveValue('')
+  await expect.poll(() => slides.count()).toBe(before)
+  await lines.fill('1')
+  await lines.blur()
+  await expect.poll(() => slides.count()).toBeGreaterThan(before)
+
+  // Most lines on a slide works the same way: − at 1 means no limit.
+  const most = panel.getByRole('spinbutton', { name: 'Most lines on a slide' })
+  await most.fill('1')
+  await most.blur()
+  await most.locator('xpath=..').getByRole('button', { name: 'Decrement' }).click()
+  await expect(most).toHaveValue('')
+
+  // Band and Box need Together.
+  const band = panel.getByRole('radio', { name: 'Band' })
+  await expect(band).toBeDisabled()
+  await panel.getByRole('radio', { name: 'Together' }).click()
+  await band.click()
+  await expect(band).toHaveAttribute('aria-checked', 'true')
+  await expect(panel.getByRole('button', { name: 'Text background: Colour' })).toBeVisible()
+
+  // Back to equal halves: the background goes back to Area, with Undo.
+  await panel.getByRole('radio', { name: 'Equal halves' }).click()
+  await expect(panel.getByRole('radio', { name: 'Area' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(band).toHaveAttribute('aria-checked', 'true')
+
+  // Song settings show the rule, and can turn it off for this song.
+  await right.getByRole('button', { name: 'Song settings' }).click()
+  const song = page.locator('#panel-song-settings')
+  const every = song.getByRole('checkbox', { name: 'Every' })
+  await expect(every).toBeChecked()
+  await every.click()
+  await expect(song.getByRole('button', { name: 'Reset: Lines per slide' })).toBeVisible()
 })

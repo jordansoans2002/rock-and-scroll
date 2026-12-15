@@ -1,10 +1,11 @@
 // Splitting one version's lyrics into sections and slides
 // (docs/features/slides.md#splitting-lyrics-into-slides). The rules always
 // combine: a section label, a break marker, or enough blank lines in a row each
-// start a new slide. The app never splits on its own.
+// start a new slide. The app never splits on its own: lines per slide, which
+// the user turns on, is applied later, to the paired slides (sequence.ts).
 
 import type { Song, SongSettings } from '../model/song'
-import { appDefaults, type PartialSettings, type Settings } from '../settings/definition'
+import { appDefaults, type Settings } from '../settings/definition'
 import { resolveSettings, songLayer } from '../settings/resolve'
 import { classifyLine, DEFAULT_BREAK_MARKER, removeChords } from './lines'
 
@@ -29,11 +30,9 @@ export function breakRulesFrom(
   }
 }
 
-/** A song's break rules: what it sets, over the preset's defaults and the app's. */
-export function breakRulesOf(settings: SongSettings, preset?: PartialSettings): BreakRules {
-  return breakRulesFrom(
-    resolveSettings({ ...(preset && { preset }), song: songLayer({ settings } as Song) }).values,
-  )
+/** A song's break rules: what it sets, over the app's defaults. */
+export function breakRulesOf(settings: SongSettings): BreakRules {
+  return breakRulesFrom(resolveSettings({ song: songLayer({ settings } as Song) }).values)
 }
 
 export interface LyricsSlide {

@@ -30,6 +30,11 @@ export function slideStyleFrom(values: Settings): SlideStyle {
     anchor: values.anchor,
     layout: values.layout,
     groupSize: values.groupSize,
+    stacking: values.stacking,
+    textBackground: values.textBackground,
+    textBackgroundColour: values.textBackgroundColour,
+    textBackgroundPadding: values.textBackgroundPadding,
+    linesPerSlide: values.linesPerSlide,
     positions: [
       {
         size: values.firstSize,

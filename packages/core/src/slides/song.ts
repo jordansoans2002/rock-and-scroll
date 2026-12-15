@@ -44,7 +44,7 @@ export function layoutSong(item: SongItem, options: SongLayoutOptions = {}): Lai
 
   const values = settings.values
   const laidOut: LaidOutSlide[] = slides.map((slide, i) => {
-    const layout = layoutSlide(slide, versions, style)
+    const layout = layoutSlide(slide, versions, style, options.measurer)
     if (values.footer) {
       const text = footerText(item, values, i + 1, slides.length)
       if (text)

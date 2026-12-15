@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SelectItem } from '@nuxt/ui'
-import { asCentimetres, asHexColour, useSetting } from '~/composables/useSetting'
+import { asCentimetres, asHexColour, useSetting, type SettingView } from '~/composables/useSetting'
 import { useEditorStore } from '~/stores/editor'
 import { usePresetsStore } from '~/stores/presets'
 
@@ -62,11 +62,21 @@ async function pickPreset(value: string) {
   }
 }
 
+const aspectRatios = [
+  { label: '16:9', value: '16:9' as const },
+  { label: '4:3', value: '4:3' as const },
+]
 const alignments = computed(() => [
-  { label: t('settings.left'), value: 'left' },
-  { label: t('settings.centre'), value: 'center' },
-  { label: t('settings.right'), value: 'right' },
+  { label: t('settings.left'), value: 'left' as const },
+  { label: t('settings.centre'), value: 'center' as const },
+  { label: t('settings.right'), value: 'right' as const },
 ])
+
+/** Lines per slide and most lines: 0 (− pressed at 1, or typed) turns it off. */
+const linesOrOff: SettingView<number | null> = {
+  show: (n) => (typeof n === 'number' ? n : null),
+  store: (n) => (n && n >= 1 ? n : null),
+}
 
 // This presentation's changes for all songs, over the preset
 // (docs/features/settings.md#settings-levels).
@@ -89,7 +99,13 @@ const s = {
     box: useSetting('secondBoxBackground', 'presentation', asHexColour),
   },
   smallest: useSetting('smallestSize', 'presentation'),
-  maxLines: useSetting('maxLines', 'presentation'),
+  maxLines: useSetting('maxLines', 'presentation', linesOrOff),
+  linesPerSlide: useSetting('linesPerSlide', 'presentation', linesOrOff),
+  gap: useSetting('gap', 'presentation', asCentimetres),
+  stacking: useSetting('stacking', 'presentation'),
+  textBackground: useSetting('textBackground', 'presentation'),
+  textBackgroundColour: useSetting('textBackgroundColour', 'presentation', asHexColour),
+  textBackgroundPadding: useSetting('textBackgroundPadding', 'presentation', asCentimetres),
   titleSlide: useSetting('titleSlide', 'presentation'),
   titleSize: useSetting('titleSize', 'presentation'),
   titleColour: useSetting('titleColour', 'presentation', asHexColour),
@@ -120,10 +136,56 @@ const parts = Object.fromEntries(
   ReturnType<typeof useSetting<'footer'>>
 >
 const verticals = computed(() => [
-  { label: t('settings.top'), value: 'top' },
-  { label: t('settings.middle'), value: 'middle' },
-  { label: t('settings.bottom'), value: 'bottom' },
+  { label: t('settings.top'), value: 'top' as const },
+  { label: t('settings.middle'), value: 'middle' as const },
+  { label: t('settings.bottom'), value: 'bottom' as const },
 ])
+// Lower thirds (docs/features/slides.md#styling): band and box need the
+// stacked layout's "together".
+type Stacking = 'halves' | 'together'
+type TextBackground = 'area' | 'band' | 'box'
+const stackings = computed(() => [
+  { label: t('presentationSettings.halves'), value: 'halves' as const },
+  { label: t('presentationSettings.together'), value: 'together' as const },
+])
+const shapes: TextBackground[] = ['area', 'band', 'box']
+/** The background in use: band and box fall back to area with equal halves. */
+const shapeInUse = computed<TextBackground>(() =>
+  s.stacking.value === 'together' ? s.textBackground.value : 'area',
+)
+
+/**
+ * Switching to equal halves while a band or box is picked switches the
+ * background to area, with Undo.
+ */
+function setStacking(value: Stacking) {
+  if (value === s.stacking.value) return
+  const changes = editor.presentationSettings.changes
+  const before = { stacking: changes.stacking, textBackground: changes.textBackground }
+  const hadShape = shapeInUse.value !== 'area'
+  s.stacking.value = value
+  if (value !== 'halves' || !hadShape) return
+  s.textBackground.value = 'area'
+  toast.add({
+    title: t('presentationSettings.backgroundToArea'),
+    duration: 8000,
+    actions: [
+      {
+        label: t('common.undo'),
+        color: 'neutral',
+        variant: 'outline',
+        onClick: () => {
+          for (const key of ['stacking', 'textBackground'] as const) {
+            const value = before[key]
+            if (value === undefined) editor.resetPresentationSetting(key)
+            else editor.setPresentationSetting(key, value)
+          }
+        },
+      },
+    ],
+  })
+}
+
 const versions = computed(() => [
   { key: 'first' as const, title: t('presentationSettings.firstVersion') },
   { key: 'second' as const, title: t('presentationSettings.secondVersion') },
@@ -156,12 +218,10 @@ const versions = computed(() => [
           :changed="s.aspect.changed"
           @reset="s.aspect.reset"
         >
-          <USelect
+          <EditorSettingsSegmented
             v-model="s.aspect.value"
-            :items="['16:9', '4:3']"
-            size="sm"
-            class="w-28"
-            :aria-label="t('presentationSettings.aspectRatio')"
+            :items="aspectRatios"
+            :label="t('presentationSettings.aspectRatio')"
           />
         </EditorSettingsRow>
         <EditorSettingsRow
@@ -194,12 +254,10 @@ const versions = computed(() => [
           :changed="s.alignment.changed"
           @reset="s.alignment.reset"
         >
-          <USelect
+          <EditorSettingsSegmented
             v-model="s.alignment.value"
             :items="alignments"
-            size="sm"
-            class="w-28"
-            :aria-label="t('presentationSettings.alignment')"
+            :label="t('presentationSettings.alignment')"
           />
         </EditorSettingsRow>
         <EditorSettingsRow
@@ -207,14 +265,181 @@ const versions = computed(() => [
           :changed="s.vertical.changed"
           @reset="s.vertical.reset"
         >
-          <USelect
+          <EditorSettingsSegmented
             v-model="s.vertical.value"
             :items="verticals"
-            size="sm"
-            class="w-28"
-            :aria-label="t('presentationSettings.verticalAlignment')"
+            :label="t('presentationSettings.verticalAlignment')"
           />
         </EditorSettingsRow>
+      </EditorSettingsGroup>
+
+      <EditorSettingsGroup :title="t('presentationSettings.splitting')">
+        <EditorSettingsRow
+          :label="t('presentationSettings.linesPerSlide')"
+          :changed="s.linesPerSlide.changed"
+          @reset="s.linesPerSlide.reset"
+        >
+          <UInputNumber
+            v-model="s.linesPerSlide.value"
+            :aria-label="t('presentationSettings.linesPerSlide')"
+            :min="0"
+            :starting-value="1"
+            :decrement-disabled="s.linesPerSlide.value === null"
+            size="sm"
+            class="w-28"
+            :placeholder="t('presentationSettings.off')"
+          />
+        </EditorSettingsRow>
+        <p class="pb-1 pl-4 text-xs text-muted">
+          {{ t('presentationSettings.linesPerSlideHint') }}
+        </p>
+        <EditorSettingsRow
+          :label="t('presentationSettings.maxLines')"
+          :changed="s.maxLines.changed"
+          @reset="s.maxLines.reset"
+        >
+          <UInputNumber
+            v-model="s.maxLines.value"
+            :aria-label="t('presentationSettings.maxLines')"
+            :min="0"
+            :starting-value="1"
+            :decrement-disabled="s.maxLines.value === null"
+            size="sm"
+            class="w-28"
+            :placeholder="t('presentationSettings.noLimit')"
+          />
+        </EditorSettingsRow>
+        <p class="pb-1 pl-4 text-xs text-muted">{{ t('presentationSettings.maxLinesHint') }}</p>
+      </EditorSettingsGroup>
+
+      <EditorSettingsGroup :title="t('presentationSettings.twoVersions')">
+        <EditorSettingsRow
+          :label="t('presentationSettings.stackedLayout')"
+          :changed="s.stacking.changed"
+          @reset="s.stacking.reset"
+        >
+          <EditorSettingsSegmented
+            :model-value="s.stacking.value"
+            :items="stackings"
+            :label="t('presentationSettings.stackedLayout')"
+            @update:model-value="setStacking"
+          />
+        </EditorSettingsRow>
+        <p class="pb-1 pl-4 text-xs text-muted">{{ t('presentationSettings.stackingHint') }}</p>
+        <EditorSettingsRow
+          :label="t('presentationSettings.gap')"
+          :changed="s.gap.changed"
+          @reset="s.gap.reset"
+        >
+          <UInputNumber
+            v-model="s.gap.value"
+            :aria-label="t('presentationSettings.gap')"
+            :step="0.1"
+            :min="0"
+            size="sm"
+            class="w-28"
+            :format-options="{ style: 'unit', unit: 'centimeter' }"
+          />
+        </EditorSettingsRow>
+      </EditorSettingsGroup>
+
+      <EditorSettingsGroup :title="t('presentationSettings.textBackground')">
+        <div class="flex items-center gap-2">
+          <span
+            class="size-2 shrink-0 rounded-full"
+            :class="s.textBackground.changed ? 'bg-primary' : 'bg-transparent'"
+          />
+          <div
+            role="radiogroup"
+            :aria-label="t('presentationSettings.textBackground')"
+            class="grid flex-1 grid-cols-3 gap-2"
+          >
+            <UTooltip
+              v-for="shape in shapes"
+              :key="shape"
+              :text="t('presentationSettings.needsTogether')"
+              :disabled="shape === 'area' || s.stacking.value === 'together'"
+            >
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="shapeInUse === shape"
+                :disabled="shape !== 'area' && s.stacking.value !== 'together'"
+                class="flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-md border p-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50"
+                :class="
+                  shapeInUse === shape
+                    ? 'border-primary bg-primary/10 font-semibold text-primary'
+                    : 'border-default enabled:hover:bg-elevated'
+                "
+                @click="s.textBackground.value = shape"
+              >
+                <span
+                  aria-hidden="true"
+                  class="flex h-7 w-12 flex-col rounded-sm bg-accented p-0.5"
+                  :class="
+                    shape === 'area'
+                      ? 'gap-0.5'
+                      : shape === 'band'
+                        ? 'justify-end'
+                        : 'items-center justify-end'
+                  "
+                >
+                  <template v-if="shape === 'area'">
+                    <span class="flex-1 rounded-xs bg-inverted/80" />
+                    <span class="flex-1 rounded-xs bg-inverted/80" />
+                  </template>
+                  <span v-else-if="shape === 'band'" class="h-2.5 w-full bg-inverted/80" />
+                  <span v-else class="h-2.5 w-7 rounded-xs bg-inverted/80" />
+                </span>
+                {{ t(`presentationSettings.shape.${shape}`) }}
+              </button>
+            </UTooltip>
+          </div>
+          <UTooltip v-if="s.textBackground.changed" :text="t('settings.reset')">
+            <UButton
+              icon="i-lucide-rotate-ccw"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              :aria-label="`${t('settings.reset')}: ${t('presentationSettings.textBackground')}`"
+              @click="s.textBackground.reset"
+            />
+          </UTooltip>
+          <span v-else class="w-6 shrink-0" />
+        </div>
+        <p v-if="s.stacking.value !== 'together'" class="pt-1 pl-4 text-xs text-muted">
+          {{ t('presentationSettings.needsTogether') }}
+        </p>
+        <template v-if="shapeInUse !== 'area'">
+          <EditorSettingsRow
+            :label="t('presentationSettings.colour')"
+            :changed="s.textBackgroundColour.changed"
+            @reset="s.textBackgroundColour.reset"
+          >
+            <EditorSettingsColor
+              v-model="s.textBackgroundColour.value"
+              :label="`${t('presentationSettings.textBackground')}: ${t('presentationSettings.colour')}`"
+            />
+          </EditorSettingsRow>
+          <EditorSettingsRow
+            :label="t('presentationSettings.padding')"
+            :changed="s.textBackgroundPadding.changed"
+            @reset="s.textBackgroundPadding.reset"
+          >
+            <UInputNumber
+              v-model="s.textBackgroundPadding.value"
+              :aria-label="`${t('presentationSettings.textBackground')}: ${t('presentationSettings.padding')}`"
+              :step="0.1"
+              :min="0"
+              size="sm"
+              class="w-28"
+              :format-options="{ style: 'unit', unit: 'centimeter' }"
+            />
+          </EditorSettingsRow>
+          <p class="pb-1 pl-4 text-xs text-muted">
+            {{ t('presentationSettings.textBackgroundHint') }}
+          </p>
+        </template>
       </EditorSettingsGroup>
 
       <EditorSettingsGroup v-for="v in versions" :key="v.key" :title="v.title">
@@ -255,6 +480,7 @@ const versions = computed(() => [
           />
         </EditorSettingsRow>
         <EditorSettingsRow
+          v-if="shapeInUse === 'area'"
           :label="t('presentationSettings.boxBackground')"
           :changed="s[v.key].box.changed"
           @reset="s[v.key].box.reset"
@@ -265,6 +491,9 @@ const versions = computed(() => [
             :label="t('presentationSettings.boxBackground')"
           />
         </EditorSettingsRow>
+        <p v-else class="py-2 pl-4 text-xs text-muted">
+          {{ t('presentationSettings.boxBackground') }}: {{ t('presentationSettings.areaOnly') }}
+        </p>
       </EditorSettingsGroup>
 
       <EditorSettingsGroup :title="t('presentationSettings.limits')">
@@ -279,20 +508,6 @@ const versions = computed(() => [
             size="sm"
             class="w-28"
             :aria-label="t('presentationSettings.smallestSize')"
-          />
-        </EditorSettingsRow>
-        <EditorSettingsRow
-          :label="t('presentationSettings.maxLines')"
-          :changed="s.maxLines.changed"
-          @reset="s.maxLines.reset"
-        >
-          <UInputNumber
-            v-model="s.maxLines.value"
-            :aria-label="t('presentationSettings.maxLines')"
-            :min="1"
-            size="sm"
-            class="w-28"
-            :placeholder="t('presentationSettings.noLimit')"
           />
         </EditorSettingsRow>
       </EditorSettingsGroup>

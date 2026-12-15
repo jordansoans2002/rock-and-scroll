@@ -176,6 +176,8 @@ export type SongSlideWarning =
   | 'missing-in-first'
   /** The second version has no such section, or no such slide in it. */
   | 'missing-in-second'
+  /** Lines per slide is on, but the versions have different line counts here: not split. */
+  | 'lines-differ'
 
 export interface SongSlide {
   /** The section label as typed in the first version that has it; null before any label. */
@@ -201,6 +203,8 @@ export interface SongSlidesInput {
   repeatChorus: boolean
   /** The stanza selection as typed; empty for all. */
   stanzas: string
+  /** Cut each slide into slides of this many lines, per version; null or absent for off. */
+  linesPerSlide?: number | null
 }
 
 function pairSlides(
@@ -249,7 +253,7 @@ export function songSlides(input: SongSlidesInput): SongSlides {
       label: labels[i]?.label ?? null,
       index: labels[i]?.index ?? i,
     }))
-    return { slides, warnings }
+    return { slides: byLinesPerSlide(slides, input.linesPerSlide ?? null), warnings }
   }
 
   const sections = mergeSections(a ?? [], b ?? [])
@@ -261,7 +265,74 @@ export function songSlides(input: SongSlidesInput): SongSlides {
     const second = find(b, entry.key) ?? (b ? [] : null)
     return pairSlides(entry.label, entry.repeat, first, second, both)
   })
-  return { slides, warnings }
+  return { slides: byLinesPerSlide(slides, input.linesPerSlide ?? null), warnings }
+}
+
+// ---------------------------------------------------------------------------
+// Lines per slide (docs/features/slides.md#splitting-lyrics-into-slides)
+
+/** Lyric lines on a slide: empty lines (gaps) don't count. */
+function lyricLines(slide: LyricsSlide): number {
+  return slide.lines.filter((line) => line !== '').length
+}
+
+/**
+ * Cuts one version's slide into slides of `n` lyric lines; the last may have
+ * fewer. Empty lines inside a slide stay; between slides they're dropped.
+ */
+function cutLines(slide: LyricsSlide, n: number): LyricsSlide[] {
+  const cut: LyricsSlide[] = []
+  let start = -1
+  let end = -1
+  let count = 0
+  const push = () => {
+    cut.push({
+      lines: slide.lines.slice(start, end + 1),
+      fromLine: slide.fromLine + start,
+      toLine: slide.fromLine + end,
+    })
+    start = -1
+    count = 0
+  }
+  slide.lines.forEach((line, i) => {
+    if (line === '') return
+    if (start < 0) start = i
+    end = i
+    if (++count === n) push()
+  })
+  if (start >= 0) push()
+  return cut
+}
+
+/**
+ * Applies lines per slide to paired slides. Both versions are cut the same
+ * way; a slide whose versions have different line counts isn't cut, and is
+ * marked so the user can add breaks.
+ */
+function byLinesPerSlide(slides: SongSlide[], n: number | null): SongSlide[] {
+  if (n === null || n < 1) return slides
+  const result: SongSlide[] = []
+  let index = 0
+  for (const slide of slides) {
+    const [a, b] = slide.versions
+    let parts: SongSlide['versions'][]
+    let warnings = slide.warnings
+    if (a && b && lyricLines(a) !== lyricLines(b)) {
+      parts = [slide.versions]
+      warnings = [...warnings, 'lines-differ']
+    } else {
+      const cutA = a && cutLines(a, n)
+      const cutB = b && cutLines(b, n)
+      const count = Math.max(cutA?.length ?? 0, cutB?.length ?? 0, 1)
+      parts = Array.from({ length: count }, (_, i) => [cutA?.[i] ?? null, cutB?.[i] ?? null])
+    }
+    parts.forEach((versions, i) => {
+      // Numbered within the section: a section's first slide stays 0.
+      index = slide.index === 0 && i === 0 ? 0 : index + 1
+      result.push({ ...slide, index, versions, warnings: [...warnings] })
+    })
+  }
+  return result
 }
 
 /** The slides of a song in a presentation, with its versions, settings and stanza selection. */
@@ -274,5 +345,6 @@ export function songSlidesOf(item: SongItem, context: SettingsContext = {}): Son
     rules: breakRulesFrom(values),
     repeatChorus: values.repeatChorus,
     stanzas: item.stanzas,
+    linesPerSlide: values.linesPerSlide,
   })
 }

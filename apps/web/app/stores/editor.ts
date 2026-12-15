@@ -157,9 +157,9 @@ export const useEditorStore = defineStore('editor', () => {
     presentation: presentationSettings.value.changes,
   }))
 
-  /** A song's break marker, with the preset's default when the song doesn't set one. */
+  /** A song's break marker, with the app's default when the song doesn't set one. */
   function breakMarkerOf(item: SongItem) {
-    return breakRulesOf(item.song.settings, presetSettings.value).breakMarker
+    return breakRulesOf(item.song.settings).breakMarker
   }
 
   /** Changes a setting for all songs in this presentation. */

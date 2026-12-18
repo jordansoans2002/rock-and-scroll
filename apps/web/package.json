@@ -21,7 +21,7 @@
     "@nuxtjs/i18n": "^10.8.0",
     "@pinia/nuxt": "^1.0.3",
     "@wallwriting/core": "workspace:*",
-    "@vueuse/core": "^14.4.0",
+    "@vueuse/core": "^15.1.0",
     "idb": "^8.0.4",
     "nuxt": "^4.7.1",
     "pinia": "^4.1.0",
